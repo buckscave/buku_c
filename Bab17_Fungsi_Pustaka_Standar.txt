@@ -1,0 +1,2551 @@
+========================================================================
+           BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                            BAGIAN III
+========================================================================
+
+                               BAB 17
+               FUNGSI-FUNGI PUSTAKA STANDAR
+
+========================================================================
+
+  "Pustaka standar adalah kotak peralatan ajaib bahasa C.
+   Kalau kamu bisa menguasainya, kamu tidak perlu menulis
+   semuanya dari nol — cukup GUNAKAN yang sudah ada!"
+
+========================================================================
+
+
+PENGANTAR BAB 17
+-----------------------------------------------------------------------
+
+Pada Bab 16, kamu sudah belajar tentang PUSTAKA (library) dan cara
+membuat pustaka sendiri. Kamu sudah tahu bagaimana caranya memecah
+program besar menjadi modul-modul kecil yang rapi dan terorganisir.
+
+Nah, sekarang saatnya kita masuk ke BAGIAN III buku ini! Di bagian ini,
+kita akan menjelajahi PUSTAKA STANDAR bahasa C — yaitu kumpulan
+fungsi-fungsi yang SUDAH DISEDIAKAN oleh bahasa C itu sendiri. Kamu
+tidak perlu menulis fungsi untuk menghitung akar kuadrat, mengatur
+waktu, atau memanipulasi string — semua itu sudah ada di pustaka
+standar!
+
+Bayangkan kamu sedang membangun rumah. Pada Bab 16, kamu belajar
+cara membuat sendiri paku dan engsel pintu. Sekarang, di Bab 17 ini,
+kamu akan menemukan bahwa di toko bangunan (pustaka standar) SUDAH
+ADA paku, engsel, gembok, dan ribuan peralatan lainnya yang siap pakai!
+Kamu tinggal memilih dan menggunakannya.
+
+Pustaka standar ANSI C89 terdiri dari BEBERAPA file header, dan setiap
+header mengandung kelompok fungsi yang berkaitan. Di bab ini, kita akan
+mempelajari tujuh header yang paling penting dan paling sering digunakan:
+
+  1. <stdio.h>   - Input/Output (masukan/keluaran)
+  2. <stdlib.h>   - Utilitas umum (alat bantu serbaguna)
+  3. <string.h>   - Operasi string (pengolahan teks)
+  4. <math.h>     - Fungsi matematika (perhitungan)
+  5. <ctype.h>    - Operasi karakter (pemeriksaan huruf/angka)
+  6. <time.h>     - Waktu dan tanggal (jam dan kalender)
+  7. <assert.h>   - Debugging (pemeriksaan kesalahan)
+
+Menguasai pustaka standar adalah TANDA seorang programmer C yang
+berpengalaman. Programmer pemula menulis semuanya dari nol, sedangkan
+programmer mahir TAHU kapan harus menggunakan fungsi pustaka standar
+dan kapan harus menulis fungsi sendiri. Setelah membaca bab ini, kamu
+akan bisa membuat program yang lebih KUAT, lebih EFISIEN, dan lebih
+PROFESIONAL!
+
+
+=======================================================================
+17.1  <stdio.h> : INPUT / OUTPUT
+=======================================================================
+
+Header <stdio.h> adalah header yang paling sering kamu gunakan sejak
+Bab 1. Tapi tahukah kamu bahwa <stdio.h> mengandung LEBIH BANYAK fungsi
+dari sekadar printf() dan scanf()? Di bagian ini, kita akan menjelajahi
+<dio.h> secara lebih mendalam dan menemukan fungsi-fungsi tersembunyi
+yang sangat berguna!
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  <stdio.h> itu seperti PISAU SWISS ARMY (Swiss Army Knife)!  |
+|                                                               |
+|  Pisau Swiss Army punya banyak alat dalam satu pisau:         |
+|  pisau kecil, pisau besar, gunting, pembuka botol, tusuk     |
+|  gigi, dan masih banyak lagi. Kamu tidak perlu membawa       |
+|  semua alat itu terpisah — cukup bawa SATU pisau Swiss       |
+|  Army!                                                        |
+|                                                               |
+|  Begitu juga <stdio.h>. Di dalamnya ada printf() untuk       |
+|  menampilkan teks, scanf() untuk membaca input, fopen()      |
+|  untuk membuka file, fgets() untuk membaca baris,            |
+|  perror() untuk menampilkan pesan error, dan masih banyak    |
+|  lagi. Semuanya dalam SATU header!                            |
++---------------------------------------------------------------+
+
+
+A. TABEL FORMAT SPECIFIER (Penyegar Ingatan)
+-----------------------------------------------------------------------
+
+Sebelum kita masuk ke fungsi-fungsi baru, mari kita segarkan ingatan
+tentang FORMAT SPECIFIER yang digunakan di printf() dan scanf():
+
+  Specifier   Tipe Data         Keterangan
+  ---------   ---------------   -------------------------------
+  %d          int               Bilangan bulat desimal
+  %ld         long int          Bilangan bulat panjang
+  %u          unsigned int      Bilangan bulat tak bertanda
+  %lu         unsigned long     Tak bertanda panjang
+  %f          float/double      Bilangan pecahan (desimal)
+  %lf         double            (khusus scanf untuk double)
+  %e          float/double      Notasi ilmiah (1.23e+02)
+  %g          float/double      %f atau %e, mana yang lebih singkat
+  %c          char              Satu karakter
+  %s          char[]            String (array of char)
+  %p          void *            Pointer (alamat memori)
+  %o          unsigned int      Bilangan oktal (basis 8)
+  %x          unsigned int      Bilangan heksadesimal (kecil)
+  %X          unsigned int      Bilangan heksadesimal (besar)
+  %%          -                 Tanda persen itu sendiri
+
+Perhatikan bahwa untuk printf(), %f bisa digunakan untuk float MAUPUN
+double (karena float otomatis di-promote menjadi double). Tapi untuk
+scanf(), kamu HARUS menggunakan %lf untuk membaca double!
+
+  /* Perbedaan printf dan scanf untuk double */
+  double nilai = 3.14;
+
+  printf("%f\n", nilai);    /* Benar! %f untuk double di printf */
+  scanf("%lf", &nilai);     /* Benar! %lf untuk double di scanf */
+
+
+B. VARIASI printf() DAN scanf()
+-----------------------------------------------------------------------
+
+Selain printf() dan scanf() biasa, ada beberapa variasi yang sangat
+berguna:
+
+1) fprintf() dan fscanf() — untuk FILE
+   Seperti printf/scanf, tapi menulis ke/membaca dari file.
+
+       fprintf(file_ptr, "Nama: %s\n", nama);
+       fscanf(file_ptr, "%d", &umur);
+
+2) sprintf() dan sscanf() — untuk STRING
+   Menulis ke/membaca dari string, bukan layar atau file!
+
+       char buffer[100];
+       int umur = 12;
+       sprintf(buffer, "Umurku %d tahun", umur);
+       /* buffer sekarang berisi "Umurku 12 tahun" */
+
+       char input[] = "25 3.14";
+       int a;
+       double b;
+       sscanf(input, "%d %lf", &a, &b);
+       /* a = 25, b = 3.14 */
+
+   sprintf() sangat berguna ketika kamu ingin MEMBANGUN string secara
+   bertahap, bukan mencetak ke layar. Misalnya, membuat pesan error
+   yang akan ditulis ke file log.
+
+3) vprintf() — untuk fungsi dengan argumen variabel
+   Fungsi tingkat lanjut yang digunakan bersama <stdarg.h>. Tidak
+   akan kita bahas detail di sini, tapi tahu saja bahwa itu ada!
+
+
+C. FUNGSI FILE YANG SERING TERLUPAKAN
+-----------------------------------------------------------------------
+
+Kamu sudah belajar fopen(), fclose(), fgetc(), fputc(), fgets(), dan
+fputs() di bab-bab sebelumnya. Tapi ada beberapa fungsi file lain yang
+sangat berguna dan sering terlupakan:
+
+1) fread() dan fwrite() — I/O BINER
+   Membaca dan menulis data dalam format BINER (bukan teks).
+
+       /* Menulis data biner ke file */
+       int data[5] = {10, 20, 30, 40, 50};
+       FILE *fp = fopen("data.bin", "wb");
+       fwrite(data, sizeof(int), 5, fp);
+       fclose(fp);
+
+       /* Membaca data biner dari file */
+       int hasil[5];
+       fp = fopen("data.bin", "rb");
+       fread(hasil, sizeof(int), 5, fp);
+       fclose(fp);
+
+   fread() dan fwrite() sangat cepat karena tidak perlu konversi
+   antara teks dan angka. Data ditulis langsung dalam bentuk biner
+   seperti yang tersimpan di memori!
+
+2) fseek() dan ftell() — NAVIGASI FILE
+   fseek() memindahkan posisi baca/tulis dalam file.
+   ftell() mengembalikan posisi saat ini dalam file.
+
+       FILE *fp = fopen("file.txt", "r");
+       fseek(fp, 0, SEEK_END);       /* Lompat ke akhir file */
+       long ukuran = ftell(fp);       /* Dapatkan ukuran file */
+       fseek(fp, 0, SEEK_SET);       /* Kembali ke awal */
+       printf("Ukuran file: %ld byte\n", ukuran);
+       fclose(fp);
+
+   SEEK_SET = awal file (posisi 0)
+   SEEK_CUR = posisi saat ini
+   SEEK_END = akhir file
+
+3) freopen() — MENGALIHKAN STREAM
+   Membuka ulang stream yang sudah ada dengan file baru.
+
+       /* Mengalihkan stdout ke file */
+       freopen("output.txt", "w", stdout);
+       printf("Ini ditulis ke file, bukan layar!\n");
+
+4) remove() dan rename() — MANAJEMEN FILE
+   Menghapus dan mengganti nama file.
+
+       remove("file_lama.txt");          /* Hapus file */
+       rename("old.txt", "new.txt");     /* Ganti nama file */
+
+5) tmpfile() — FILE SEMENTARA
+   Membuat file sementara yang otomatis dihapus saat ditutup.
+
+       FILE *tmp = tmpfile();
+       fprintf(tmp, "Data sementara");
+       fclose(tmp);   /* File otomatis terhapus! */
+
+
+D. perror() — PENAMPIL PESAN ERROR
+-----------------------------------------------------------------------
+
+Fungsi perror() adalah cara ELEGAN untuk menampilkan pesan error.
+Ketika fungsi pustaka standar gagal (misalnya fopen() gagal membuka
+file), variabel global errno (dari <errno.h>) akan diisi dengan kode
+error. perror() akan menerjemahkan kode error tersebut menjadi pesan
+yang bisa dibaca manusia!
+
+    #include <stdio.h>
+
+    int main(void)
+    {
+        FILE *fp = fopen("file_tidak_ada.txt", "r");
+
+        if (fp == NULL) {
+            perror("Gagal membuka file");
+            /* Output: Gagal membuka file: No such file or directory */
+            return 1;
+        }
+
+        fclose(fp);
+        return 0;
+    }
+
+Perhatikan bahwa perror() secara otomatis menambahkan titik dua (:)
+dan pesan error sistem setelah string yang kamu berikan. Jadi kamu
+tidak perlu menebak-nebak kenapa operasi gagal — perror() akan
+memberitahu kamu!
+
+
+E. CONTOH LENGKAP: PROGRAM PENYALIN FILE
+-----------------------------------------------------------------------
+
+Berikut contoh program yang menggunakan BANYAK fungsi dari <stdio.h>
+untuk menyalin isi satu file ke file lain:
+
+    #include <stdio.h>
+
+    int main(int argc, char *argv[])
+    {
+        FILE *src, *dst;
+        int ch;
+
+        /* Periksa jumlah argumen */
+        if (argc != 3) {
+            fprintf(stderr, "Penggunaan: %s sumber tujuan\n", argv[0]);
+            return 1;
+        }
+
+        /* Buka file sumber */
+        src = fopen(argv[1], "r");
+        if (src == NULL) {
+            perror(argv[1]);
+            return 1;
+        }
+
+        /* Buka file tujuan */
+        dst = fopen(argv[2], "w");
+        if (dst == NULL) {
+            perror(argv[2]);
+            fclose(src);
+            return 1;
+        }
+
+        /* Salin isi file karakter per karakter */
+        while ((ch = fgetc(src)) != EOF) {
+            fputc(ch, dst);
+        }
+
+        /* Cek apakah berhenti karena error */
+        if (ferror(src)) {
+            perror("Error membaca file sumber");
+        }
+
+        fclose(src);
+        fclose(dst);
+
+        printf("File berhasil disalin!\n");
+        return 0;
+    }
+
+Perhatikan fungsi ferror() di atas! ferror() memeriksa apakah loop
+berhenti karena EOF (akhir file, yang normal) atau karena ERROR
+pembacaan (yang tidak normal). Ini adalah praktik yang BAIK ketika
+membaca file!
+
+
+=======================================================================
+17.2  <stdlib.h> : UTILITAS UMUM
+=======================================================================
+
+Header <stdlib.h> adalah "kantong ajaib" bahasa C. Di dalamnya ada
+fungsi-fungsi untuk alokasi memori, konversi string ke angka, bilangan
+acak, pengurutan, pencarian, dan masih banyak lagi. Kalau <stdio.h>
+adalah pisau Swiss Army, maka <stdlib.h> adalah KOTAK PERALATAN
+(toolbox) lengkap yang bisa menangani berbagai macam tugas!
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  <stdlib.h> itu seperti TOOLBOX ayah di garasi!               |
+|                                                               |
+|  Di dalam toolbox ada palu, tang, obeng, meteran, dan        |
+|  banyak alat lainnya. Setiap alat punya kegunaan berbeda:    |
+|  palu untuk memukul paku, tang untuk mencabut, obeng untuk    |
+|  mengencangkan sekrup.                                        |
+|                                                               |
+|  <stdlib.h> juga seperti itu: malloc() untuk memesan memori, |
+|  atoi() untuk mengubah string jadi angka, rand() untuk        |
+|  membuat angka acak, qsort() untuk mengurutkan data, dan      |
+|  exit() untuk mengakhiri program. Semua alat berbeda, tapi    |
+|  ada dalam SATU toolbox!                                      |
++---------------------------------------------------------------+
+
+
+A. ALOKASI MEMORI (Penyegar Ingatan)
+-----------------------------------------------------------------------
+
+Kamu sudah belajar alokasi memori dinamis di Bab 14. Berikut ringkasan
+singkat:
+
+  Fungsi       Kegunaan
+  ----------   ---------------------------------------------------
+  malloc(n)    Mengalokasikan n byte, TIDAK diinisialisasi
+  calloc(n,s)  Mengalokasikan n elemen ukuran s, diinisialisasi NOL
+  realloc(p,n) Mengubah ukuran memori yang sudah dialokasikan
+  free(p)      Membebaskan memori yang dialokasikan
+
+  /* Contoh cepat */
+  int *arr = (int *)malloc(10 * sizeof(int));  /* 10 elemen int */
+  if (arr == NULL) {
+      printf("Memori tidak cukup!\n");
+      return 1;
+  }
+  /* ... gunakan arr ... */
+  free(arr);   /* JANGAN LUPA free()! */
+
+
+B. KONVERSI STRING KE ANGKA
+-----------------------------------------------------------------------
+
+Seringkali kamu mendapat input dalam bentuk STRING (misalnya dari
+baris perintah atau file), dan perlu mengubahnya menjadi ANGKA.
+<cstdlib.h> menyediakan beberapa fungsi untuk ini:
+
+1) atoi() — String ke int
+   Mengubah string menjadi bilangan bulat (int).
+
+       int n = atoi("42");       /* n = 42 */
+       int x = atoi("123abc");   /* x = 123 (berhenti di 'a') */
+       int z = atoi("hello");    /* z = 0 (tidak ada angka) */
+
+2) atol() — String ke long
+   Sama seperti atoi(), tapi menghasilkan long int.
+
+       long n = atol("1234567890");
+
+3) atof() — String ke double
+   Mengubah string menjadi bilangan pecahan (double).
+
+       double d = atof("3.14");      /* d = 3.14 */
+       double e = atof("2.7e3");     /* e = 2700.0 (notasi ilmiah) */
+
+4) strtol() — String ke long (LEBIH AMAN!)
+   Ini adalah versi yang LEBIH BAIK dari atol() karena:
+   - Mendeteksi error (bisa tahu kalau string TIDAK valid)
+   - Bisa menentukan basis (desimal, heksa, oktal)
+
+       #include <stdlib.h>
+       #include <stdio.h>
+
+       int main(void)
+       {
+           char *endptr;
+           long hasil;
+
+           hasil = strtol("123abc", &endptr, 10);
+           printf("Angka: %ld\n", hasil);         /* 123 */
+           printf("Sisa: %s\n", endptr);           /* abc */
+
+           /* Basis 16 (heksadesimal) */
+           hasil = strtol("FF", &endptr, 16);
+           printf("FF heksa = %ld desimal\n", hasil);  /* 255 */
+
+           /* Deteksi error */
+           hasil = strtol("bukan angka", &endptr, 10);
+           if (endptr == "bukan angka") {
+               printf("Tidak ada angka yang valid!\n");
+           }
+
+           return 0;
+       }
+
+   Parameter &endptr akan menunjuk ke karakter PERTAMA yang tidak
+   bisa dikonversi. Jika endptr == string asli, berarti TIDAK ADA
+   angka yang berhasil dikonversi sama sekali!
+
+5) strtoul() — String ke unsigned long
+   Sama seperti strtol(), tapi untuk bilangan TAK BERTANDA.
+
+       unsigned long n = strtoul("4294967295", NULL, 10);
+
+
+C. BILANGAN ACAK: rand() DAN srand()
+-----------------------------------------------------------------------
+
+Fungsi rand() menghasilkan bilangan ACAK (pseudo-random) antara 0 dan
+RAND_MAX (biasanya 32767). Tapi ada MASALAH: kalau kamu memanggil
+rand() tanpa srand(), setiap kali program dijalankan, hasilnya SELALU
+SAMA!
+
+Untuk membuat hasil yang BERBEDA setiap kali program dijalankan, kamu
+harus memberikan "benih" (seed) yang berbeda menggunakan srand():
+
+    #include <stdlib.h>
+    #include <stdio.h>
+    #include <time.h>
+
+    int main(void)
+    {
+        int i;
+
+        /* Gunakan waktu saat ini sebagai seed */
+        srand((unsigned int)time(NULL));
+
+        /* Cetak 10 bilangan acak antara 1 dan 100 */
+        for (i = 0; i < 10; i++) {
+            int angka = rand() % 100 + 1;
+            printf("%d ", angka);
+        }
+        printf("\n");
+
+        return 0;
+    }
+
+Rumus untuk mendapatkan bilangan acak antara MIN dan MAX:
+
+    angka = rand() % (MAX - MIN + 1) + MIN;
+
+Misalnya, untuk dadu (1 sampai 6):
+
+    dadu = rand() % 6 + 1;
+
+PENTING: Panggil srand() HANYA SEKALI di awal program! Jangan
+memanggil srand() di dalam loop — itu akan membuat bilangan "acak"
+kamu jadi TIDAK acak sama sekali!
+
+
+D. abs() DAN labs()
+-----------------------------------------------------------------------
+
+Fungsi abs() mengembalikan nilai ABSOLUT (tanpa tanda minus) dari
+sebuah int. labs() melakukan hal yang sama untuk long int.
+
+    int x = abs(-42);     /* x = 42 */
+    int y = abs(42);      /* y = 42 */
+    long z = labs(-100L); /* z = 100 */
+
+Ini berguna ketika kamu hanya peduli pada JARAK atau BESARAN angka,
+bukan arahnya (positif/negatif). Misalnya, menghitung selisih dua
+nilai:
+
+
+E. exit() DAN atexit()
+-----------------------------------------------------------------------
+
+1) exit() — Mengakhiri program
+   Fungsi exit() menghentikan program seketika. Kamu bisa memberikan
+   kode keluar: EXIT_SUCCESS (0) untuk sukses, atau EXIT_FAILURE (1)
+   untuk gagal.
+
+       if (memori == NULL) {
+           printf("Memori habis!\n");
+           exit(EXIT_FAILURE);
+       }
+
+   Perbedaan exit() dengan return di main():
+   - exit() bisa dipanggil dari FUNGSI MANA SAJA, bukan hanya main()
+   - exit() memanggil fungsi-fungsi yang didaftarkan dengan atexit()
+   - exit() menutup semua file yang masih terbuka
+
+2) atexit() — Mendaftarkan fungsi pembersih
+   atexit() mendaftarkan fungsi yang akan dipanggil OTOMATIS ketika
+   program berakhir (baik dengan exit() maupun return dari main()).
+
+       #include <stdio.h>
+       #include <stdlib.h>
+
+       void bersihkan(void)
+       {
+           printf("Membersihkan sumber daya...\n");
+       }
+
+       void pamitan(void)
+       {
+           printf("Sampai jumpa!\n");
+       }
+
+       int main(void)
+       {
+           /* Daftarkan fungsi pembersih */
+           atexit(pamitan);    /* Dipanggil KEDUA */
+           atexit(bersihkan);  /* Dipanggil PERTAMA */
+
+           printf("Program sedang berjalan...\n");
+
+           return 0;
+           /* Output:
+              Program sedang berjalan...
+              Membersihkan sumber daya...
+              Sampai jumpa!
+           */
+       }
+
+   Perhatikan bahwa fungsi atexit() dipanggil dalam urutan TERBALIK
+   (LIFO — Last In, First Out), seperti tumpukan piring! Fungsi yang
+   didaftarkan TERAKHIR yang dipanggil PERTAMA.
+
+
+F. system()
+-----------------------------------------------------------------------
+
+Fungsi system() memungkinkan kamu menjalankan PERINTAH SISTEM OPERASI
+dari dalam program C. Misalnya, di sistem Linux/Unix:
+
+    system("ls -l");      /* Menampilkan daftar file */
+    system("clear");      /* Membersihkan layar */
+    system("mkdir tes");  /* Membuat direktori */
+
+Di Windows:
+
+    system("dir");        /* Menampilkan daftar file */
+    system("cls");        /* Membersihkan layar */
+
+PERINGATAN: Penggunaan system() membuat program menjadi TIDAK PORTABLE
+(tidak bisa berjalan di semua sistem). Gunakan hanya jika kamu benar-
+benar perlu, dan hindari menggunakan system() untuk membaca input dari
+pengguna karena risiko KEAMANAN (command injection)!
+
+
+G. qsort() — PENGURUTAN CEPAT
+-----------------------------------------------------------------------
+
+Ini adalah salah satu fungsi PALING BERGUNA di <stdlib.h>! qsort()
+mengurutkan array menggunakan algoritma QuickSort yang sangat cepat.
+Tapi qsort() membutuhkan sebuah FUNGSI PEMBANDING yang kamu tulis
+sendiri.
+
+Prototipe qsort():
+
+    void qsort(void *base, size_t nmemb, size_t size,
+               int (*compar)(const void *, const void *));
+
+Parameter:
+  - base   : pointer ke array yang akan diurutkan
+  - nmemb  : jumlah elemen dalam array
+  - size   : ukuran satu elemen (dalam byte)
+  - compar : pointer ke fungsi pembanding
+
+Fungsi pembanding harus mengembalikan:
+  - Bilangan NEGATIF jika elemen pertama < elemen kedua
+  - NOL jika elemen pertama == elemen kedua
+  - Bilangan POSITIF jika elemen pertama > elemen kedua
+
+Berikut contoh LENGKAP penggunaan qsort():
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    /* Fungsi pembanding untuk int (urut naik) */
+    int banding_int(const void *a, const void *b)
+    {
+        const int *pa = (const int *)a;
+        const int *pb = (const int *)b;
+
+        if (*pa < *pb) return -1;
+        if (*pa > *pb) return 1;
+        return 0;
+    }
+
+    /* Versi singkat fungsi pembanding int */
+    int banding_int_singkat(const void *a, const void *b)
+    {
+        return (*(const int *)a - *(const int *)b);
+    }
+
+    /* Fungsi pembanding untuk int (urut TURUN) */
+    int banding_int_turun(const void *a, const void *b)
+    {
+        return (*(const int *)b - *(const int *)a);
+    }
+
+    /* Fungsi pembanding untuk string */
+    int banding_string(const void *a, const void *b)
+    {
+        return strcmp(*(const char **)a, *(const char **)b);
+    }
+
+    int main(void)
+    {
+        /* Contoh 1: Mengurutkan array int */
+        int angka[] = {64, 25, 12, 22, 11, 90, 3};
+        int n = sizeof(angka) / sizeof(angka[0]);
+        int i;
+
+        printf("Sebelum diurutkan: ");
+        for (i = 0; i < n; i++) {
+            printf("%d ", angka[i]);
+        }
+        printf("\n");
+
+        qsort(angka, n, sizeof(int), banding_int);
+
+        printf("Sesudah diurutkan: ");
+        for (i = 0; i < n; i++) {
+            printf("%d ", angka[i]);
+        }
+        printf("\n");
+
+        /* Contoh 2: Mengurutkan array string */
+        char *nama[] = {
+            "Zainab", "Andi", "Budi", "Siti", "Dewi"
+        };
+        int m = sizeof(nama) / sizeof(nama[0]);
+
+        qsort(nama, m, sizeof(char *), banding_string);
+
+        printf("Nama terurut: ");
+        for (i = 0; i < m; i++) {
+            printf("%s ", nama[i]);
+        }
+        printf("\n");
+
+        return 0;
+    }
+
+Output program:
+
+    Sebelum diurutkan: 64 25 12 22 11 90 3
+    Sesudah diurutkan: 3 11 12 22 25 64 90
+    Nama terurut: Andi Budi Dewi Siti Zainab
+
+qsort() SANGAT KUAT karena bisa mengurutkan TIPE DATA APAPUN — kamu
+cukup menulis fungsi pembanding yang tepat!
+
+
+H. bsearch() — PENCARIAN BINER
+-----------------------------------------------------------------------
+
+bsearch() mencari elemen dalam array yang SUDAH TERURUT menggunakan
+algoritma Binary Search (pencarian biner). Jauh lebih cepat daripada
+mencari satu per satu!
+
+    void *bsearch(const void *key, const void *base,
+                  size_t nmemb, size_t size,
+                  int (*compar)(const void *, const void *));
+
+Parameter:
+  - key    : pointer ke nilai yang dicari
+  - base   : pointer ke array (HARUS sudah terurut!)
+  - nmemb  : jumlah elemen
+  - size   : ukuran satu elemen
+  - compar : fungsi pembanding (sama seperti qsort)
+
+bsearch() mengembalikan pointer ke elemen yang ditemukan, atau NULL
+jika tidak ditemukan.
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    int banding_int(const void *a, const void *b)
+    {
+        return (*(const int *)a - *(const int *)b);
+    }
+
+    int main(void)
+    {
+        int data[] = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};
+        int n = sizeof(data) / sizeof(data[0]);
+        int cari;
+        int *hasil;
+
+        printf("Masukkan angka yang dicari: ");
+        scanf("%d", &cari);
+
+        hasil = (int *)bsearch(&cari, data, n, sizeof(int),
+                               banding_int);
+
+        if (hasil != NULL) {
+            printf("Ditemukan di indeks %d!\n",
+                   (int)(hasil - data));
+        } else {
+            printf("Angka %d tidak ditemukan.\n", cari);
+        }
+
+        return 0;
+    }
+
+Perhatikan cara menghitung indeks: hasil - data. Karena hasil adalah
+pointer ke elemen yang ditemukan, dan data adalah pointer ke awal
+array, selisihnya memberikan INDEKS elemen tersebut. Trik pointer
+aritmatika yang sangat berguna!
+
+
+=======================================================================
+17.3  <string.h> : OPERASI STRING
+=======================================================================
+
+Kamu sudah berkenalan dengan beberapa fungsi <string.h> di bab-bab
+sebelumnya: strlen(), strcpy(), strncpy(), strcat(), strncat(), strcmp(),
+dan strncmp(). Sekarang kita akan menjelajahi fungsi-fungsi <string.h>
+yang LEBIH CANGGIH yang akan membuat hidupmu sebagai programmer C
+jauh lebih mudah!
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  <string.h> itu seperti MICROSOFT WORD untuk teks!             |
+|                                                               |
+|  Di Microsoft Word, kamu bisa:                                |
+|  - Cari kata tertentu (strstr)                                |
+|  - Cari huruf tertentu (strchr)                               |
+|  - Potong kalimat berdasarkan spasi (strtok)                  |
+|  - Ganti semua huruf dengan tanda bintang (memset)            |
+|  - Salin sebagian teks (memcpy)                               |
+|  - Pindahkan teks yang tumpang tindih (memmove)               |
+|                                                               |
+|  Nah, <string.h> menyediakan semua "fitur Word" itu dalam     |
+|  bentuk fungsi C!                                             |
++---------------------------------------------------------------+
+
+
+A. FUNGSI PENCARIAN KARAKTER
+-----------------------------------------------------------------------
+
+1) strchr() — Cari karakter PERTAMA dari kiri
+   Mencari kemunculan PERTAMA sebuah karakter dalam string.
+   Mengembalikan pointer ke karakter tersebut, atau NULL jika
+   tidak ditemukan.
+
+       char *str = "Hello World";
+       char *p = strchr(str, 'o');
+       /* p menunjuk ke 'o' di "World" (kemunculan pertama) */
+       if (p != NULL) {
+           printf("Ditemukan: %s\n", p);  /* Output: o World */
+       }
+
+2) strrchr() — Cari karakter TERAKHIR dari kanan
+   Sama seperti strchr(), tapi mencari kemunculan TERAKHIR.
+
+       char *str = "Hello World";
+       char *p = strrchr(str, 'o');
+       /* p menunjuk ke 'o' di "World" (kemunculan terakhir) */
+       if (p != NULL) {
+           printf("Ditemukkan: %s\n", p);  /* Output: orld */
+       }
+
+   Perbedaan penting: strchr() mencari dari AWAL, strrchr() mencari
+   dari AKHIR. Keduanya mengembalikan pointer ke posisi karakter!
+
+
+B. FUNGSI PENCARIAN STRING
+-----------------------------------------------------------------------
+
+strstr() — Cari substring dalam string
+Mencari kemunculan PERTAMA sebuah substring (string pendek) di dalam
+string lain yang lebih panjang.
+
+    char kalimat[] = "Saya suka makan nasi goreng";
+    char *p = strstr(kalimat, "makan");
+    if (p != NULL) {
+        printf("Ditemukan: %s\n", p);
+        /* Output: Ditemukan: makan nasi goreng */
+    }
+
+    /* Mencari yang tidak ada */
+    char *q = strstr(kalimat, "burger");
+    if (q == NULL) {
+        printf("Tidak ditemukan!\n");
+    }
+
+strstr() SANGAT berguna untuk fitur "FIND" atau pencarian dalam
+program pengolah teks!
+
+
+C. strtok() — MEMECAH STRING MENJADI TOKEN
+-----------------------------------------------------------------------
+
+strtok() adalah fungsi yang sangat UNIK dan SANGAT BERGUNA. Fungsi ini
+memecah sebuah string menjadi "token-token" (potongan-potongan)
+berdasarkan karakter pemisah (delimiter) yang kamu tentukan.
+
+Cara kerja strtok():
+1. Panggilan PERTAMA: strtok(string, delimiter) — mulai dari awal
+2. Panggilan BERIKUTNYA: strtok(NULL, delimiter) — lanjut dari posisi
+   terakhir
+3. Mengembalikan NULL ketika tidak ada token lagi
+
+PERINGATAN: strtok() MERUBAH string asli (menambahkan '\0' di tempat
+delimiter)! Jadi jangan gunakan pada string yang tidak boleh diubah.
+
+    #include <stdio.h>
+    #include <string.h>
+
+    int main(void)
+    {
+        char kalimat[] = "Apel,Jeruk,Mangga,Pisang,Durian";
+        char *token;
+
+        /* Pecah berdasarkan koma */
+        token = strtok(kalimat, ",");
+
+        while (token != NULL) {
+            printf("Buah: %s\n", token);
+            token = strtok(NULL, ",");
+        }
+
+        return 0;
+    }
+
+Output:
+
+    Buah: Apel
+    Buah: Jeruk
+    Buah: Mangga
+    Buah: Pisang
+    Buah: Durian
+
+Kamu juga bisa menggunakan BEBERAPA delimiter sekaligus:
+
+    char teks[] = "satu  dua\ttiga\nempat";
+    char *token;
+
+    /* Pecah berdasarkan spasi, tab, atau newline */
+    token = strtok(teks, " \t\n");
+    while (token != NULL) {
+        printf("Token: %s\n", token);
+        token = strtok(NULL, " \t\n");
+    }
+
+Ini memecah teks menjadi kata-kata terpisah, terlepas dari apakah
+katanya dipisahkan oleh spasi, tab, atau newline! SANGAT berguna
+untuk mem-parsing (mengurai) input dari pengguna.
+
+
+D. FUNGSI MEMORI
+-----------------------------------------------------------------------
+
+Fungsi-fungsi memori bekerja pada BLOK MEMORI mentah, bukan string.
+Mereka tidak peduli dengan '\0' (null terminator) — mereka bekerja
+berdasarkan jumlah byte yang ditentukan.
+
+1) memset() — Isi blok memori dengan nilai tertentu
+   Mengisi n byte pertama dari blok memori dengan nilai tertentu.
+
+       char buffer[50];
+       memset(buffer, '-', 49);
+       buffer[49] = '\0';
+       printf("%s\n", buffer);
+       /* Output: ------------------------------------------------- */
+
+       /* Mengisi array int dengan nol */
+       int data[100];
+       memset(data, 0, sizeof(data));
+       /* Semua elemen data sekarang 0 */
+
+   memset() sering digunakan untuk:
+   - Mengosongkan (zero-initialize) array atau struct
+   - Mengisi buffer dengan karakter tertentu
+   - Menghapus data sensitif dari memori
+
+2) memcpy() — Salin blok memori
+   Menyalin n byte dari sumber ke tujuan. Tidak boleh tumpang
+   tindih (overlap)!
+
+       char src[] = "Hello";
+       char dst[10];
+       memcpy(dst, src, strlen(src) + 1);  /* +1 untuk '\0' */
+       printf("%s\n", dst);  /* Output: Hello */
+
+3) memmove() — Pindahkan blok memori (AMAN untuk overlap)
+   Sama seperti memcpy(), tapi AMAN jika sumber dan tujuan TUMPANG
+   TINDIH (overlap).
+
+       char str[] = "ABCDEFG";
+       /* Pindahkan "CDE" ke posisi awal — ada overlap! */
+       memmove(str, str + 2, 3);
+       printf("%s\n", str);  /* Output: CDEDEFG */
+
+   Gunakan memmove() jika kamu TIDAK YAKIN apakah sumber dan tujuan
+   overlap. Lebih aman, dan performanya hampir sama!
+
+4) memcmp() — Bandingkan blok memori
+   Membandingkan n byte pertama dari dua blok memori. Mengembalikan:
+   - Negatif jika blok pertama < blok kedua
+   - Nol jika sama
+   - Positif jika blok pertama > blok kedua
+
+       char a[] = "ABC";
+       char b[] = "ABD";
+       int hasil = memcmp(a, b, 3);
+       if (hasil < 0) {
+           printf("a lebih kecil dari b\n");
+       }
+
+   memcmp() berguna untuk membandingkan data BINER atau struct, bukan
+   hanya string.
+
+
+E. strerror() — PESAN ERROR STRING
+-----------------------------------------------------------------------
+
+Fungsi strerror() mengubah kode error (errno) menjadi pesan error
+dalam bentuk string yang bisa dibaca manusia.
+
+    #include <stdio.h>
+    #include <string.h>
+    #include <errno.h>
+
+    int main(void)
+    {
+        FILE *fp = fopen("/tidak/ada/file.txt", "r");
+        if (fp == NULL) {
+            printf("Error: %s\n", strerror(errno));
+            /* Output: Error: No such file or directory */
+        }
+        return 0;
+    }
+
+Perbedaan dengan perror(): strerror() MENGEMBALIKAN string, sehingga
+kamu bisa memformatnya sesuka hatu. perror() langsung MENCETAK pesan
+ke stderr.
+
+
+=======================================================================
+17.4  <math.h> : FUNGSI MATEMATIKA
+=======================================================================
+
+Header <math.h> menyediakan fungsi-fungsi matematika yang lengkap —
+mulai dari trigonometri (sin, cos, tan) hingga logaritma, pangkat,
+dan pembulatan. Dengan <math.h>, kamu bisa membuat program yang
+menyelesaikan berbagai perhitungan matematika tanpa harus menulis
+rumus dari nol!
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  <math.h> itu seperti KALKULATOR SAINTIFIK (scientific         |
+|  calculator)!                                                  |
+|                                                               |
+|  Kalkulator saintifik punya tombol-tombol khusus:             |
+|  - sin, cos, tan untuk menghitung sudut                       |
+|  - tombol akar untuk akar kuadrat                             |
+|  - tombol x^y untuk pangkat                                   |
+|  - tombol log untuk logaritma                                 |
+|                                                               |
+|  Kalau kalkulator biasa cuma bisa + - x :, kalkulator         |
+|  saintifik bisa menghitung hal-hal yang lebih rumit. Begitu   |
+|  juga <math.h> — dia punya fungsi-fungsi matematika yang      |
+|  jauh lebih canggih dari sekadar + - * /!                     |
++---------------------------------------------------------------+
+
+
+A. FUNGSI TRIGONOMETRI
+-----------------------------------------------------------------------
+
+Semua fungsi trigonometri di <math.h> menggunakan RADIAN, bukan
+derajat! Untuk mengkonversi derajat ke radian:
+
+    radian = derajat * 3.14159265 / 180.0;
+
+Fungsi trigonometri yang tersedia:
+
+  Fungsi     Kegunaan
+  --------   -----------------------------------------------
+  sin(x)     Sinus dari x (x dalam radian)
+  cos(x)     Kosinus dari x (x dalam radian)
+  tan(x)     Tangen dari x (x dalam radian)
+  asin(x)    Arc sinus (inverse sinus), hasil dalam radian
+  acos(x)    Arc kosinus (inverse kosinus), hasil dalam radian
+  atan(x)    Arc tangen (inverse tangen), hasil dalam radian
+  atan2(y,x) Arc tangen dari y/x (lebih akurat!)
+
+    #include <stdio.h>
+    #include <math.h>
+
+    int main(void)
+    {
+        double sudut_derajat = 30.0;
+        double sudut_radian = sudut_derajat * 3.14159265 / 180.0;
+
+        printf("sin(30) = %.4f\n", sin(sudut_radian));  /* 0.5000 */
+        printf("cos(30) = %.4f\n", cos(sudut_radian));  /* 0.8660 */
+        printf("tan(30) = %.4f\n", tan(sudut_radian));  /* 0.5774 */
+
+        return 0;
+    }
+
+PENTING: Nilai PI (3.14159265...) tidak didefinisikan di <math.h>
+standar ANSI C89! Kamu harus mendefinisikannya sendiri:
+
+    #ifndef M_PI
+    #define M_PI 3.14159265358979323846
+    #endif
+
+
+B. FUNGSI PANGKAT, AKAR, DAN LOGARITMA
+-----------------------------------------------------------------------
+
+  Fungsi     Kegunaan
+  --------   -----------------------------------------------
+  sqrt(x)    Akar kuadrat dari x
+  pow(x,y)   x pangkat y (x^y)
+  exp(x)     e pangkat x (bilangan Euler)
+  log(x)     Logaritma natural (basis e) dari x
+  log10(x)   Logaritma basis 10 dari x
+
+    printf("sqrt(25)   = %.1f\n", sqrt(25.0));     /* 5.0 */
+    printf("pow(2,10)  = %.1f\n", pow(2.0, 10.0)); /* 1024.0 */
+    printf("exp(1)     = %.4f\n", exp(1.0));        /* 2.7183 */
+    printf("log(e)     = %.1f\n", log(exp(1.0)));   /* 1.0 */
+    printf("log10(100) = %.1f\n", log10(100.0));    /* 2.0 */
+
+Catatan penting:
+- sqrt() dari bilangan NEGATIF menghasilkan NaN (Not a Number)
+- pow(0, 0) secara teknis tidak terdefinisi
+- log() dari bilangan negatif juga menghasilkan NaN
+- log(0) menghasilkan -infinity
+
+Untuk logaritma basis lain, gunakan rumus:
+
+    log_b(x) = log(x) / log(b)
+
+Misalnya, logaritma basis 2 dari 8:
+
+    double hasil = log(8.0) / log(2.0);  /* 3.0 */
+
+
+C. FUNGSI PEMBULATAN DAN NILAI MUTLAK
+-----------------------------------------------------------------------
+
+  Fungsi     Kegunaan
+  --------   -----------------------------------------------
+  ceil(x)    Pembulatan KE ATAS ke integer terdekat
+  floor(x)   Pembulatan KE BAWAH ke integer terdekat
+  fabs(x)    Nilai absolut untuk double
+  fmod(x,y)  Sisa pembagian x/y (modulo untuk double)
+
+    printf("ceil(2.3)   = %.1f\n", ceil(2.3));    /* 3.0 */
+    printf("ceil(-2.3)  = %.1f\n", ceil(-2.3));   /* -2.0 */
+    printf("floor(2.7)  = %.1f\n", floor(2.7));   /* 2.0 */
+    printf("floor(-2.7) = %.1f\n", floor(-2.7));  /* -3.0 */
+    printf("fabs(-3.14) = %.2f\n", fabs(-3.14));  /* 3.14 */
+    printf("fmod(7.5,2.0) = %.1f\n", fmod(7.5, 2.0)); /* 1.5 */
+
+Perhatikan perbedaan ceil() dan floor() untuk bilangan NEGATIF:
+- ceil(-2.3) = -2.0 (ke arah positif, yaitu ke atas)
+- floor(-2.3) = -3.0 (ke arah negatif, yaitu ke bawah)
+
+Untuk pembulatan ke integer TERDEKAT (round), ANSI C89 tidak
+menyediakan fungsi round(), tapi kamu bisa membuatnya sendiri:
+
+    double round_c89(double x)
+    {
+        return (x >= 0.0) ? floor(x + 0.5) : ceil(x - 0.5);
+    }
+
+
+D. LINK DENGAN -lm
+-----------------------------------------------------------------------
+
+PENTING! Pada sebagian besar sistem (terutama Linux/Unix), kamu HARUS
+menambahkan opsi -lm saat mengompilasi program yang menggunakan
+<math.h>:
+
+    gcc program.c -o program -lm
+
+Tanpa -lm, kamu akan mendapat error "undefined reference" untuk
+fungsi-fungsi matematika seperti sin(), cos(), sqrt(), dll.
+
+Di beberapa sistem (seperti Windows dengan MinGW), -lm mungkin tidak
+diperlukan, tapi menambahkannya TIDAK APA-APA dan membuat programmu
+lebih PORTABLE.
+
+
+E. CONTOH LENGKAP: KALKULATOR SAINTIFIK SEDERHANA
+-----------------------------------------------------------------------
+
+Berikut program kalkulator saintifik yang menggunakan berbagai fungsi
+dari <math.h>:
+
+    #include <stdio.h>
+    #include <math.h>
+    #include <stdlib.h>
+
+    #ifndef M_PI
+    #define M_PI 3.14159265358979323846
+    #endif
+
+    void tampilkan_menu(void)
+    {
+        printf("\n");
+        printf("===== KALKULATOR SAINTIFIK =====\n");
+        printf("1. Sinus (derajat)\n");
+        printf("2. Kosinus (derajat)\n");
+        printf("3. Tangen (derajat)\n");
+        printf("4. Akar kuadrat\n");
+        printf("5. Pangkat\n");
+        printf("6. Logaritma natural\n");
+        printf("7. Logaritma basis 10\n");
+        printf("8. Eksponensial (e^x)\n");
+        printf("9. Pembulatan ke atas (ceil)\n");
+        printf("10. Pembulatan ke bawah (floor)\n");
+        printf("0. Keluar\n");
+        printf("================================\n");
+        printf("Pilihan: ");
+    }
+
+    int main(void)
+    {
+        int pilihan;
+        double x, y, hasil;
+
+        while (1) {
+            tampilkan_menu();
+            scanf("%d", &pilihan);
+
+            if (pilihan == 0) {
+                printf("Sampai jumpa!\n");
+                break;
+            }
+
+            switch (pilihan) {
+                case 1:
+                    printf("Masukkan sudut (derajat): ");
+                    scanf("%lf", &x);
+                    hasil = sin(x * M_PI / 180.0);
+                    printf("sin(%.2f) = %.6f\n", x, hasil);
+                    break;
+
+                case 2:
+                    printf("Masukkan sudut (derajat): ");
+                    scanf("%lf", &x);
+                    hasil = cos(x * M_PI / 180.0);
+                    printf("cos(%.2f) = %.6f\n", x, hasil);
+                    break;
+
+                case 3:
+                    printf("Masukkan sudut (derajat): ");
+                    scanf("%lf", &x);
+                    hasil = tan(x * M_PI / 180.0);
+                    printf("tan(%.2f) = %.6f\n", x, hasil);
+                    break;
+
+                case 4:
+                    printf("Masukkan angka: ");
+                    scanf("%lf", &x);
+                    if (x < 0) {
+                        printf("Error: tidak bisa menghitung "
+                               "akar dari bilangan negatif!\n");
+                    } else {
+                        hasil = sqrt(x);
+                        printf("sqrt(%.2f) = %.6f\n", x, hasil);
+                    }
+                    break;
+
+                case 5:
+                    printf("Masukkan basis: ");
+                    scanf("%lf", &x);
+                    printf("Masukkan pangkat: ");
+                    scanf("%lf", &y);
+                    hasil = pow(x, y);
+                    printf("%.2f ^ %.2f = %.6f\n", x, y, hasil);
+                    break;
+
+                case 6:
+                    printf("Masukkan angka: ");
+                    scanf("%lf", &x);
+                    if (x <= 0) {
+                        printf("Error: logaritma hanya untuk "
+                               "bilangan positif!\n");
+                    } else {
+                        hasil = log(x);
+                        printf("ln(%.2f) = %.6f\n", x, hasil);
+                    }
+                    break;
+
+                case 7:
+                    printf("Masukkan angka: ");
+                    scanf("%lf", &x);
+                    if (x <= 0) {
+                        printf("Error: logaritma hanya untuk "
+                               "bilangan positif!\n");
+                    } else {
+                        hasil = log10(x);
+                        printf("log10(%.2f) = %.6f\n", x, hasil);
+                    }
+                    break;
+
+                case 8:
+                    printf("Masukkan pangkat: ");
+                    scanf("%lf", &x);
+                    hasil = exp(x);
+                    printf("e^%.2f = %.6f\n", x, hasil);
+                    break;
+
+                case 9:
+                    printf("Masukkan angka: ");
+                    scanf("%lf", &x);
+                    hasil = ceil(x);
+                    printf("ceil(%.2f) = %.0f\n", x, hasil);
+                    break;
+
+                case 10:
+                    printf("Masukkan angka: ");
+                    scanf("%lf", &x);
+                    hasil = floor(x);
+                    printf("floor(%.2f) = %.0f\n", x, hasil);
+                    break;
+
+                default:
+                    printf("Pilihan tidak valid!\n");
+                    break;
+            }
+        }
+
+        return 0;
+    }
+
+Program ini memvalidasi input (misalnya, tidak menghitung akar dari
+bilangan negatif) dan mengkonversi derajat ke radian secara otomatis.
+Kompilasi dengan: gcc kalkulator.c -o kalkulator -lm
+
+
+=======================================================================
+17.5  <ctype.h> : OPERASI KARAKTER
+=======================================================================
+
+Header <ctype.h> menyediakan fungsi-fungsi untuk MEMERIKSA dan
+MENGUBAH karakter individual. Meskipun terlihat sederhana, <ctype.h>
+sangat berguna untuk validasi input, pengolahan teks, dan keamanan
+program!
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  <ctype.h> itu seperti INSPEKTUR SURAT (Letter Inspector)!    |
+|                                                               |
+|  Bayangkan kamu bekerja di kantor pos dan harus memeriksa     |
+|  setiap surat. Kamu harus bertanya:                           |
+|  - "Apakah ini huruf?" (isalpha)                              |
+|  - "Apakah ini angka?" (isdigit)                              |
+|  - "Apakah ini huruf besar?" (isupper)                        |
+|  - "Apakah ini huruf kecil?" (islower)                        |
+|  - "Apakah ini spasi?" (isspace)                              |
+|                                                               |
+|  Dan kadang kamu harus MENGUBAH surat:                        |
+|  - Ubah huruf kecil jadi huruf besar (toupper)               |
+|  - Ubah huruf besar jadi huruf kecil (tolower)               |
+|                                                               |
+|  Itulah yang dilakukan <ctype.h> — memeriksa dan mengubah     |
+|  setiap karakter satu per satu!                               |
++---------------------------------------------------------------+
+
+
+A. FUNGSI PEMERIKSAAN KARAKTER
+-----------------------------------------------------------------------
+
+Semua fungsi pemeriksaan mengembalikan int: bukan nol (true) jika
+kondisi terpenuhi, nol (false) jika tidak.
+
+1) Fungsi KLASIFIKASI:
+
+  Fungsi       Mengembalikan true jika karakter adalah...
+  ----------   -----------------------------------------------
+  isalpha(c)   Huruf (A-Z atau a-z)
+  isdigit(c)   Angka (0-9)
+  isalnum(c)   Huruf ATAU angka
+  isspace(c)   Karakter putih (spasi, tab, newline, dll)
+  ispunct(c)   Tanda baca (bukan huruf, angka, atau spasi)
+  iscntrl(c)   Karakter kontrol (ASCII 0-31 dan 127)
+  isprint(c)   Karakter yang bisa dicetak (ASCII 32-126)
+  isgraph(c)   Sama seperti isprint, tanpa spasi
+
+2) Fungsi HURUF BESAR/KECIL:
+
+  Fungsi       Mengembalikan true jika karakter adalah...
+  ----------   -----------------------------------------------
+  isupper(c)   Huruf besar (A-Z)
+  islower(c)   Huruf kecil (a-z)
+
+3) Fungsi HEKSADESIMAL:
+
+  Fungsi       Mengembalikan true jika karakter adalah...
+  ----------   -----------------------------------------------
+  isxdigit(c)  Angka heksadesimal (0-9, A-F, a-f)
+
+Contoh penggunaan:
+
+    #include <stdio.h>
+    #include <ctype.h>
+
+    int main(void)
+    {
+        char ch = 'A';
+
+        if (isalpha(ch)) {
+            printf("'%c' adalah huruf\n", ch);
+        }
+        if (isupper(ch)) {
+            printf("'%c' adalah huruf besar\n", ch);
+        }
+        if (isdigit(ch)) {
+            printf("'%c' adalah angka\n", ch);
+        } else {
+            printf("'%c' BUKAN angka\n", ch);
+        }
+
+        return 0;
+    }
+
+Output:
+
+    'A' adalah huruf
+    'A' adalah huruf besar
+    'A' BUKAN angka
+
+
+B. FUNGSI KONVERSI KARAKTER
+-----------------------------------------------------------------------
+
+  Fungsi       Kegunaan
+  ----------   -----------------------------------------------
+  toupper(c)   Mengubah huruf kecil menjadi huruf besar
+  tolower(c)   Mengubah huruf besar menjadi huruf kecil
+
+PERHATIAN: toupper() dan tolower() HANYA bekerja pada huruf! Jika
+kamu memberikan angka atau tanda baca, karakter tersebut dikembalikan
+TANPA PERUBAHAN.
+
+    char a = 'a';
+    char B = 'B';
+    char angka = '5';
+
+    printf("%c\n", toupper(a));      /* Output: A */
+    printf("%c\n", tolower(B));      /* Output: b */
+    printf("%c\n", toupper(angka));  /* Output: 5 (tidak berubah!) */
+
+Untuk mengubah SELURUH string menjadi huruf besar:
+
+    void string_ke_besar(char *str)
+    {
+        int i;
+        for (i = 0; str[i] != '\0'; i++) {
+            str[i] = (char)toupper((unsigned char)str[i]);
+        }
+    }
+
+CATATAN PENTING tentang (unsigned char): Fungsi <ctype.h> sebenarnya
+menerima argumen bertipe int. Pada sistem di mana char bertanda (signed
+char), karakter dengan nilai ASCII > 127 bisa bernilai NEGATIF, yang
+menyebabkan PERILAKU TIDAK TERDEFINISI. Oleh karena itu, selalu
+lakukan casting ke (unsigned char) sebelum meneruskan ke fungsi
+<ctype.h>:
+
+    /* Benar */
+    if (isalpha((unsigned char)ch)) { ... }
+
+    /* Berisiko pada beberapa sistem */
+    if (isalpha(ch)) { ... }        /* ch mungkin negatif! */
+
+
+C. CONTOH LENGKAP: PENGHITUNG KATA
+-----------------------------------------------------------------------
+
+Berikut program yang menggunakan <ctype.h> untuk menghitung jumlah
+kata, huruf, angka, dan baris dalam sebuah teks:
+
+    #include <stdio.h>
+    #include <ctype.h>
+
+    int main(void)
+    {
+        int ch;
+        int jumlah_kata = 0;
+        int jumlah_huruf = 0;
+        int jumlah_angka = 0;
+        int jumlah_baris = 0;
+        int jumlah_spasi = 0;
+        int dalam_kata = 0;  /* Flag: sedang di dalam kata? */
+
+        printf("Masukkan teks (akhiri dengan Ctrl+D):\n");
+
+        while ((ch = getchar()) != EOF) {
+            if (isalpha((unsigned char)ch)) {
+                jumlah_huruf++;
+                if (!dalam_kata) {
+                    jumlah_kata++;
+                    dalam_kata = 1;
+                }
+            } else if (isdigit((unsigned char)ch)) {
+                jumlah_angka++;
+                if (!dalam_kata) {
+                    jumlah_kata++;
+                    dalam_kata = 1;
+                }
+            } else if (isspace((unsigned char)ch)) {
+                jumlah_spasi++;
+                dalam_kata = 0;  /* Keluar dari kata */
+                if (ch == '\n') {
+                    jumlah_baris++;
+                }
+            } else {
+                /* Tanda baca atau karakter lain */
+                dalam_kata = 0;
+            }
+        }
+
+        printf("\n=== HASIL ANALISIS TEKS ===\n");
+        printf("Jumlah kata  : %d\n", jumlah_kata);
+        printf("Jumlah huruf : %d\n", jumlah_huruf);
+        printf("Jumlah angka : %d\n", jumlah_angka);
+        printf("Jumlah spasi : %d\n", jumlah_spasi);
+        printf("Jumlah baris : %d\n", jumlah_baris);
+
+        return 0;
+    }
+
+Algoritma penghitung kata menggunakan teknik "STATE TRACKING" —
+variabel dalam_kata melacak apakah kita sedang berada di dalam sebuah
+kata atau di luar kata. Kata baru dihitung ketika kita BERPINDAH dari
+luar kata ke dalam kata. Ini adalah teknik klasik yang digunakan oleh
+program Unix "wc" (word count)!
+
+
+=======================================================================
+17.6  <time.h> : WAKTU DAN TANGGAL
+=======================================================================
+
+Header <time.h> memungkinkan program C kamu untuk bekerja dengan WAKTU
+dan TANGGAL. Kamu bisa mendapatkan waktu saat ini, mengukur durasi
+eksekusi program, memformat tanggal untuk ditampilkan, dan menghitung
+selisih waktu!
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  <time.h> itu seperti JAM TANGAN (wristwatch) yang serba      |
+|  bisa!                                                         |
+|                                                               |
+|  Jam tangan biasa cuma menunjukkan jam. Tapi bayangkan jam     |
+|  tangan SUPER yang bisa:                                       |
+|  - Menunjukkan tanggal hari ini (time/localtime)              |
+|  - Menghitung berapa lama kamu belajar (difftime)             |
+|  - Menampilkan tanggal dalam format yang rapi (strftime)      |
+|  - Mengukur berapa cepat kamu lari 100 meter (clock)         |
+|                                                               |
+|  Itulah yang bisa dilakukan <time.h>!                          |
++---------------------------------------------------------------+
+
+
+A. FUNGSI DASAR WAKTU
+-----------------------------------------------------------------------
+
+1) time() — Waktu kalender saat ini
+   Mengembalikan jumlah detik sejak 1 Januari 1970, 00:00:00 UTC
+   (disebut "Unix Epoch"). Tipe datanya adalah time_t.
+
+       time_t sekarang = time(NULL);
+       printf("Detik sejak 1 Jan 1970: %ld\n", (long)sekarang);
+
+   Jika kamu melewatkan pointer time_t (bukan NULL), time() juga akan
+   menyimpan hasilnya di sana:
+
+       time_t t;
+       time(&t);      /* Sama seperti t = time(NULL) */
+
+2) clock() — Waktu prosesor (CPU)
+   Mengembalikan jumlah "clock tick" sejak program dimulai. Untuk
+   mendapatkan waktu dalam detik, bagi dengan CLOCKS_PER_SEC.
+
+       clock_t mulai = clock();
+
+       /* ... kode yang ingin diukur ... */
+
+       clock_t selesai = clock();
+       double durasi = (double)(selesai - mulai) / CLOCKS_PER_SEC;
+       printf("Waktu eksekusi: %.3f detik\n", durasi);
+
+   clock() berguna untuk BENCHMARKING (mengukur performa) kode kamu!
+
+
+B. struct tm — STRUKTUR WAKTU TERPECAH
+-----------------------------------------------------------------------
+
+struct tm memecah waktu menjadi komponen-komponen yang mudah dibaca:
+
+    struct tm {
+        int tm_sec;    /* Detik (0-61) — 60 dan 61 untuk leap second */
+        int tm_min;    /* Menit (0-59) */
+        int tm_hour;   /* Jam (0-23) */
+        int tm_mday;   /* Hari dalam bulan (1-31) */
+        int tm_mon;    /* Bulan (0-11) — JANUARI = 0! */
+        int tm_year;   /* Tahun sejak 1900 — 2024 = 124! */
+        int tm_wday;   /* Hari dalam seminggu (0-6) — MINGGU = 0 */
+        int tm_yday;   /* Hari dalam tahun (0-365) */
+        int tm_isdst;  /* Daylight Saving Time: >0 ya, 0 tidak, <0 tdk tahu */
+    };
+
+PERINGATAN PENTING:
+- tm_mon dimulai dari 0 (Januari = 0), jadi bulan Maret = 2!
+- tm_year adalah jumlah tahun sejak 1900, jadi tahun 2024 = 124!
+- tm_wday dimulai dari Minggu (Minggu = 0, Senin = 1, ... Sabtu = 6)
+
+Jangan lupa menambahkan offset saat menampilkan:
+
+    printf("Bulan: %d\n", waktu.tm_mon + 1);     /* +1! */
+    printf("Tahun: %d\n", waktu.tm_year + 1900);  /* +1900! */
+
+
+C. KONVERSI WAKTU
+-----------------------------------------------------------------------
+
+1) localtime() — time_t ke struct tm (waktu LOKAL)
+   Mengubah time_t menjadi struct tm dalam zona waktu lokal.
+
+       time_t sekarang = time(NULL);
+       struct tm *waktu = localtime(&sekarang);
+       printf("Jam: %d:%02d:%02d\n",
+              waktu->tm_hour, waktu->tm_min, waktu->tm_sec);
+
+2) gmtime() — time_t ke struct tm (waktu UTC/GMT)
+   Sama seperti localtime(), tapi dalam zona waktu UTC (Greenwich).
+
+       struct tm *utc = gmtime(&sekarang);
+
+3) mktime() — struct tm ke time_t
+   MENGEMBALIKAN konversi: dari struct tm ke time_t. Juga
+   NORMALISASI struct tm (misalnya, tm_mday = 35 akan dikonversi
+   ke bulan berikutnya).
+
+       struct tm t;
+       t.tm_year = 2024 - 1900;
+       t.tm_mon  = 2 - 1;     /* Februari */
+       t.tm_mday = 29;        /* 29 Feb 2024 (tahun kabisat!) */
+       t.tm_hour = 12;
+       t.tm_min  = 0;
+       t.tm_sec  = 0;
+       t.tm_isdst = -1;
+
+       time_t hasil = mktime(&t);
+       if (hasil == (time_t)-1) {
+           printf("Tanggal tidak valid!\n");
+       }
+
+4) asctime() — struct tm ke string (format tetap)
+   Mengubah struct tm menjadi string seperti:
+   "Sun Sep 16 01:03:52 1973\n"
+
+       time_t sekarang = time(NULL);
+       struct tm *waktu = localtime(&sekarang);
+       printf("Waktu: %s", asctime(waktu));
+       /* Catatan: asctime() sudah menyertakan \n */
+
+5) ctime() — time_t ke string (format tetap)
+   Sama seperti asctime(localtime(&t)), tapi lebih singkat:
+
+       time_t sekarang = time(NULL);
+       printf("Sekarang: %s", ctime(&sekarang));
+
+
+D. strftime() — FORMAT WAKTU KUSTOM
+-----------------------------------------------------------------------
+
+strftime() adalah cara TERBAIK untuk memformat waktu sesuka hati,
+seperti printf() untuk waktu!
+
+    size_t strftime(char *str, size_t maxsize,
+                    const char *format, const struct tm *timeptr);
+
+Format specifier yang paling berguna:
+
+  Specifier   Kegunaan                     Contoh
+  ---------   --------------------------   -----------
+  %Y          Tahun 4 digit                2024
+  %m          Bulan (01-12)                03
+  %d          Hari (01-31)                 15
+  %H          Jam 24 jam (00-23)           14
+  %M          Menit (00-59)                30
+  %S          Detik (00-60)                45
+  %A          Nama hari lengkap            Saturday
+  %a          Nama hari singkat            Sat
+  %B          Nama bulan lengkap           March
+  %b          Nama bulan singkat           Mar
+  %I          Jam 12 jam (01-12)           02
+  %p          AM/PM                        PM
+  %w          Hari (0=Minggu)              6
+  %j          Hari dalam tahun (001-366)   075
+  %U          Minggu dalam tahun           10
+
+Contoh:
+
+    #include <stdio.h>
+    #include <time.h>
+
+    int main(void)
+    {
+        time_t sekarang = time(NULL);
+        struct tm *waktu = localtime(&sekarang);
+        char buffer[80];
+
+        /* Format: Jumat, 15 Maret 2024, 14:30:45 */
+        strftime(buffer, sizeof(buffer),
+                 "%A, %d %B %Y, %H:%M:%S", waktu);
+        printf("%s\n", buffer);
+
+        /* Format singkat: 15/03/2024 */
+        strftime(buffer, sizeof(buffer), "%d/%m/%Y", waktu);
+        printf("Tanggal: %s\n", buffer);
+
+        /* Format waktu: 02:30 PM */
+        strftime(buffer, sizeof(buffer), "%I:%M %p", waktu);
+        printf("Waktu: %s\n", buffer);
+
+        return 0;
+    }
+
+
+E. difftime() — SELISIH WAKTU
+-----------------------------------------------------------------------
+
+difftime() menghitung selisih dalam DETIK antara dua waktu time_t:
+
+    double difftime(time_t time2, time_t time1);
+    /* Mengembalikan time2 - time1 dalam detik */
+
+Contoh: Mengukur berapa lama pengguna mengetik:
+
+    #include <stdio.h>
+    #include <time.h>
+    #include <string.h>
+
+    int main(void)
+    {
+        char nama[50];
+        time_t mulai, selesai;
+
+        mulai = time(NULL);
+        printf("Ketikkan namamu: ");
+        fgets(nama, sizeof(nama), stdin);
+        nama[strcspn(nama, "\n")] = '\0';
+        selesai = time(NULL);
+
+        double durasi = difftime(selesai, mulai);
+        printf("Halo, %s!\n", nama);
+        printf("Kamu membutuhkan %.1f detik untuk mengetik.\n",
+               durasi);
+
+        return 0;
+    }
+
+
+F. CONTOH LENGKAP: JAM DIGITAL DAN STOPWATCH
+-----------------------------------------------------------------------
+
+Berikut program yang menggabungkan berbagai fungsi <time.h> menjadi
+jam digital dan stopwatch sederhana:
+
+    #include <stdio.h>
+    #include <time.h>
+
+    void tampilkan_jam(void)
+    {
+        time_t sekarang = time(NULL);
+        struct tm *waktu = localtime(&sekarang);
+        char buffer[80];
+
+        strftime(buffer, sizeof(buffer),
+                 "%H:%M:%S", waktu);
+        printf("\rJam: %s", buffer);
+        fflush(stdout);
+    }
+
+    void stopwatch(void)
+    {
+        time_t mulai, sekarang;
+        char input;
+
+        printf("\nStopwatch dimulai! Tekan Enter untuk berhenti...\n");
+        mulai = time(NULL);
+
+        /* Tunggu Enter */
+        while (1) {
+            sekarang = time(NULL);
+            double elapsed = difftime(sekarang, mulai);
+            int jam   = (int)(elapsed / 3600);
+            int menit = (int)((elapsed - jam * 3600) / 60);
+            int detik = (int)(elapsed - jam * 3600 - menit * 60);
+
+            printf("\rWaktu: %02d:%02d:%02d   ", jam, menit, detik);
+            fflush(stdout);
+
+            /* Periksa apakah ada input (sederhana) */
+            /* Dalam program nyata, gunakan kbhit() atau select() */
+        }
+    }
+
+    void info_tanggal(void)
+    {
+        time_t sekarang = time(NULL);
+        struct tm *waktu = localtime(&sekarang);
+        char buffer[80];
+
+        printf("\n=== INFO TANGGAL ===\n");
+
+        strftime(buffer, sizeof(buffer),
+                 "Tanggal  : %A, %d %B %Y", waktu);
+        printf("%s\n", buffer);
+
+        strftime(buffer, sizeof(buffer),
+                 "Waktu    : %H:%M:%S", waktu);
+        printf("%s\n", buffer);
+
+        printf("Hari ke-%d dalam tahun ini\n", waktu->tm_yday + 1);
+        printf("Zona DST: %s\n",
+               waktu->tm_isdst > 0 ? "Aktif" : "Tidak aktif");
+    }
+
+    int main(void)
+    {
+        int pilihan;
+
+        printf("===== PROGRAM WAKTU =====\n");
+        printf("1. Jam digital\n");
+        printf("2. Stopwatch\n");
+        printf("3. Info tanggal\n");
+        printf("Pilihan: ");
+        scanf("%d", &pilihan);
+
+        switch (pilihan) {
+            case 1:
+                tampilkan_jam();
+                break;
+            case 2:
+                stopwatch();
+                break;
+            case 3:
+                info_tanggal();
+                break;
+            default:
+                printf("Pilihan tidak valid!\n");
+                break;
+        }
+
+        return 0;
+    }
+
+
+=======================================================================
+17.7  <assert.h> : DEBUGGING
+=======================================================================
+
+Header <assert.h> menyediakan macro assert() yang membantu kamu
+menemukan BUG dalam program. assert() seperti "penjaga keamanan" yang
+memeriksa apakah kondisi tertentu terpenuhi. Jika TIDAK, program
+berhenti dan menampilkan pesan error yang MENYEBUTKAN persis di baris
+mana masalahnya ditemukan!
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  assert() itu seperti SATPAM (Security Guard) di mal!         |
+|                                                               |
+|  Bayangkan satpam berdiri di pintu masuk mal. Tugasnya:       |
+|  - Memeriksa apakah pengunjung memakai sepatu (kondisi)       |
+|  - Kalau ya, silakan masuk (program berjalan lanjut)          |
+|  - Kalau tidak, satpam berteriak: "HEI! Kamu tidak memakai   |
+|    sepatu! Di bagian depan pintu masuk!" (assert gagal)       |
+|                                                               |
+|  assert() juga begitu. Dia memeriksa kondisi:                |
+|  - Kalau kondisi BENAR, program berjalan seperti biasa        |
+|  - Kalau kondisi SALAH, program BERHENTI dan menampilkan      |
+|    pesan yang menjelaskan KESALAHANNYA dan DI BARIS MANA!     |
++---------------------------------------------------------------+
+
+
+A. CARA KERJA assert()
+-----------------------------------------------------------------------
+
+Macro assert() didefinisikan sebagai:
+
+    assert(kondisi);
+
+Jika kondisi bernilai TRUE (bukan nol), tidak terjadi apa-apa —
+program berjalan seperti biasa.
+
+Jika kondisi bernilai FALSE (nol), program DIHENTIKAN dan menampilkan
+informasi berikut:
+- Nama file sumber
+- Nomor baris
+- Kondisi yang gagal
+
+Contoh:
+
+    #include <stdio.h>
+    #include <assert.h>
+
+    double bagi(double a, double b)
+    {
+        assert(b != 0.0);  /* Pastikan pembagi tidak nol! */
+        return a / b;
+    }
+
+    int main(void)
+    {
+        printf("10 / 2 = %.1f\n", bagi(10.0, 2.0));  /* OK */
+        printf("10 / 0 = %.1f\n", bagi(10.0, 0.0));  /* CRASH! */
+
+        return 0;
+    }
+
+Output ketika assert gagal:
+
+    10 / 2 = 5.0
+    program: program.c:5: bagi: Assertion `b != 0.0' failed.
+    Aborted (core dumped)
+
+Lihat betapa INFORMATIFNYA pesan error itu! Kamu langsung tahu:
+- File: program.c
+- Baris: 5
+- Fungsi: bagi
+- Kondisi yang gagal: b != 0.0
+
+
+B. MENONAKTIFKAN assert() DENGAN NDEBUG
+-----------------------------------------------------------------------
+
+Ketika program sudah selesai dan siap dirilis (production), kamu
+mungkin TIDAK ingin assert() lagi — karena assert() membuat program
+berhenti jika kondisi gagal, dan itu tidak baik untuk program final.
+
+Caranya: definisikan macro NDEBUG SEBELUM #include <assert.h>:
+
+    #define NDEBUG    /* Non-aktifkan assert */
+    #include <assert.h>
+
+    int main(void)
+    {
+        assert(1 == 2);  /* TIDAK akan crash! NDEBUG aktif */
+        printf("Program berjalan normal.\n");
+        return 0;
+    }
+
+Atau, cara yang lebih umum: tambahkan -DNDEBUG saat mengompilasi:
+
+    gcc -DNDEBUG program.c -o program
+
+Dengan NDEBUG, semua assert() menjadi "kosong" (no-op) — tidak ada
+pengecekan, tidak ada overhead performa. Program berjalan seperti
+tidak ada assert() sama sekali!
+
+BEST PRACTICE:
+- Gunakan assert() saat DEVELOPMENT (pengembangan) untuk menangkap bug
+- Nonaktifkan assert() saat PRODUCTION (rilis) dengan -DNDEBUG
+- JANGAN gunakan assert() untuk menangani error yang NORMAL (seperti
+  file tidak ditemukan atau input pengguna salah). Untuk itu, gunakan
+  if-else dan pesan error biasa!
+
+
+C. CONTOH PENGGUNAAN assert() YANG BAIK
+-----------------------------------------------------------------------
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <assert.h>
+
+    int *buat_array(int ukuran)
+    {
+        assert(ukuran > 0);  /* Ukuran harus positif! */
+
+        int *arr = (int *)malloc(ukuran * sizeof(int));
+        assert(arr != NULL); /* Alokasi harus berhasil! */
+
+        return arr;
+    }
+
+    int elemen_ke(int *arr, int ukuran, int indeks)
+    {
+        assert(arr != NULL);            /* Array tidak boleh NULL */
+        assert(indeks >= 0);           /* Indeks tidak boleh negatif */
+        assert(indeks < ukuran);       /* Indeks tidak boleh melebihi batas */
+
+        return arr[indeks];
+    }
+
+    int main(void)
+    {
+        int *data = buat_array(5);
+        int i;
+
+        /* Isi array */
+        for (i = 0; i < 5; i++) {
+            data[i] = i * 10;
+        }
+
+        /* Akses elemen yang valid */
+        printf("data[2] = %d\n", elemen_ke(data, 5, 2));  /* 20 */
+
+        /* Ini akan memicu assert! */
+        /* printf("data[10] = %d\n", elemen_ke(data, 5, 10)); */
+
+        free(data);
+        return 0;
+    }
+
+Perhatikan bahwa assert() digunakan untuk memeriksa kondisi yang
+SEHARUSNYA SELALU benar (preconditions dan postconditions). Ini
+BUKAN pengganti penanganan error normal — itu alat untuk menangkap
+BUG yang seharusnya tidak terjadi!
+
+
+=======================================================================
+17.8  PROYEK TEXT EDITOR: MENGGUNAKAN PUSTAKA STANDAR
+=======================================================================
+
+Selamat! Kamu sudah menjelajahi semua header pustaka standar utama.
+Sekarang saatnya mengaplikasikan pengetahuan itu ke PROYEK TEXT EDITOR
+kita! Kita akan meningkatkan Editor v1.1 (dari Bab 16) menjadi
+Editor v1.2 yang menggunakan fungsi-fungsi pustaka standar untuk
+menambah fitur-fitur baru.
+
+-----------------------------------------------------------------------
+  Editor v1.2: Integrasi Pustaka Standar
+-----------------------------------------------------------------------
+
+Fitur baru di Editor v1.2:
+  1. qsort() untuk mengurutkan baris
+  2. <time.h> untuk menampilkan waktu di status bar
+  3. <ctype.h> untuk menghitung jumlah kata
+  4. assert() untuk debugging
+  5. perror() untuk pesan error yang informatif
+
+Berikut kode kunci yang ditambahkan ke editor:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include <ctype.h>
+    #include <time.h>
+    #include <assert.h>
+
+    #define MAX_BARIS 1000
+    #define PANJANG_BARIS 256
+
+    char *baris[MAX_BARIS];   /* Array pointer ke setiap baris */
+    int jumlah_baris = 0;
+
+    /* ---- Fitur 1: qsort() untuk mengurutkan baris ---- */
+
+    int banding_baris(const void *a, const void *b)
+    {
+        /* qsort memberikan pointer ke elemen array,
+           dan elemen array kita adalah char*, jadi
+           kita perlu casting ke (const char **)     */
+        const char *sa = *(const char **)a;
+        const char *sb = *(const char **)b;
+        return strcmp(sa, sb);
+    }
+
+    void urutkan_baris(void)
+    {
+        assert(jumlah_baris > 0);  /* Harus ada baris untuk diurutkan */
+        qsort(baris, jumlah_baris, sizeof(char *), banding_baris);
+        printf("%d baris telah diurutkan.\n", jumlah_baris);
+    }
+
+    /* ---- Fitur 2: <time.h> untuk status bar ---- */
+
+    void tampilkan_status(void)
+    {
+        time_t sekarang = time(NULL);
+        struct tm *waktu = localtime(&sekarang);
+        char waktu_str[20];
+
+        strftime(waktu_str, sizeof(waktu_str), "%H:%M:%S", waktu);
+
+        printf("--- Editor v1.2 | %s | Baris: %d | Kata: %d ---\n",
+               waktu_str, jumlah_baris, hitung_kata());
+    }
+
+    /* ---- Fitur 3: <ctype.h> untuk menghitung kata ---- */
+
+    int hitung_kata(void)
+    {
+        int total = 0;
+        int i;
+        int dalam_kata = 0;
+
+        for (i = 0; i < jumlah_baris; i++) {
+            int j;
+            assert(baris[i] != NULL);  /* Baris harus valid */
+
+            for (j = 0; baris[i][j] != '\0'; j++) {
+                if (isalpha((unsigned char)baris[i][j]) ||
+                    isdigit((unsigned char)baris[i][j])) {
+                    if (!dalam_kata) {
+                        total++;
+                        dalam_kata = 1;
+                    }
+                } else {
+                    dalam_kata = 0;
+                }
+            }
+            /* Di akhir baris, reset flag */
+            dalam_kata = 0;
+        }
+
+        return total;
+    }
+
+    /* ---- Fitur 4: assert() untuk debugging ---- */
+
+    void sisip_baris(int posisi, const char *teks)
+    {
+        /* Precondition: posisi harus valid */
+        assert(posisi >= 0);
+        assert(posisi <= jumlah_baris);
+        assert(jumlah_baris < MAX_BARIS);
+
+        if (jumlah_baris >= MAX_BARIS) {
+            printf("Editor penuh!\n");
+            return;
+        }
+
+        /* Geser baris ke bawah untuk membuat ruang */
+        {
+            int i;
+            for (i = jumlah_baris; i > posisi; i--) {
+                baris[i] = baris[i - 1];
+            }
+        }
+
+        /* Alokasi dan salin teks baru */
+        baris[posisi] = (char *)malloc(strlen(teks) + 1);
+        assert(baris[posisi] != NULL);  /* Alokasi harus berhasil */
+        strcpy(baris[posisi], teks);
+
+        jumlah_baris++;
+    }
+
+    /* ---- Fitur 5: perror() untuk error file ---- */
+
+    void buka_file(const char *nama_file)
+    {
+        FILE *fp = fopen(nama_file, "r");
+        char buffer[PANJANG_BARIS];
+
+        if (fp == NULL) {
+            perror(nama_file);  /* Pesan error yang informatif */
+            return;
+        }
+
+        /* Bersihkan baris lama */
+        {
+            int i;
+            for (i = 0; i < jumlah_baris; i++) {
+                free(baris[i]);
+            }
+        }
+        jumlah_baris = 0;
+
+        /* Baca file baris per baris */
+        while (fgets(buffer, PANJANG_BARIS, fp) != NULL &&
+               jumlah_baris < MAX_BARIS) {
+            /* Hapus newline di akhir */
+            buffer[strcspn(buffer, "\n")] = '\0';
+
+            baris[jumlah_baris] = (char *)malloc(strlen(buffer) + 1);
+            if (baris[jumlah_baris] == NULL) {
+                perror("malloc");
+                break;
+            }
+            strcpy(baris[jumlah_baris], buffer);
+            jumlah_baris++;
+        }
+
+        fclose(fp);
+        printf("File '%s' dimuat (%d baris).\n",
+               nama_file, jumlah_baris);
+    }
+
+    void simpan_file(const char *nama_file)
+    {
+        FILE *fp = fopen(nama_file, "w");
+        int i;
+
+        if (fp == NULL) {
+            perror(nama_file);  /* Pesan error yang informatif */
+            return;
+        }
+
+        for (i = 0; i < jumlah_baris; i++) {
+            fprintf(fp, "%s\n", baris[i]);
+        }
+
+        fclose(fp);
+        printf("File '%s' disimpan (%d baris).\n",
+               nama_file, jumlah_baris);
+    }
+
+    /* ---- Menu utama ---- */
+
+    void tampilkan_editor(void)
+    {
+        int i;
+
+        printf("\n");
+        tampilkan_status();
+        printf("\n");
+
+        if (jumlah_baris == 0) {
+            printf("  (kosong)\n");
+        } else {
+            for (i = 0; i < jumlah_baris; i++) {
+                printf("%4d | %s\n", i + 1, baris[i]);
+            }
+        }
+
+        printf("\n");
+    }
+
+    int main(void)
+    {
+        char perintah[20];
+        char argumen[PANJANG_BARIS];
+        int selesai = 0;
+        int pos;
+
+        printf("===== TEXT EDITOR v1.2 =====\n");
+        printf("Perintah: tambah, sisip, urut, buka, simpan, "
+               "status, tampil, keluar\n");
+
+        while (!selesai) {
+            printf("> ");
+            scanf("%s", perintah);
+
+            if (strcmp(perintah, "tambah") == 0) {
+                fgets(argumen, PANJANG_BARIS, stdin);
+                argumen[strcspn(argumen, "\n")] = '\0';
+                /* Hapus spasi di awal */
+                if (argumen[0] == ' ') {
+                    memmove(argumen, argumen + 1, strlen(argumen));
+                }
+                sisip_baris(jumlah_baris, argumen);
+
+            } else if (strcmp(perintah, "sisip") == 0) {
+                scanf("%d", &pos);
+                fgets(argumen, PANJANG_BARIS, stdin);
+                argumen[strcspn(argumen, "\n")] = '\0';
+                if (argumen[0] == ' ') {
+                    memmove(argumen, argumen + 1, strlen(argumen));
+                }
+                sisip_baris(pos - 1, argumen);  /* -1 untuk 0-indexed */
+
+            } else if (strcmp(perintah, "urut") == 0) {
+                urutkan_baris();
+
+            } else if (strcmp(perintah, "buka") == 0) {
+                scanf("%s", argumen);
+                buka_file(argumen);
+
+            } else if (strcmp(perintah, "simpan") == 0) {
+                scanf("%s", argumen);
+                simpan_file(argumen);
+
+            } else if (strcmp(perintah, "status") == 0) {
+                tampilkan_status();
+
+            } else if (strcmp(perintah, "tampil") == 0) {
+                tampilkan_editor();
+
+            } else if (strcmp(perintah, "keluar") == 0) {
+                selesai = 1;
+
+            } else {
+                printf("Perintah tidak dikenali: %s\n", perintah);
+            }
+        }
+
+        /* Bersihkan memori */
+        {
+            int i;
+            for (i = 0; i < jumlah_baris; i++) {
+                free(baris[i]);
+            }
+        }
+
+        printf("Sampai jumpa!\n");
+        return 0;
+    }
+
+Perhatikan bagaimana Editor v1.2 menggabungkan fungsi-fungsi dari
+BERBAGAI header pustaka standar:
+
+  Header        Digunakan untuk
+  -----------   -----------------------------------------------
+  <stdio.h>     fopen, fclose, fgets, fprintf, printf, scanf, perror
+  <stdlib.h>    malloc, free, qsort
+  <string.h>    strlen, strcpy, strcmp, strcspn, memmove
+  <ctype.h>     isalpha, isdigit (untuk hitung_kata)
+  <time.h>      time, localtime, strftime (untuk status bar)
+  <assert.h>    assert (untuk debugging)
+
+Inilah kekuatan PUSTAKA STANDAR! Dengan menggabungkan fungsi-fungsi
+dari berbagai header, kita bisa membuat program yang kompleks dan
+berguna tanpa harus menulis semuanya dari nol. Setiap header punya
+spesialisasinya sendiri, dan bersama-sama mereka membentuk ekosistem
+yang LENGKAP!
+
+Ringkasan Peningkatan dari Editor v1.1 ke v1.2:
+
+  Fitur              Header         Fungsi Utama
+  ----------------   -----------    -------------------------
+  Urutkan baris      <stdlib.h>     qsort()
+  Jam di status bar  <time.h>       time(), strftime()
+  Hitung kata        <ctype.h>      isalpha(), isdigit()
+  Debug assertion    <assert.h>     assert()
+  Pesan error file   <stdio.h>      perror()
+  Pindahkan teks     <string.h>     memmove()
+
+
+=======================================================================
+                    RINGKASAN BAB 17
+================================================================-------
+
+Berikut ringkasan lengkap header pustaka standar ANSI C89 yang kita
+pelajari di bab ini:
+
+  Header        Fungsi Utama                   Analogi
+  -----------   -----------------------------   --------------------
+  <stdio.h>     printf, scanf, fopen,           Pisau Swiss Army
+                fgets, perror, fseek
+  <stdlib.h>    malloc, free, atoi,             Toolbox (Kotak Peralatan)
+                rand, qsort, bsearch, exit
+  <string.h>    strlen, strcpy, strcat,         Microsoft Word
+                strchr, strstr, strtok,
+                memset, memcpy, memmove
+  <math.h>      sin, cos, sqrt, pow,            Kalkulator Saintifik
+                ceil, floor, fabs
+  <ctype.h>     isalpha, isdigit,               Inspektur Surat
+                toupper, tolower
+  <time.h>      time, clock, localtime,         Jam Tangan
+                strftime, difftime
+  <assert.h>    assert                          Satpam (Security Guard)
+
+TIPS PENTING:
+
+1. SELALU periksa dokumentasi fungsi pustaka standar sebelum
+   menggunakannya. Kamu mungkin menemukan fitur yang tidak kamu
+   ketahui!
+
+2. JANGAN menulis ulang fungsi yang sudah ada di pustaka standar.
+   Fungsi pustaka standar sudah diuji, dioptimalkan, dan portabel.
+
+3. Kompilasi dengan -lm untuk <math.h> dan -DNDEBUG untuk menonaktifkan
+   assert() di versi produksi.
+
+4. Gunakan assert() untuk MENANGKAP bug, BUKAN untuk menangani error
+   normal. assert() untuk hal yang SEHARUSNYA selalu benar.
+
+5. Selalu casting ke (unsigned char) saat menggunakan fungsi <ctype.h>
+   untuk menghindari perilaku tidak terdefinisi pada karakter negatif.
+
+6. <time.h>: Jangan lupa tm_mon dimulai dari 0 dan tm_year dari 1900!
+
+7. strtok() MERUBAH string asli — buat salinan dulu kalau string
+   asli masih dibutuhkan!
+
+8. Gunakan memmove() bukan memcpy() jika ada kemungkinan sumber dan
+   tujuan OVERLAP (tumpang tindih).
+
+9. qsort() dan bsearch() membutuhkan FUNGSI PEMBANDING yang benar.
+   Ingat: negatif = pertama lebih kecil, nol = sama, positif =
+   pertama lebih besar.
+
+10. perror() dan strerror() membantu memberikan pesan error yang
+    INFORMATIF — gunakan salah satunya (atau keduanya) daripada
+    pesan error generik seperti "Terjadi kesalahan"!
+
+
+=======================================================================
+                 LATIHAN SOAL BAB 17
+=======================================================================
+
+------- SOAL 1 -------
+Apa perbedaan antara printf("%f", x) dan scanf("%lf", &x) untuk
+variabel double x? Mengapa format specifiernya berbeda?
+
+------- SOAL 2 -------
+Jelaskan apa yang dilakukan fungsi perror() dan bagaimana hubungannya
+dengan variabel global errno. Berikan contoh situasi di mana perror()
+lebih baik daripada printf() untuk menampilkan pesan error.
+
+------- SOAL 3 -------
+Tulis program yang menggunakan strtol() untuk mengubah string "0xFF"
+menjadi nilai desimal. Jelaskan apa arti parameter ketiga strtol()
+dan apa yang ditunjukkan oleh parameter kedua (&endptr).
+
+------- SOAL 4 -------
+Apa output dari program berikut?
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    void f1(void) { printf("A "); }
+    void f2(void) { printf("B "); }
+    void f3(void) { printf("C "); }
+
+    int main(void)
+    {
+        atexit(f1);
+        atexit(f2);
+        atexit(f3);
+        printf("X ");
+        return 0;
+    }
+
+------- SOAL 5 -------
+Tulis fungsi pembanding untuk qsort() yang mengurutkan array int
+secara MENURUN (dari besar ke kecil). Lalu tunjukkan cara memanggil
+qsort() dengan fungsi pembanding tersebut.
+
+------- SOAL 6 -------
+Jelaskan perbedaan antara strchr(), strrchr(), dan strstr(). Untuk
+setiap fungsi, berikan satu contoh situasi di mana fungsi tersebut
+lebih tepat digunakan daripada yang lain.
+
+------- SOAL 7 -------
+Apa output dari potongan kode berikut?
+
+    char teks[] = "satu:dua:tiga";
+    char *t;
+
+    t = strtok(teks, ":");
+    printf("[%s] ", t);
+    t = strtok(NULL, ":");
+    printf("[%s] ", t);
+    t = strtok(NULL, ":");
+    printf("[%s]\n", t);
+
+Jelaskan mengapa pemanggilan kedua dan ketiga strtok() menggunakan
+NULL sebagai argumen pertama.
+
+------- SOAL 8 -------
+Tulis program yang mengukur berapa lama waktu yang dibutuhkan untuk
+mengurutkan 100.000 bilangan acak menggunakan qsort(). Gunakan
+fungsi clock() dari <time.h> untuk mengukur waktunya.
+
+------- SOAL 9 -------
+Tulis fungsi yang menerima sebuah string dan mengembalikan jumlah
+kata dalam string tersebut. Gunakan fungsi-fungsi dari <ctype.h>
+(isalpha, isdigit, isspace) untuk menentukan batas kata.
+
+------- SOAL 10 -------
+Jelaskan apa yang dimaksud dengan NDEBUG dan bagaimana pengaruhnya
+terhadap macro assert(). Kapan sebaiknya assert() diaktifkan dan
+kapan sebaiknya dinonaktifkan? Berikan alasan untuk kedua kasus.
+
+
+=======================================================================
+                 KUNCI JAWABAN BAB 17
+=======================================================================
+
+------- JAWABAN SOAL 1 -------
+Untuk printf(), %f digunakan untuk mencetak float maupun double karena
+secara otomatis float di-promote menjadi double saat diteruskan ke
+fungsi variadic. Untuk scanf(), %f membaca float dan %lf membaca
+double — ini HARUS dibedakan karena scanf() MENULIS ke alamat memori,
+dan ukuran float (4 byte) berbeda dari double (8 byte). Menggunakan
+%f untuk double di scanf() akan menulis 4 byte ke alamat yang
+seharusnya menerima 8 byte, menyebabkan data rusak!
+
+------- JAWABAN SOAL 2 -------
+perror() mencetak pesan ke stderr yang terdiri dari string yang kita
+berikan, diikuti titik dua, lalu pesan error sistem yang sesuai
+dengan nilai errno saat ini. Misalnya, perror("fopen") mencetak
+"fopen: No such file or directory" jika file tidak ada. perror() lebih
+baik daripada printf() karena secara otomatis menerjemahkan kode
+error sistem menjadi pesan yang bisa dibaca manusia, tanpa perlu
+menulis daftar pesan error sendiri.
+
+------- JAWABAN SOAL 3 -------
+    long hasil = strtol("0xFF", NULL, 16);
+    printf("0xFF = %ld\n", hasil);  /* Output: 255 */
+
+Parameter ketiga (16) adalah BASIS (radix) untuk konversi. Basis 16
+berarti heksadesimal. Parameter kedua (&endptr) adalah pointer ke
+pointer yang akan menunjuk ke karakter pertama yang TIDAK bisa
+dikonversi. Jika endptr == string asli, berarti TIDAK ADA karakter
+yang berhasil dikonversi (string tidak valid).
+
+------- JAWABAN SOAL 4 -------
+Output: X C B A
+
+Penjelasan: printf("X ") dieksekusi pertama saat program berjalan.
+Kemudian saat program berakhir (return 0), fungsi atexit() dipanggil
+dalam urutan LIFO (Last In, First Out): f3 (terdaftar terakhir,
+dipanggil pertama), lalu f2, lalu f1.
+
+------- JAWABAN SOAL 5 -------
+    int banding_menurun(const void *a, const void *b)
+    {
+        return (*(const int *)b - *(const int *)a);
+    }
+
+    /* Cara memanggil: */
+    int arr[] = {5, 2, 8, 1, 9, 3};
+    qsort(arr, 6, sizeof(int), banding_menurun);
+    /* Hasil: 9, 8, 5, 3, 2, 1 */
+
+Perhatikan bahwa b dikurangi a (bukan a dikurangi b) untuk mendapatkan
+urutan menurun.
+
+------- JAWABAN SOAL 6 -------
+- strchr(): Mencari kemunculan PERTAMA sebuah KARAKTER dari awal
+  string. Cocok untuk mencari satu karakter tertentu, misalnya mencari
+  titik dalam alamat email.
+
+- strrchr(): Mencari kemunculan TERAKHIR sebuah KARAKTER dari akhir
+  string. Cocok untuk mencari bagian terakhir, misalnya menemukan
+  ekstensi file (titik terakhir dalam nama file).
+
+- strstr(): Mencari kemunculan PERTAMA sebuah SUBSTRING. Cocok untuk
+  mencari kata atau frasa, misalnya mencari kata kunci dalam kalimat.
+
+------- JAWABAN SOAL 7 -------
+Output: [satu] [dua] [tiga]
+
+Pemanggilan pertama strtok(teks, ":") memulai pencarian dari awal
+string dan menemukan "satu". Pemanggilan berikutnya menggunakan NULL
+sebagai argumen pertama untuk memberitahu strtok() bahwa kita ingin
+melanjutkan dari POSISI TERAKHIR, bukan mulai dari awal string baru.
+Jika kita menggunakan string (bukan NULL), strtok() akan mulai dari
+awal string tersebut.
+
+------- JAWABAN SOAL 8 -------
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <time.h>
+
+    int banding_int(const void *a, const void *b)
+    {
+        return (*(const int *)a - *(const int *)b);
+    }
+
+    int main(void)
+    {
+        int data[100000];
+        int i;
+        clock_t mulai, selesai;
+        double durasi;
+
+        srand((unsigned int)time(NULL));
+        for (i = 0; i < 100000; i++) {
+            data[i] = rand();
+        }
+
+        mulai = clock();
+        qsort(data, 100000, sizeof(int), banding_int);
+        selesai = clock();
+
+        durasi = (double)(selesai - mulai) / CLOCKS_PER_SEC;
+        printf("Waktu pengurutan: %.3f detik\n", durasi);
+
+        return 0;
+    }
+
+------- JAWABAN SOAL 9 -------
+    int hitung_kata(const char *str)
+    {
+        int jumlah = 0;
+        int dalam_kata = 0;
+        int i;
+
+        for (i = 0; str[i] != '\0'; i++) {
+            if (isalpha((unsigned char)str[i]) ||
+                isdigit((unsigned char)str[i])) {
+                if (!dalam_kata) {
+                    jumlah++;
+                    dalam_kata = 1;
+                }
+            } else {
+                dalam_kata = 0;
+            }
+        }
+
+        return jumlah;
+    }
+
+------- JAWABAN SOAL 10 -------
+NDEBUG adalah macro yang, jika didefinisikan, menonaktifkan semua
+macro assert() dalam program. Ketika NDEBUG didefinisikan (baik dengan
+#define NDEBUG di kode atau -DNDEBUG saat kompilasi), assert() menjadi
+"kosong" (no-op) — tidak ada pengecekan yang dilakukan.
+
+assert() sebaiknya DIAKTIFKAN selama tahap PENGEMBANGAN (development)
+dan TESTING karena:
+- Membantu menangkap bug lebih cepat
+- Memberikan informasi tepat di mana bug terjadi
+- Memastikan kondisi yang seharusnya selalu benar benar terpenuhi
+
+assert() sebaiknya DINONAKTIFKAN saat program SUDAH DIRILIS (production)
+karena:
+- assert() yang gagal menghentikan program secara tiba-tiba
+- Di production, program harus menangani error dengan anggun
+- Menonaktifkan assert() menghilangkan overhead performa
+- Error handling di production seharusnya menggunakan if-else yang
+  memberikan pesan error yang ramah pengguna
+
+
+=======================================================================
+                       AKHIR BAB 17
+=======================================================================
+
+  "Pustaka standar adalah SUPERPOWERMU sebagai programmer C.
+   Menguasainya berarti kamu bisa menulis program yang lebih
+   KUAT, lebih CEPAT, dan lebih BERSIH — tanpa harus
+   menulis ulang roda yang sudah ada!"
+
+   -----> Lanjut ke BAB 18: Fungsi-Fungsi Lanjutan
+=======================================================================

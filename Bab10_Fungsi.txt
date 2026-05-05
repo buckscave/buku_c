@@ -1,0 +1,967 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 10
+                        FUNGSI
+
+=======================================================================
+
+Di bab sebelumnya, semua kode kita ditulis di dalam main() saja.
+Saat program masih kecil, itu tidak masalah. Tapi bayangkan jika
+programmu memiliki 1000 baris kode -- semua di dalam main()? Akan
+sangat membingungkan! Fungsi adalah cara untuk MEMECAH program
+besar menjadi bagian-bagian kecil yang rapi dan teratur.
+
+Di bab ini, kamu akan:
+- Memahami apa itu fungsi dan mengapa sangat penting
+- Membuat fungsi sendiri dengan parameter dan return value
+- Mengenal variabel lokal dan variabel global
+- Memahami storage class: auto, static, extern, register
+- Menyusun ulang editor menjadi kode yang MODULAR!
+
+
+-----------------------------------------------------------------------
+10.1 APA ITU FUNGSI DAN MENGAPA MENGGUNAKAN FUNGSI?
+-----------------------------------------------------------------------
+
+Fungsi adalah BLOK KODE yang memiliki NAMA, melakukan TUGAS
+TERTENTU, dan bisa DIPANGGIL berulang-ulang dari tempat lain
+dalam program.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Fungsi itu seperti RESEP MASAKAN.                             |
+|                                                               |
+| Ibu punya resep "Nasi Goreng". Setiap kali ingin membuat     |
+| nasi goreng, ibu tidak perlu mengingat semua langkahnya      |
+| dari awal. Ibu cukup MENGAMBIL resep itu dan mengikutinya.   |
+|                                                               |
+| Keuntungan punya resep (fungsi):                              |
+| 1. Tidak perlu mengulang tulis langkah yang sama             |
+| 2. Jika resep perlu diperbaiki, cukup ubah di satu tempat    |
+| 3. Ibu bisa membuat nasi goreng berkali-kali dengan resep    |
+|    yang sama                                                   |
+| 4. Orang lain juga bisa memakai resep itu                    |
+|                                                               |
+| Tanpa fungsi, program seperti memasak tanpa resep -- semua    |
+| langkah harus diingat dan ditulis ulang setiap kali!         |
++---------------------------------------------------------------+
+
+Mengapa menggunakan fungsi?
+
+1. MENGHINDARI PENGULANGAN KODE (DRY = Don't Repeat Yourself)
+   Jika kode yang sama ditulis 3 kali, lebih baik dibuat fungsi
+   dan dipanggil 3 kali.
+
+2. MEMUDAHKAN PERBAIKAN (Maintainability)
+   Jika ada bug, cukup perbaiki di satu fungsi, bukan di 3 tempat.
+
+3. MEMECAH MASALAH BESAR (Divide and Conquer)
+   Program besar dipecah menjadi tugas-tugas kecil, masing-masing
+   ditangani satu fungsi.
+
+4. MUDAH DIBACA (Readability)
+   Nama fungsi yang jelas menjelaskan apa yang dilakukan.
+   hitungLuas() lebih jelas daripada baris kode perhitungan.
+
+5. BISA DIPAKAI ULANG (Reusability)
+   Fungsi yang sudah dibuat bisa dipakai di program lain!
+
+
+-----------------------------------------------------------------------
+10.2 DEKLARASI (PROTOTYPE) DAN DEFINISI FUNGSI
+-----------------------------------------------------------------------
+
+Membuat fungsi butuh DUA langkah: deklarasi dan definisi.
+
+A) Deklarasi (Prototype) -- Memberitahu compiler bahwa fungsi ada
+
+   Deklarasi diletakkan di ATAS main() atau di file header.
+   Bentuknya:
+
+       tipe_kembalian nama_fungsi(tipe_param1, tipe_param2);
+
+   Contoh:
+
+       int tambah(int a, int b);
+       void tampilPesan(void);
+       float hitungLuas(float panjang, float lebar);
+
+   PERHATIKAN: Deklarasi diakhiri titik koma, tidak ada body!
+
+   MENGAPA PERLU DEKLARASI? Karena compiler membaca kode dari
+   atas ke bawah. Jika fungsi dipanggil sebelum didefinisikan,
+   compiler tidak tahu apakah fungsi itu ada. Deklarasi adalah
+   "janji" kepada compiler: "Tenang, fungsi ini akan ada di
+   bawah."
+
+B) Definisi -- Menulis isi (body) fungsi yang sebenarnya
+
+   Definisi berisi kode yang akan dijalankan saat fungsi dipanggil.
+
+       tipe_kembalian nama_fungsi(tipe_param1 param1, ...)
+       {
+           /* kode yang dilakukan fungsi */
+           return nilai;   /* jika tipe_kembalian bukan void */
+       }
+
+C) Pemanggilan -- Menggunakan fungsi
+
+       hasil = tambah(3, 5);      /* panggil, simpan hasil */
+       tampilPesan();              /* panggil, tanpa hasil */
+
+Contoh program lengkap:
+
+    /* Contoh fungsi sederhana */
+    #include <stdio.h>
+
+    /* Deklarasi (prototype) fungsi */
+    int tambah(int a, int b);
+    void tampilGaris(void);
+
+    int main(void)
+    {
+        int x = 10;
+        int y = 20;
+        int hasil;
+
+        tampilGaris();
+        printf("Program Fungsi Tambah\n");
+        tampilGaris();
+
+        hasil = tambah(x, y);
+        printf("%d + %d = %d\n", x, y, hasil);
+        tampilGaris();
+
+        return 0;
+    }
+
+    /* Definisi fungsi tambah */
+    int tambah(int a, int b)
+    {
+        return a + b;
+    }
+
+    /* Definisi fungsi tampilGaris */
+    void tampilGaris(void)
+    {
+        printf("=========================\n");
+    }
+
+Output:
+
+    =========================
+    Program Fungsi Tambah
+    =========================
+    10 + 20 = 30
+    =========================
+
+void berarti fungsi TIDAK mengembalikan nilai. Fungsi void
+hanya melakukan tugasnya, lalu selesai. Seperti menyalakan
+lampu -- tidak ada "hasil" yang dikembalikan, tapi lampunya
+nyala!
+
+
+-----------------------------------------------------------------------
+10.3 PARAMETER DAN ARGUMEN: PASS BY VALUE
+-----------------------------------------------------------------------
+
+- PARAMETER adalah variabel yang dideklarasikan di DEFINISI fungsi
+- ARGUMEN adalah nilai yang diberikan saat MEMANGGIL fungsi
+
+       /* parameter */
+       int tambah(int a, int b)   <-- a dan b adalah parameter
+       {
+           return a + b;
+       }
+
+       tambah(3, 5)              <-- 3 dan 5 adalah argumen
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Parameter seperti KOLOM KOSONG di formulir.                   |
+| Argumen seperti ISIANNYA.                                     |
+|                                                               |
+| Formulir: "Nama: ______  Umur: ______"  (parameter)         |
+| Diisi   : "Nama: Budi   Umur: 12"       (argumen)           |
+|                                                               |
+| PASS BY VALUE artinya C memberikan FOTOKOPI nilai ke fungsi,  |
+| BUKAN yang asli. Jika fungsi mengubah fotokopi, yang asli    |
+| tetap tidak berubah.                                          |
+|                                                               |
+| Seperti jika kamu fotokopi PR teman dan coret-coret           |
+| fotokopinya, PR asli temanmu tetap bersih!                    |
++---------------------------------------------------------------+
+
+Contoh pass by value:
+
+    /* Pass by value */
+    #include <stdio.h>
+
+    void ubahNilai(int x)
+    {
+        x = 100;
+        printf("Di dalam fungsi: x = %d\n", x);
+    }
+
+    int main(void)
+    {
+        int angka = 5;
+
+        ubahNilai(angka);
+        printf("Di luar fungsi : angka = %d\n", angka);
+
+        return 0;
+    }
+
+Output:
+
+    Di dalam fungsi: x = 100
+    Di luar fungsi : angka = 5
+
+angka TIDAK berubah karena yang dikirim ke fungsi adalah
+FOTOKOPI nilainya (5), bukan variabel angka itu sendiri!
+
+Jika ingin fungsi mengubah variabel asli, kita harus mengirim
+ALAMAT variabel (pointer). Ini akan dipelajari di bab tentang
+pointer. Tapi untuk sekarang, kita bisa menggunakan TRIK khusus:
+mengembalikan nilai baru dengan return!
+
+    angka = ubahNilai(angka);   /* trik: timpa dengan return */
+
+Untuk mengubah BANYAK variabel sekaligus, kita bisa menggunakan
+array sebagai parameter (karena array otomatis dikirim sebagai
+alamat). Ini akan kita gunakan di editor!
+
+
+-----------------------------------------------------------------------
+10.4 RETURN VALUE
+-----------------------------------------------------------------------
+
+return membuat fungsi MENGIRIMKAN nilai kembali ke pemanggil.
+Setelah return dijalankan, fungsi LANGSUNG berhenti -- kode
+di bawah return tidak akan dijalankan.
+
+A) Fungsi dengan return value
+
+       int kuadrat(int n)
+       {
+           return n * n;   /* kirim nilai kembali */
+       }
+
+       /* Pemanggilan: */
+       int hasil = kuadrat(5);   /* hasil = 25 */
+
+B) Fungsi void tanpa return (atau return kosong)
+
+       void tampilPesan(void)
+       {
+           printf("Halo!\n");
+           return;   /* opsional untuk void */
+       }
+
+C) Return lebih dari satu -- HANYA yang pertama dieksekusi
+
+       int maks(int a, int b)
+       {
+           if (a > b)
+           {
+               return a;    /* jika ini dijalankan, */
+                           /* yang bawah diabaikan */
+           }
+           return b;        /* ini hanya jika a <= b */
+       }
+
+Contoh program:
+
+    /* Contoh return value */
+    #include <stdio.h>
+
+    int faktorial(int n)
+    {
+        int hasil = 1;
+        int i;
+
+        for (i = 2; i <= n; i++)
+        {
+            hasil *= i;
+        }
+
+        return hasil;
+    }
+
+    int main(void)
+    {
+        int n;
+
+        for (n = 1; n <= 7; n++)
+        {
+            printf("%d! = %d\n", n, faktorial(n));
+        }
+
+        return 0;
+    }
+
+Output:
+
+    1! = 1
+    2! = 2
+    3! = 6
+    4! = 24
+    5! = 120
+    6! = 720
+    7! = 5040
+
+
+-----------------------------------------------------------------------
+10.5 FUNGSI REKURSIF
+-----------------------------------------------------------------------
+
+Fungsi rekursif adalah fungsi yang MEMANGGIL DIRINYA SENDIRI.
+Ini seperti cara menyelesaikan masalah besar dengan memecahnya
+menjadi masalah yang lebih kecil dan lebih kecil lagi.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Rekursif itu seperti CERMIN YANG MEMANTUL ke cermin lain.     |
+| Kamu berdiri di antara dua cermin -- kamu melihat bayangan     |
+| dirimu di dalam bayangan dirimu, di dalam bayangan dirimu,    |
+| dan seterusnya... sampai bayangannya terlalu kecil untuk      |
+| dilihat.                                                      |
+|                                                               |
+| Atau bayangkan boneka Matryoshka (boneka Rusia): buka boneka  |
+| besar, di dalamnya ada boneka lebih kecil, di dalamnya lagi   |
+| ada boneka lebih kecil, sampai boneka terkecil yang tidak     |
+| bisa dibuka lagi.                                             |
+|                                                               |
+| DUA SYARAT WAJIB rekursif:                                    |
+| 1. BASE CASE (kondisi berhenti) -- boneka terkecil            |
+| 2. RECURSIVE CASE (memanggil diri sendiri) -- buka boneka     |
++---------------------------------------------------------------+
+
+Contoh: faktorial dengan rekursif
+
+    n! = n * (n-1)!     --> recursive case
+    0! = 1              --> base case
+
+Kode:
+
+    /* Faktorial rekursif */
+    #include <stdio.h>
+
+    int faktorial(int n)
+    {
+        if (n <= 1)          /* base case */
+        {
+            return 1;
+        }
+        return n * faktorial(n - 1);  /* recursive case */
+    }
+
+    int main(void)
+    {
+        int i;
+
+        for (i = 0; i <= 7; i++)
+        {
+            printf("%d! = %d\n", i, faktorial(i));
+        }
+
+        return 0;
+    }
+
+Output:
+
+    0! = 1
+    1! = 1
+    2! = 2
+    3! = 6
+    4! = 24
+    5! = 120
+    6! = 720
+    7! = 5040
+
+HATI-HATI: Rekursif tanpa base case = infinite loop! Dan
+rekursif yang terlalu dalam bisa membuat program CRASH karena
+memori habis (stack overflow). Untuk masalah sederhana,
+perulangan biasa (iteratif) biasanya lebih aman.
+
+
+-----------------------------------------------------------------------
+10.6 VARIABEL LOKAL DAN VARIABEL GLOBAL (SCOPE)
+-----------------------------------------------------------------------
+
+Scope (cakupan) menentukan DI MANA sebuah variabel bisa diakses.
+
+A) Variabel Lokal -- Dideklarasikan DI DALAM fungsi
+
+   Variabel lokal hanya bisa diakses di DALAM fungsi tempat ia
+   dideklarasikan. Fungsi lain TIDAK BISA melihatnya.
+
+       void fungsiA(void)
+       {
+           int x = 10;   /* x adalah lokal untuk fungsiA */
+           printf("x = %d\n", x);   /* BISA diakses */
+       }
+
+       void fungsiB(void)
+       {
+           /* x tidak bisa diakses di sini! */
+       }
+
+   Variabel lokal dihapus dari memori saat fungsi selesai.
+
+B) Variabel Global -- Dideklarasikan DI LUAR semua fungsi
+
+   Variabel global bisa diakses oleh SEMUA fungsi dalam file.
+
+       int total = 0;   /* global */
+
+       void tambah(int n)
+       {
+           total += n;   /* BISA diakses */
+       }
+
+       int main(void)
+       {
+           tambah(5);
+           printf("Total = %d\n", total);   /* BISA diakses */
+           return 0;
+       }
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Variabel lokal seperti NAMA PANGGILAN di rumah. Di rumah,     |
+| kamu dipanggil "Dek" oleh keluargamu. Tapi di sekolah, tidak  |
+| ada yang tahu siapa "Dek" -- guru memanggil namamu yang lain. |
+|                                                               |
+| Variabel global seperti NAMA JALAN. Semua orang di kota       |
+| tahu "Jalan Merdeka" -- siapapun dari rumah manapun bisa      |
+| merujuk ke jalan yang sama.                                   |
+|                                                               |
+| Kesimpulan: gunakan variabel LOKAL sebisa mungkin! Variabel   |
+| global seperti jalan umum -- siapapun bisa mengubahnya, dan   |
+| itu bisa menimbulkan kekacauan!                               |
++---------------------------------------------------------------+
+
+Jika variabel lokal dan global memiliki NAMA SAMA, variabel
+LOKAL yang akan digunakan di dalam fungsi tersebut:
+
+    int x = 100;          /* global */
+
+    void fungsi(void)
+    {
+        int x = 5;        /* lokal, menutupi global */
+        printf("%d\n", x); /* mencetak 5, bukan 100 */
+    }
+
+
+-----------------------------------------------------------------------
+10.7 STORAGE CLASS: auto, static, extern, register
+-----------------------------------------------------------------------
+
+Storage class menentukan SIKLUS HIDUP dan VISIBILITAS variabel.
+
+A) auto -- Otomatis (DEFAULT untuk variabel lokal)
+
+   Variabel auto dibuat saat fungsi dipanggil dan dihapus saat
+   fungsi selesai. Semua variabel lokal secara default adalah
+   auto, jadi kata kunci ini jarang ditulis.
+
+       void contoh(void)
+       {
+           auto int x = 5;   /* sama dengan: int x = 5; */
+       }
+
+B) static -- Bertahan setelah fungsi selesai
+
+   Variabel static TIDAK dihapus saat fungsi selesai. Nilainya
+   TETAP tersimpan untuk pemanggilan berikutnya. Ini sangat
+   berguna untuk menghitung berapa kali fungsi dipanggil!
+
+       void hitungPanggilan(void)
+       {
+           static int jumlah = 0;   /* hanya diinisialisasi SEKALI */
+           jumlah++;
+           printf("Fungsi dipanggil %d kali\n", jumlah);
+       }
+
+       /* Panggilan ke-1: "Fungsi dipanggil 1 kali" */
+       /* Panggilan ke-2: "Fungsi dipanggil 2 kali" */
+       /* Panggilan ke-3: "Fungsi dipanggil 3 kali" */
+
+   PERHATIKAN: static int jumlah = 0; hanya dijalankan SEKALI
+   (pertama kali fungsi dipanggil), BUKAN setiap kali!
+
+C) extern -- Variabel global di file lain
+
+   extern memberitahu compiler bahwa variabel ini didefinisikan
+   di file sumber lain. Ini digunakan saat program terdiri dari
+   banyak file .c.
+
+       /* Di file lain: int counter = 0; */
+       /* Di file ini: */
+       extern int counter;   /* gunakan counter dari file lain */
+
+D) register -- Simpan di register CPU (secepat mungkin)
+
+   register meminta compiler menyimpan variabel di register CPU
+   (memori tercepat) untuk akses yang lebih cepat. Tapi compiler
+   TIDAK WAJIB menuruti -- ia bisa mengabaikannya jika register
+   penuh.
+
+       register int i;
+       for (i = 0; i < 1000000; i++)   /* loop super cepat */
+       {
+           /* ... */
+       }
+
+   Variabel register TIDAK BISA diambil alamatnya dengan &.
+
+Ringkasan:
+
+    Storage   Siklus Hidup          Visibilitas       Penggunaan
+    -------   ------------------    ---------------   ---------------
+    auto      Fungsi dipanggil      Fungsi itu saja   Default lokal
+    static    Sepanjang program     Fungsi itu saja   Penghitung
+    extern    Sepanjang program     Semua file        Variabel global
+    register  Fungsi dipanggil      Fungsi itu saja   Loop cepat
+
+
+-----------------------------------------------------------------------
+10.8 PROYEK TEXT EDITOR: MODULARISASI EDITOR
+-----------------------------------------------------------------------
+
+Sekarang kita akan menyusun ulang editor v0.5 menjadi kode yang
+RAPI dan MODULAR menggunakan fungsi! Semua tugas utama akan
+dipecah menjadi fungsi-fungsi terpisah.
+
+Fungsi-fungsi editor:
+
+    +-----------------------------------------------+
+    | Nama fungsi                  | Tugas          |
+    |------------------------------|----------------|
+    | void tampilMenu(void)        | Tampilkan menu |
+    | void bacaInput(char[],       | Baca input     |
+    |   int*, int)                 | ke buffer      |
+    | void tampilBuffer(char[],    | Tampilkan      |
+    |   int)                       | isi buffer     |
+    | void tampilStatusBar(int,    | Tampilkan      |
+    |   int, int)                  | status bar     |
+    | int hitungBaris(char[],      | Hitung jumlah  |
+    |   int)                       | baris          |
+    +-----------------------------------------------+
+
+Berikut kode lengkap editor versi 0.6:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 10                */
+    /*  Program: Editor Versi 0.6                  */
+    /*  Fitur: Modularisasi dengan fungsi          */
+    /*=============================================*/
+
+    #include <stdio.h>
+
+    #define MAX_KARAKTER 1000
+    #define PANJANG_BARIS 80
+    #define VERSI "0.6"
+
+    /* Deklarasi (prototype) fungsi */
+    void tampilMenu(void);
+    void bacaInput(char buffer[], int *posisi, int max);
+    void tampilBuffer(char buffer[], int jumlah);
+    void tampilStatusBar(int posisi, int jumlah, int baris);
+    int hitungBaris(char buffer[], int jumlah);
+    void tampilPembuka(void);
+
+    int main(void)
+    {
+        char buffer[MAX_KARAKTER];
+        int posisi_kursor = 0;
+        int jumlah_karakter = 0;
+        int nomor_baris = 1;
+        int pilihan;
+        int ch;
+
+        /* Inisialisasi buffer */
+        buffer[0] = '\0';
+
+        /* Tampilkan layar pembuka */
+        tampilPembuka();
+
+        /* Loop utama program */
+        while (1)
+        {
+            /* Tampilkan menu */
+            tampilMenu();
+
+            /* Baca pilihan */
+            scanf("%d", &pilihan);
+
+            /* Bersihkan sisa input */
+            while (getchar() != '\n')
+            {
+                /* kosong */
+            }
+
+            /* Proses pilihan */
+            switch (pilihan)
+            {
+                case 1:
+                    /* Ketik teks */
+                    printf("\n--- Mode Ketik ---\n");
+                    printf("Tekan Enter di baris kosong ");
+                    printf("untuk kembali ke menu.\n\n");
+
+                    bacaInput(buffer, &posisi_kursor,
+                        MAX_KARAKTER);
+
+                    /* Update jumlah karakter */
+                    jumlah_karakter = posisi_kursor;
+                    nomor_baris = hitungBaris(buffer,
+                        posisi_kursor);
+
+                    tampilStatusBar(posisi_kursor,
+                        jumlah_karakter, nomor_baris);
+                    break;
+
+                case 2:
+                    /* Tampilkan isi buffer */
+                    tampilBuffer(buffer, posisi_kursor);
+                    break;
+
+                case 3:
+                    /* Hapus buffer */
+                    printf("\n--- Hapus Buffer ---\n");
+
+                    if (jumlah_karakter == 0)
+                    {
+                        printf("Buffer sudah kosong!\n");
+                    }
+                    else
+                    {
+                        printf("Hapus %d karakter? (y/t): ",
+                            jumlah_karakter);
+                        ch = getchar();
+                        while (getchar() != '\n')
+                        {
+                            /* kosong */
+                        }
+
+                        if (ch == 'y' || ch == 'Y')
+                        {
+                            buffer[0] = '\0';
+                            posisi_kursor = 0;
+                            jumlah_karakter = 0;
+                            nomor_baris = 1;
+                            printf("Buffer dihapus!\n");
+                        }
+                        else
+                        {
+                            printf("Batal.\n");
+                        }
+                    }
+                    break;
+
+                case 4:
+                    /* Keluar */
+                    printf("\nKeluar dari editor...\n");
+                    if (jumlah_karakter > 0)
+                    {
+                        printf("PERHATIAN: Buffer belum ");
+                        printf("disimpan!\n");
+                    }
+                    printf("Terima kasih! (v%s)\n", VERSI);
+                    break;
+
+                default:
+                    printf("\nPilihan tidak valid!\n");
+                    break;
+            }
+
+            if (pilihan == 4)
+            {
+                break;
+            }
+        }
+
+        return 0;
+    }
+
+    /*----- Definisi Fungsi -----*/
+
+    /* Menampilkan layar pembuka */
+    void tampilPembuka(void)
+    {
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi %s                  \n", VERSI);
+        printf("=============================\n");
+        printf("\n");
+    }
+
+    /* Menampilkan menu utama */
+    void tampilMenu(void)
+    {
+        printf("\n=== MENU UTAMA ===\n");
+        printf("1. Ketik teks\n");
+        printf("2. Tampilkan isi buffer\n");
+        printf("3. Hapus buffer\n");
+        printf("4. Keluar\n");
+        printf("\nPilihan: ");
+    }
+
+    /* Membaca input keyboard ke buffer */
+    void bacaInput(char buffer[], int *posisi, int max)
+    {
+        int ch;
+
+        while (1)
+        {
+            ch = getchar();
+
+            /* Cek baris kosong = kembali ke menu */
+            if (ch == '\n')
+            {
+                if (*posisi == 0 ||
+                    buffer[*posisi - 1] == '\n')
+                {
+                    printf("[Kembali ke menu]\n");
+                    break;
+                }
+            }
+
+            /* Cek ESC */
+            if (ch == 27)
+            {
+                printf("\n[Kembali ke menu]\n");
+                break;
+            }
+
+            /* Simpan ke buffer jika masih ada ruang */
+            if (*posisi < max - 1)
+            {
+                buffer[*posisi] = (char)ch;
+                (*posisi)++;
+                buffer[*posisi] = '\0';
+                putchar(ch);
+            }
+            else
+            {
+                printf("\a");
+                printf("\n[Buffer penuh!]\n");
+                break;
+            }
+        }
+    }
+
+    /* Menampilkan isi buffer dengan nomor baris */
+    void tampilBuffer(char buffer[], int jumlah)
+    {
+        int i;
+        int nomor;
+        int total_baris;
+
+        printf("\n--- Isi Buffer ---\n");
+
+        if (jumlah == 0)
+        {
+            printf("(Buffer kosong)\n");
+            return;   /* keluar dari fungsi segera */
+        }
+
+        /* Tampilkan dengan nomor baris */
+        nomor = 1;
+        printf("%3d | ", nomor);
+
+        for (i = 0; i < jumlah; i++)
+        {
+            putchar(buffer[i]);
+
+            if (buffer[i] == '\n' && i < jumlah - 1)
+            {
+                nomor++;
+                printf("%3d | ", nomor);
+            }
+        }
+
+        if (jumlah > 0 && buffer[jumlah - 1] != '\n')
+        {
+            printf("\n");
+        }
+
+        total_baris = hitungBaris(buffer, jumlah);
+
+        printf("\n--- Akhir Buffer ---\n");
+        printf("Total karakter : %d\n", jumlah);
+        printf("Total baris    : %d\n", total_baris);
+        printf("Kapasitas sisa : %d\n", MAX_KARAKTER - jumlah);
+    }
+
+    /* Menampilkan status bar */
+    void tampilStatusBar(int posisi, int jumlah, int baris)
+    {
+        printf("\n--- Status Bar ---\n");
+        printf("Posisi : %d | Jumlah: %d | Baris: %d\n",
+            posisi, jumlah, baris);
+    }
+
+    /* Menghitung jumlah baris dalam buffer */
+    int hitungBaris(char buffer[], int jumlah)
+    {
+        int i;
+        int baris = 1;
+
+        for (i = 0; i < jumlah; i++)
+        {
+            if (buffer[i] == '\n')
+            {
+                baris++;
+            }
+        }
+
+        return baris;
+    }
+
+Simpan dengan nama "editor06.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor06 editor06.c
+    ./editor06
+
+Contoh interaksi:
+
+    =============================
+      PENYUNTING TEKS SEDERHANA
+      Versi 0.6
+    =============================
+
+
+    === MENU UTAMA ===
+    1. Ketik teks
+    2. Tampilkan isi buffer
+    3. Hapus buffer
+    4. Keluar
+
+    Pilihan: 1
+
+    --- Mode Ketik ---
+    Tekan Enter di baris kosong untuk kembali ke menu.
+
+    Belajar bahasa C itu seru!
+    Fungsi membuat kode jadi rapi.
+
+    [Kembali ke menu]
+
+    --- Status Bar ---
+    Posisi : 44 | Jumlah: 44 | Baris: 2
+
+    === MENU UTAMA ===
+    1. Ketik teks
+    2. Tampilkan isi buffer
+    3. Hapus buffer
+    4. Keluar
+
+    Pilihan: 2
+
+    --- Isi Buffer ---
+      1 | Belajar bahasa C itu seru!
+      2 | Fungsi membuat kode jadi rapi.
+
+    --- Akhir Buffer ---
+    Total karakter : 44
+    Total baris    : 2
+    Kapasitas sisa : 956
+
+Perhatikan perbedaan editor v0.5 dan v0.6:
+
+1. main() jauh LEBIH RINGKAS karena tugas-tugas diserahkan
+   ke fungsi-fungsi khusus.
+
+2. Setiap fungsi punya TUGAS YANG JELAP:
+   - tampilMenu() hanya menampilkan menu
+   - bacaInput() hanya membaca input
+   - tampilBuffer() hanya menampilkan buffer
+   - hitungBaris() hanya menghitung baris
+
+3. Jika kita ingin mengubah cara menampilkan menu, kita hanya
+   perlu mengubah tampilMenu(), tanpa menyentuh kode lain!
+
+4. Fungsi hitungBaris() bisa dipanggil dari MANA SAJA -- dari
+   tampilBuffer(), dari main(), atau dari fungsi lain.
+
+5. Parameter buffer[] dan int *posisi memungkinkan fungsi
+   mengakses data yang sama.
+
+Inilah kekuatan modularisasi: kode yang teratur, mudah dibaca,
+dan mudah diperbaiki!
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 10
+-----------------------------------------------------------------------
+
+1. Apa perbedaan antara deklarasi (prototype) fungsi dan definisi
+   fungsi? Mengapa keduanya diperlukan?
+
+2. Jelaskan konsep "pass by value" dengan analogi fotokopi.
+   Apa yang terjadi jika fungsi mengubah nilai parameternya?
+
+3. Tulis fungsi int maks(int a, int b) yang mengembalikan nilai
+   yang lebih besar dari dua bilangan. Lalu tulis main() yang
+   menggunakan fungsi tersebut.
+
+4. Apa perbedaan antara variabel lokal dan variabel global?
+   Mengapa sebaiknya meminimalkan penggunaan variabel global?
+
+5. Apa yang dimaksud dengan fungsi rekursif? Sebutkan DUA syarat
+   wajib agar rekursif tidak menjadi infinite loop!
+
+6. Apa output dari program berikut?
+       #include <stdio.h>
+       void hitung(void)
+       {
+           static int kali = 0;
+           kali++;
+           printf("Panggilan ke-%d\n", kali);
+       }
+       int main(void)
+       {
+           hitung();
+           hitung();
+           hitung();
+           return 0;
+       }
+
+7. Tulis fungsi int hitungPanjang(char str[]) yang menghitung
+   panjang string tanpa menggunakan strlen(). (Petunjuk: hitung
+   karakter sampai menemukan '\0')
+
+8. Jelaskan perbedaan antara storage class auto, static, extern,
+   dan register. Kapan masing-masing digunakan?
+
+9. Modifikasi program editor06.c:
+   a) Tambahkan fungsi void tampilBantuan(void) yang menampilkan
+      daftar perintah editor
+   b) Tambahkan pilihan menu "5. Bantuan" yang memanggil fungsi
+      tersebut
+   c) Tambahkan fungsi int hitungKata(char buffer[], int jumlah)
+      yang menghitung jumlah kata dalam buffer
+      (petunjuk: hitung transisi dari spasi/newline ke huruf)
+
+10. Tulis fungsi rekursif int fibonacci(int n) yang menghitung
+    bilangan Fibonacci ke-n. Fibonacci: 0, 1, 1, 2, 3, 5, 8,
+    13, 21, ... (setiap bilangan = jumlah 2 bilangan sebelumnya).
+    Lalu tulis main() yang menampilkan 10 bilangan Fibonacci
+    pertama. PERINGATAN: apa masalah yang mungkin terjadi jika
+    n sangat besar?
+
+
+=======================================================================
+            AKHIR BAB 10 - SAMPAI JUMPA DI BAB 11!
+=======================================================================

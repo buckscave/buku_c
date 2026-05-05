@@ -1,0 +1,1059 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 9
+               STRUKTUR KENDALI (CONTROL FLOW)
+
+=======================================================================
+
+Di bab-bab sebelumnya, program kita selalu berjalan dari atas ke
+bawah, baris per baris, tanpa pernah bercabang atau berulang.
+Tapi di dunia nyata, kita sering harus MENGAMBIL KEPUTUSAN dan
+MENGULANG sesuatu. Misalnya: "Jika hujan, bawa payung" atau
+"Hitung dari 1 sampai 10." Nah, struktur kendali adalah cara
+komputer mengambil keputusan dan mengulang perintah!
+
+Di bab ini, kamu akan:
+- Menggunakan if, if-else, if-else if-else untuk percabangan
+- Menggunakan switch-case untuk percabangan banyak pilihan
+- Menggunakan for, while, do-while untuk perulangan
+- Mengenal break, continue, dan goto
+- Membuat perulangan bersarang (nested loops)
+- Membangun editor dengan MENU dan NAVIGASI!
+
+
+-----------------------------------------------------------------------
+9.1 PERCABANGAN: if, if-else, if-else if-else
+-----------------------------------------------------------------------
+
+Percabangan artinya program memilih JALAN yang berbeda berdasarkan
+kondisi. Tanpa percabangan, program hanya punya SATU jalan. Dengan
+percabangan, program bisa bercabang seperti persimpangan jalan.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Bayangkan kamu berjalan dan sampai di persimpangan:            |
+|                                                               |
+|              [Jalan Utama]                                    |
+|                   |                                           |
+|            +------+------+                                    |
+|            |             |                                    |
+|       [Jalan Kiri]  [Jalan Kanan]                            |
+|                                                               |
+| Jika kamu mau ke sekolah, belok kiri.                         |
+| Jika kamu mau ke toko, belok kanan.                           |
+| Program juga begitu -- ia memilih jalan berdasarkan kondisi!  |
++---------------------------------------------------------------+
+
+A) if -- Jika kondisi benar, lakukan sesuatu
+
+       if (kondisi)
+       {
+           /* dilakukan hanya jika kondisi benar */
+       }
+
+   Contoh:
+
+       if (umur >= 17)
+       {
+           printf("Kamu boleh punya SIM!\n");
+       }
+
+   Jika umur 17 atau lebih, pesan ditampilkan.
+   Jika umur kurang dari 17, program melewati blok ini.
+
+B) if-else -- Jika benar lakukan A, jika salah lakukan B
+
+       if (kondisi)
+       {
+           /* dilakukan jika kondisi benar */
+       }
+       else
+       {
+           /* dilakukan jika kondisi salah */
+       }
+
+   Contoh:
+
+       if (nilai >= 60)
+       {
+           printf("Lulus!\n");
+       }
+       else
+       {
+           printf("Belum lulus.\n");
+       }
+
+C) if-else if-else -- Banyak kondisi berurutan
+
+       if (kondisi_1)
+       {
+           /* dilakukan jika kondisi_1 benar */
+       }
+       else if (kondisi_2)
+       {
+           /* dilakukan jika kondisi_2 benar */
+       }
+       else if (kondisi_3)
+       {
+           /* dilakukan jika kondisi_3 benar */
+       }
+       else
+       {
+           /* dilakukan jika semua kondisi salah */
+       }
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| if-else if-else seperti ujian pilihan:                        |
+| "Jika nilaimu 90 ke atas, dapat A.                            |
+|  Jika 80 ke atas, dapat B.                                    |
+|  Jika 70 ke atas, dapat C.                                    |
+|  Jika tidak, dapat D."                                        |
+|                                                               |
+| Komputer mengecek dari atas ke bawah. Begitu menemukan        |
+| kondisi yang benar, ia langsung masuk ke blok itu dan         |
+| melewatkan sisanya.                                           |
++---------------------------------------------------------------+
+
+Contoh program lengkap:
+
+    /* Contoh percabangan if-else if-else */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int nilai = 75;
+
+        printf("Nilai: %d\n", nilai);
+
+        if (nilai >= 90)
+        {
+            printf("Huruf: A - Sangat Baik!\n");
+        }
+        else if (nilai >= 80)
+        {
+            printf("Huruf: B - Baik\n");
+        }
+        else if (nilai >= 70)
+        {
+            printf("Huruf: C - Cukup\n");
+        }
+        else if (nilai >= 60)
+        {
+            printf("Huruf: D - Kurang\n");
+        }
+        else
+        {
+            printf("Huruf: E - Sangat Kurang\n");
+        }
+
+        return 0;
+    }
+
+Output:
+
+    Nilai: 75
+    Huruf: C - Cukup
+
+CATATAN PENTING: Selalu gunakan kurung kurawal {} meskipun hanya
+satu baris perintah! Ini mencegah bug yang sulit ditemukan.
+
+
+-----------------------------------------------------------------------
+9.2 PERCABANGAN: switch-case
+-----------------------------------------------------------------------
+
+switch-case adalah cara lain untuk bercabang, khususnya ketika
+kita membandingkan SATU variabel dengan BANYAK nilai tertentu.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| switch-case seperti MEMESAN MAKANAN di restoran:              |
+| "Pilih nomor menu:"                                           |
+| "1 = Nasi Goreng"                                             |
+| "2 = Mie Goreng"                                              |
+| "3 = Ayam Goreng"                                             |
+| "Selain itu = Maaf, tidak ada di menu"                        |
+|                                                               |
+| Kamu menyebutkan satu nomor, lalu pelayan langsung tahu       |
+| pesananmu. Tidak perlu ditanya satu-satu seperti if-else!     |
++---------------------------------------------------------------+
+
+Bentuk umum:
+
+    switch (variabel)
+    {
+        case nilai_1:
+            /* dilakukan jika variabel == nilai_1 */
+            break;
+        case nilai_2:
+            /* dilakukan jika variabel == nilai_2 */
+            break;
+        default:
+            /* dilakukan jika tidak ada yang cocok */
+            break;
+    }
+
+PERHATIKAN: break di setiap case SANGAT PENTING! Tanpa break,
+program akan terus mengeksekusi case berikutnya (disebut
+"fall-through"). Ini sering menjadi sumber bug!
+
+Contoh program:
+
+    /* Contoh switch-case */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int pilihan = 2;
+
+        printf("Menu Restoran:\n");
+        printf("1 = Nasi Goreng\n");
+        printf("2 = Mie Goreng\n");
+        printf("3 = Ayam Goreng\n");
+        printf("\n");
+
+        switch (pilihan)
+        {
+            case 1:
+                printf("Kamu memesan Nasi Goreng (Rp 15000)\n");
+                break;
+            case 2:
+                printf("Kamu memesan Mie Goreng (Rp 12000)\n");
+                break;
+            case 3:
+                printf("Kamu memesan Ayam Goreng (Rp 20000)\n");
+                break;
+            default:
+                printf("Maaf, pilihan tidak tersedia!\n");
+                break;
+        }
+
+        return 0;
+    }
+
+Output:
+
+    Menu Restoran:
+    1 = Nasi Goreng
+    2 = Mie Goreng
+    3 = Ayam Goreng
+
+    Kamu memesan Mie Goreng (Rp 12000)
+
+switch vs if-else if-else:
+- switch: hanya bisa membandingkan dengan NILAI TETAP (konstanta)
+- if-else: bisa membandingkan dengan ekspresi APAPUN
+- switch: lebih rapi untuk banyak pilihan diskrit
+- if-else: lebih fleksibel untuk kondisi kompleks
+
+
+-----------------------------------------------------------------------
+9.3 PERULANGAN: for
+-----------------------------------------------------------------------
+
+Perulangan (loop) membuat program MENGULANG suatu blok kode
+berulang-ulang. for digunakan ketika kita tahu PASTI berapa kali
+harus mengulang.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| for seperti MENGHITUNG MAJU: "Mulai dari 1, sampai 10,       |
+| naik 1 setiap kali."                                          |
+| 1... 2... 3... 4... 5... 6... 7... 8... 9... 10... Selesai! |
+|                                                               |
+| Guru meminta kamu push-up 10 kali. Kamu tahu pasti harus     |
+| melakukannya 10 kali, bukan sampai capai. Itu perulangan for! |
++---------------------------------------------------------------+
+
+Bentuk umum:
+
+    for (inisialisasi; kondisi; langkah)
+    {
+        /* diulang selama kondisi benar */
+    }
+
+- inisialisasi: dilakukan SEKALI di awal (misal: int i = 0)
+- kondisi: dicek SETIAP kali sebelum mengulang
+- langkah: dilakukan SETIAP kali setelah satu putaran
+
+Diagram alir for:
+
+    [inisialisasi]
+         |
+         v
+    +-->[kondisi?]----salah--->[selesai]
+    |       |
+    |      benar
+    |       |
+    |   [blok kode]
+    |       |
+    |   [langkah]
+    |       |
+    +-------+
+
+Contoh:
+
+    /* Cetak angka 1 sampai 5 */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int i;
+
+        for (i = 1; i <= 5; i++)
+        {
+            printf("Hitung: %d\n", i);
+        }
+
+        printf("Selesai menghitung!\n");
+        return 0;
+    }
+
+Output:
+
+    Hitung: 1
+    Hitung: 2
+    Hitung: 3
+    Hitung: 4
+    Hitung: 5
+    Selesai menghitung!
+
+Variasi for:
+
+    for (i = 10; i >= 1; i--)      /* hitung mundur */
+    for (i = 0; i < 100; i += 5)   /* lompat 5 */
+    for (i = 0; i < n; i++)        /* ulang n kali */
+
+
+-----------------------------------------------------------------------
+9.4 PERULANGAN: while
+-----------------------------------------------------------------------
+
+while digunakan ketika kita TIDAK tahu pasti berapa kali harus
+mengulang. Perulangan berlangsung SELAMA kondisi benar.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| while seperti MENUNGGU BIS: "Selama bis belum datang,         |
+| terus menunggu." Kamu tidak tahu pasti kapan bis datang      |
+| -- bisa 5 menit, bisa 30 menit. Yang penting, selama bis     |
+| belum datang, kamu terus menunggu.                            |
+|                                                               |
+| Bedanya dengan for: for itu seperti "lari 5 putaran" (tahu    |
+| pasti berapa kali). while itu seperti "lari sampai capai"     |
+| (tidak tahu pasti berapa kali).                               |
++---------------------------------------------------------------+
+
+Bentuk umum:
+
+    while (kondisi)
+    {
+        /* diulang selama kondisi benar */
+    }
+
+PERHATIAN: Kondisi dicek SEBELUM setiap putaran. Jika kondisi
+sudah salah dari awal, blok kode TIDAK PERNAH dijalankan!
+
+Contoh:
+
+    /* while: tebak angka sampai benar */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int jawaban = 7;
+        int tebakan = 0;
+
+        printf("Tebak angka antara 1-10!\n");
+
+        while (tebakan != jawaban)
+        {
+            printf("Masukkan tebakan: ");
+            scanf("%d", &tebakan);
+
+            if (tebakan < jawaban)
+            {
+                printf("Terlalu kecil!\n");
+            }
+            else if (tebakan > jawaban)
+            {
+                printf("Terlalu besar!\n");
+            }
+        }
+
+        printf("Benar! Angkanya %d\n", jawaban);
+        return 0;
+    }
+
+HATI-HATI dengan INFINITE LOOP (perulangan tanpa akhir)! Jika
+kondisi while selalu benar dan tidak ada cara untuk mengubahnya,
+program akan berputar selamanya. Contoh berbahaya:
+
+    while (1)    /* selalu benar! */
+    {
+        /* ini tidak pernah berhenti! */
+    }
+
+Tapi... infinite loop dengan break di dalamnya sebenarnya adalah
+pola yang berguna, seperti yang akan kita gunakan di editor!
+
+
+-----------------------------------------------------------------------
+9.5 PERULANGAN: do-while
+-----------------------------------------------------------------------
+
+do-while mirip dengan while, tapi blok kode DIPASTIKAN dijalankan
+MINIMAL SEKALI, baru kemudian kondisi dicek.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| do-while seperti MENCOBA MAKANAN: "Cicipi dulu, baru kasih    |
+| nilai." Kamu pasti mencicipi minimal sekali, lalu             |
+| memutuskan apakah mau melanjutkan makan atau tidak.           |
+|                                                               |
+| while biasa: lihat menu dulu, baru pesan.                     |
+| do-while: pesan dulu, cicipi, baru tentukan mau tambah atau   |
+| tidak.                                                        |
++---------------------------------------------------------------+
+
+Bentuk umum:
+
+    do
+    {
+        /* dilakukan minimal sekali */
+    } while (kondisi);   /* PERHATIKAN titik koma di sini! */
+
+Diagram alir do-while:
+
+    +-->[blok kode]
+    |       |
+    |       v
+    +--[kondisi?]----salah--->[selesai]
+            |
+           benar
+            |
+            v
+        (kembali ke blok kode)
+
+Contoh:
+
+    /* do-while: minta input sampai valid */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int pilihan;
+
+        do
+        {
+            printf("=== MENU ===\n");
+            printf("1. Mulai\n");
+            printf("2. Keluar\n");
+            printf("Pilihan: ");
+            scanf("%d", &pilihan);
+
+            if (pilihan == 1)
+            {
+                printf("Memulai program...\n");
+            }
+            else if (pilihan == 2)
+            {
+                printf("Keluar...\n");
+            }
+            else
+            {
+                printf("Pilihan tidak valid! Coba lagi.\n");
+            }
+        } while (pilihan != 1 && pilihan != 2);
+
+        return 0;
+    }
+
+Perbandingan ketiga perulangan:
+
+    Perulangan  Kapan dipakai               Cek kondisi   Minimal eksekusi
+    ----------  --------------------------   ------------  ----------------
+    for         Tahu pasti berapa kali       Sebelum       0 kali
+    while       Tidak tahu pasti berapa kali Sebelum       0 kali
+    do-while    Minimal harus 1 kali         Setelah       1 kali
+
+
+-----------------------------------------------------------------------
+9.6 break, continue, DAN goto
+-----------------------------------------------------------------------
+
+A) break -- Keluar dari perulangan atau switch SEKARANG JUGA
+
+   break membuat program langsung keluar dari perulangan atau
+   switch yang sedang berjalan, tanpa menunggu kondisi bernilai
+   salah.
+
+       for (i = 0; i < 10; i++)
+       {
+           if (i == 5)
+           {
+               break;   /* berhenti saat i == 5 */
+           }
+           printf("%d ", i);
+       }
+       /* Output: 0 1 2 3 4 */
+
+   break sangat berguna untuk keluar dari while(1) (infinite
+   loop) ketika kondisi tertentu terpenuhi.
+
+B) continue -- Lewati sisa putaran ini, lanjut ke putaran berikutnya
+
+   continue membuat program melewati sisa kode di putaran ini
+   dan langsung melompat ke pengecekan kondisi untuk putaran
+   berikutnya.
+
+       for (i = 0; i < 10; i++)
+       {
+           if (i % 2 == 0)
+           {
+               continue;   /* lewati angka genap */
+           }
+           printf("%d ", i);
+       }
+       /* Output: 1 3 5 7 9 */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| break seperti berteriak "STOP! Aku mau keluar dari            |
+| permainan SEKARANG!" Kamu langsung pergi, tidak main lagi.    |
+|                                                               |
+| continue seperti bilang "Lewati giliran ini, aku mau          |
+| giliran berikutnya." Kamu tetap di permainan, cuma melewatkan |
+| satu giliran.                                                 |
++---------------------------------------------------------------+
+
+C) goto -- Lompat ke label tertentu (HINDARI PENGGUNAAN!)
+
+   goto membuat program melompat ke label yang ditandai dengan
+   nama_label:. Meskipun bisa digunakan, goto membuat kode
+   menjadi sulit dibaca dan dipahami.
+
+       goto nama_label;
+       /* kode ini dilewati */
+       nama_label:
+       /* kode ini dijalankan */
+
+   KESIMPULAN: Hindari goto! Hampir selalu ada cara yang lebih
+   baik menggunakan if, while, for, break, atau continue.
+   goto hanya boleh dipakai untuk keluar dari perulangan
+   bersarang yang dalam (sangat jarang diperlukan).
+
+
+-----------------------------------------------------------------------
+9.7 PERULANGAN BERSARANG (NESTED LOOPS)
+-----------------------------------------------------------------------
+
+Perulangan bersarang adalah perulangan DI DALAM perulangan.
+Loop bagian luar berputar lebih lambat, loop bagian dalam
+berputar lebih cepat.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Perulangan bersarang seperti JAM DAN MENIT pada jam dinding:  |
+| - Jarum menit berputar 60 kali untuk setiap 1 putaran jam     |
+| - Menit = loop dalam (cepat)                                  |
+| - Jam = loop luar (lambat)                                    |
+|                                                               |
+| Atau seperti gedung bertingkat:                               |
+| - Loop luar = lantai (1, 2, 3, ...)                          |
+| - Loop dalam = kamar di setiap lantai (1, 2, 3, ...)        |
++---------------------------------------------------------------+
+
+Contoh: membuat persegi bintang
+
+    /* Perulangan bersarang: persegi bintang */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int baris;
+        int kolom;
+        int ukuran = 5;
+
+        for (baris = 1; baris <= ukuran; baris++)
+        {
+            for (kolom = 1; kolom <= ukuran; kolom++)
+            {
+                printf("* ");
+            }
+            printf("\n");   /* pindah baris setelah setiap baris */
+        }
+
+        return 0;
+    }
+
+Output:
+
+    * * * * *
+    * * * * *
+    * * * * *
+    * * * * *
+    * * * * *
+
+Penjelasan:
+- Loop luar (baris): berputar 5 kali, setiap putaran = 1 baris
+- Loop dalam (kolom): berputar 5 kali, mencetak * di setiap kolom
+- Setelah loop dalam selesai, printf("\n") pindah ke baris baru
+
+Contoh lain: tabel perkalian
+
+    /* Tabel perkalian */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int i;
+        int j;
+
+        for (i = 1; i <= 5; i++)
+        {
+            for (j = 1; j <= 5; j++)
+            {
+                printf("%4d", i * j);
+            }
+            printf("\n");
+        }
+
+        return 0;
+    }
+
+Output:
+
+       1   2   3   4   5
+       2   4   6   8  10
+       3   6   9  12  15
+       4   8  12  16  20
+       5  10  15  20  25
+
+
+-----------------------------------------------------------------------
+9.8 PROYEK TEXT EDITOR: MENU DAN NAVIGASI EDITOR
+-----------------------------------------------------------------------
+
+Inilah momen yang luar biasa! Di bab ini, editor kita akan
+mendapatkan MENU UTAMA dan NAVIGASI yang benar-benar berfungsi.
+Kita akan menggunakan SEMUA struktur kendali yang sudah dipelajari!
+
+Fitur editor versi 0.5:
+- Menu utama menggunakan switch-case
+  (1=Ketik, 2=Tampilkan, 3=Hapus, 4=Keluar)
+- Loop utama program menggunakan while(1) dengan break
+- if-else untuk menangani perintah khusus
+  (Ctrl+S placeholder, ESC untuk keluar)
+- for loop untuk menampilkan seluruh isi buffer
+- nested loop untuk menampilkan buffer dengan nomor baris
+
+Berikut kode lengkap editor versi 0.5:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 9                 */
+    /*  Program: Editor Versi 0.5                  */
+    /*  Fitur: Menu dan Navigasi Editor            */
+    /*    - Menu utama (switch-case)               */
+    /*    - Loop utama (while + break)             */
+    /*    - Tampilkan buffer (for loop)            */
+    /*    - Hapus buffer                           */
+    /*    - Nomor baris (nested loop)              */
+    /*=============================================*/
+
+    #include <stdio.h>
+
+    #define MAX_KARAKTER 1000
+    #define PANJANG_BARIS 80
+    #define VERSI "0.5"
+
+    int main(void)
+    {
+        char buffer[MAX_KARAKTER];
+        int posisi_kursor = 0;
+        int jumlah_karakter = 0;
+        int nomor_baris = 1;
+        int kolom_kursor = 1;
+        int ch;
+        int pilihan;
+        int i;
+        int nomor;
+
+        /* Inisialisasi buffer */
+        buffer[0] = '\0';
+
+        /* Layar pembuka */
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi %s                  \n", VERSI);
+        printf("=============================\n");
+        printf("\n");
+
+        /* Loop utama program -- berjalan terus sampai break */
+        while (1)
+        {
+            /* Tampilkan menu utama */
+            printf("\n=== MENU UTAMA ===\n");
+            printf("1. Ketik teks\n");
+            printf("2. Tampilkan isi buffer\n");
+            printf("3. Hapus buffer\n");
+            printf("4. Keluar\n");
+            printf("\n");
+            printf("Pilihan: ");
+            scanf("%d", &pilihan);
+
+            /* Bersihkan sisa input (newline) */
+            while (getchar() != '\n')
+            {
+                /* kosong -- hanya membuang karakter */
+            }
+
+            /* Proses pilihan dengan switch-case */
+            switch (pilihan)
+            {
+                case 1:
+                    /* MODE KETIK */
+                    printf("\n--- Mode Ketik ---\n");
+                    printf("Ketik teks. Tekan Enter di baris kosong ");
+                    printf("untuk kembali ke menu.\n\n");
+
+                    /* Loop baca karakter satu per satu */
+                    while (1)
+                    {
+                        ch = getchar();
+
+                        /* Cek apakah Enter pada baris kosong */
+                        if (ch == '\n')
+                        {
+                            /* Jika buffer kosong atau karakter
+                               terakhir sudah newline, berarti
+                               baris kosong = kembali ke menu */
+                            if (posisi_kursor == 0 ||
+                                buffer[posisi_kursor - 1] == '\n')
+                            {
+                                printf("[Kembali ke menu]\n");
+                                break;
+                            }
+                        }
+
+                        /* Cek apakah ESC (ASCII 27) ditekan */
+                        if (ch == 27)
+                        {
+                            printf("\n[Kembali ke menu]\n");
+                            break;
+                        }
+
+                        /* Simpan ke buffer jika masih ada ruang */
+                        if (posisi_kursor < MAX_KARAKTER - 1)
+                        {
+                            buffer[posisi_kursor] = (char)ch;
+                            posisi_kursor++;
+                            jumlah_karakter++;
+                            buffer[posisi_kursor] = '\0';
+
+                            /* Tampilkan karakter ke layar */
+                            putchar(ch);
+
+                            /* Update posisi */
+                            if (ch == '\n')
+                            {
+                                nomor_baris++;
+                                kolom_kursor = 1;
+                            }
+                            else
+                            {
+                                kolom_kursor++;
+                            }
+                        }
+                        else
+                        {
+                            printf("\a");
+                            printf("\n[PERINGATAN: Buffer penuh!]\n");
+                            printf("[Kembali ke menu]\n");
+                            break;
+                        }
+                    }
+                    break;
+
+                case 2:
+                    /* TAMPILKAN ISI BUFFER */
+                    printf("\n--- Isi Buffer ---\n");
+
+                    if (jumlah_karakter == 0)
+                    {
+                        printf("(Buffer kosong)\n");
+                    }
+                    else
+                    {
+                        /* Hitung dan tampilkan dengan nomor baris
+                           menggunakan for loop dan nested loop */
+                        nomor = 1;
+                        printf("%3d | ", nomor);
+
+                        for (i = 0; i < posisi_kursor; i++)
+                        {
+                            putchar(buffer[i]);
+
+                            /* Jika karakter adalah newline,
+                               cetak nomor baris berikutnya */
+                            if (buffer[i] == '\n')
+                            {
+                                nomor++;
+                                if (i < posisi_kursor - 1)
+                                {
+                                    printf("%3d | ", nomor);
+                                }
+                            }
+                        }
+
+                        /* Tambahkan newline jika belum ada */
+                        if (posisi_kursor > 0 &&
+                            buffer[posisi_kursor - 1] != '\n')
+                        {
+                            printf("\n");
+                        }
+
+                        printf("\n--- Akhir Buffer ---\n");
+
+                        /* Tampilkan statistik buffer */
+                        printf("Total karakter : %d\n",
+                            jumlah_karakter);
+                        printf("Total baris    : %d\n", nomor);
+                        printf("Posisi kursor  : %d\n",
+                            posisi_kursor);
+                        printf("Kolom kursor   : %d\n",
+                            kolom_kursor);
+                        printf("Kapasitas tersisa: %d\n",
+                            MAX_KARAKTER - jumlah_karakter);
+                    }
+                    break;
+
+                case 3:
+                    /* HAPUS BUFFER */
+                    printf("\n--- Hapus Buffer ---\n");
+
+                    if (jumlah_karakter == 0)
+                    {
+                        printf("Buffer sudah kosong!\n");
+                    }
+                    else
+                    {
+                        printf("Yakin ingin menghapus %d karakter? ",
+                            jumlah_karakter);
+                        printf("(y/t): ");
+                        ch = getchar();
+
+                        /* Bersihkan sisa input */
+                        while (getchar() != '\n')
+                        {
+                            /* kosong */
+                        }
+
+                        if (ch == 'y' || ch == 'Y')
+                        {
+                            /* Reset semua variabel editor */
+                            buffer[0] = '\0';
+                            posisi_kursor = 0;
+                            jumlah_karakter = 0;
+                            nomor_baris = 1;
+                            kolom_kursor = 1;
+
+                            printf("Buffer berhasil dihapus!\n");
+                        }
+                        else
+                        {
+                            printf("Penghapusan dibatalkan.\n");
+                        }
+                    }
+                    break;
+
+                case 4:
+                    /* KELUAR */
+                    printf("\nKeluar dari editor...\n");
+
+                    if (jumlah_karakter > 0)
+                    {
+                        printf("PERHATIAN: Buffer belum disimpan!\n");
+                        printf("(Fitur simpan akan ditambahkan ");
+                        printf("di bab berikutnya)\n");
+                    }
+
+                    printf("Terima kasih telah menggunakan ");
+                    printf("Penyunting Teks v%s!\n", VERSI);
+                    break;
+
+                default:
+                    /* PILIHAN TIDAK VALID */
+                    printf("\nPilihan tidak valid!\n");
+                    printf("Masukkan angka 1-4.\n");
+                    break;
+            }
+
+            /* Keluar dari loop utama jika pilihan 4 */
+            if (pilihan == 4)
+            {
+                break;
+            }
+        }
+
+        /* Tampilkan ringkasan sebelum keluar */
+        printf("\n=============================\n");
+        printf("  RINGKASAN SESI EDITING\n");
+        printf("=============================\n");
+        printf("Total karakter ditulis : %d\n", jumlah_karakter);
+        printf("Versi editor           : %s\n", VERSI);
+
+        return 0;
+    }
+
+Simpan dengan nama "editor05.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor05 editor05.c
+    ./editor05
+
+Contoh interaksi:
+
+    =============================
+      PENYUNTING TEKS SEDERHANA
+      Versi 0.5
+    =============================
+
+
+    === MENU UTAMA ===
+    1. Ketik teks
+    2. Tampilkan isi buffer
+    3. Hapus buffer
+    4. Keluar
+
+    Pilihan: 1
+
+    --- Mode Ketik ---
+    Ketik teks. Tekan Enter di baris kosong untuk kembali ke menu.
+
+    Halo, ini editorku!
+    Baris kedua.
+    Baris ketiga.
+
+    [Kembali ke menu]
+
+    === MENU UTAMA ===
+    1. Ketik teks
+    2. Tampilkan isi buffer
+    3. Hapus buffer
+    4. Keluar
+
+    Pilihan: 2
+
+    --- Isi Buffer ---
+      1 | Halo, ini editorku!
+      2 | Baris kedua.
+      3 | Baris ketiga.
+
+    --- Akhir Buffer ---
+    Total karakter : 42
+    Total baris    : 3
+    Posisi kursor  : 42
+    Kolom kursor   : 1
+    Kapasitas tersisa: 958
+
+    === MENU UTAMA ===
+    1. Ketik teks
+    2. Tampilkan isi buffer
+    3. Hapus buffer
+    4. Keluar
+
+    Pilihan: 4
+
+    Keluar dari editor...
+    PERHATIAN: Buffer belum disimpan!
+    (Fitur simpan akan ditambahkan di bab berikutnya)
+    Terima kasih telah menggunakan Penyunting Teks v0.5!
+
+    =============================
+      RINGKASAN SESI EDITING
+    =============================
+    Total karakter ditulis : 42
+    Versi editor           : 0.5
+
+WOW! Lihat betapa jauhnya editor kita! Sekarang kita punya:
+1. Menu utama yang rapi menggunakan switch-case
+2. Loop utama while(1) yang berjalan sampai break
+3. if-else untuk konfirmasi penghapusan
+4. for loop untuk menampilkan isi buffer
+5. Penomoran baris otomatis saat menampilkan buffer
+6. Pengecekan input tidak valid (default case)
+7. Peringatan saat buffer penuh atau belum disimpan
+
+Struktur kendali membuat program kita BENAR-BENAR interaktif!
+Tanpa if, while, for, dan switch, editor tidak akan bisa
+merespons pilihan pengguna.
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 9
+-----------------------------------------------------------------------
+
+1. Apa perbedaan antara if-else if-else dan switch-case? Kapan
+   sebaiknya menggunakan masing-masing? Berikan contoh!
+
+2. Apa output dari kode berikut?
+   a) for (i = 0; i < 5; i++) { printf("%d ", i); }
+   b) for (i = 5; i > 0; i--) { printf("%d ", i); }
+   c) for (i = 0; i < 20; i += 3) { printf("%d ", i); }
+
+3. Jelaskan perbedaan antara while dan do-while. Berikan contoh
+   situasi di mana do-while lebih tepat daripada while!
+
+4. Apa yang terjadi jika kita lupa menulis break di dalam
+   switch-case? Tulis contoh kode yang menunjukkan masalah ini!
+
+5. Apa perbedaan antara break dan continue? Tulis program yang
+   menggunakan keduanya untuk:
+   a) Menampilkan angka 1-20, tapi melewatkan angka kelipatan 3
+   b) Berhenti jika angka melebihi 15
+
+6. Tulis program yang menampilkan tabel perkalian 1-10 menggunakan
+   perulangan bersarang. Format output harus rapi!
+
+7. Mengapa goto sebaiknya dihindari? Apa bahayanya bagi keterbacaan
+   kode? Jelaskan dengan contoh!
+
+8. Tulis program yang meminta user memasukkan bilangan bulat
+   positif, lalu menampilkan apakah bilangan tersebut genap atau
+   ganjil. Gunakan if-else dan operator modulus.
+
+9. Modifikasi program editor05.c:
+   a) Tambahkan pilihan menu "5. Tentang" yang menampilkan info
+      editor (versi, kapasitas buffer, dll)
+   b) Tambahkan konfirmasi sebelum keluar (y/t)
+   c) Tampilkan pesan "Selamat datang kembali!" saat user memilih
+      Ketik setelah sebelumnya sudah mengetik
+
+10. Tulis program yang membuat pola segitiga bintang menggunakan
+    perulangan bersarang:
+
+    *
+    * *
+    * * *
+    * * * *
+    * * * * *
+
+    Petunjuk: loop luar untuk baris, loop dalam untuk jumlah
+    bintang di setiap baris (sama dengan nomor baris).
+
+
+=======================================================================
+            AKHIR BAB 9 - SAMPAI JUMPA DI BAB 10!
+=======================================================================

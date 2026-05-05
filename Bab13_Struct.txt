@@ -1,0 +1,981 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 13
+              STRUCT (STRUKTUR DATA)
+
+=======================================================================
+
+Di bab-bab sebelumnya, kita menyimpan data editor dalam
+banyak variabel terpisah: buffer[], posisi_kursor, jumlah_karakter,
+nomor_baris, dan lain-lain. Bayangkan jika editor kita semakin
+besar -- bisa puluhan variabel yang harus dikelola!
+
+Bayangkan jika semua variabel itu bisa dikumpulkan dalam SATU
+WADAH. Itulah yang dilakukan oleh STRUCT!
+
+Di bab ini, kamu akan:
+- Memahami apa itu struct dan mengapa ia sangat berguna
+- Mendeklarasikan dan menggunakan struct
+- Mengirim struct ke fungsi
+- Membuat array of struct
+- Menggunakan typedef, union, dan enum
+- Merombak total text editor menggunakan struct!
+
+
+-----------------------------------------------------------------------
+13.1 APA ITU STRUCT?
+-----------------------------------------------------------------------
+
+Struct (singkatan dari "structure") adalah tipe data yang bisa
+menyimpan BEBERAPA variabel dengan tipe BERBEDA dalam satu wadah.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Struct itu seperti KARTU IDENTITAS. Satu kartu identitas      |
+| berisi beberapa informasi: nama, alamat, tanggal lahir,       |
+| dan foto. Semua informasi itu BERBEDA jenisnya (nama = teks,  |
+| tanggal lahir = angka), tapi mereka semua ada dalam SATU      |
+| kartu.                                                        |
+|                                                               |
+| Tanpa struct, kamu harus menyimpan nama, alamat, dan tanggal  |
+| lahir di kertas-kertas TERPISAH. Repot, kan? Dengan struct,   |
+| semuanya terkumpul rapi dalam satu kartu identitas!            |
++---------------------------------------------------------------+
+
+Perbandingan:
+
+  TANPA struct (berantakan):        DENGAN struct (rapi):
+  char nama[50];                    struct KartuID {
+  char alamat[100];                     char nama[50];
+  int tanggal;                          char alamat[100];
+  int bulan;                            int tanggal;
+  int tahun;                            int bulan;
+  char gol_darah;                       int tahun;
+                                       char gol_darah;
+                                   };
+
+5 variabel terpisah vs 1 wadah terorganisir!
+
+MENGAPA struct penting?
+- Mengelompokkan data yang saling terkait
+- Memudahkan pengiriman data ke fungsi (kirim 1 struct vs
+  kirim 10 variabel terpisah)
+- Kode lebih mudah dibaca dan dipahami
+- Menjadi dasar untuk konsep OOP (Object-Oriented Programming)
+
+
+-----------------------------------------------------------------------
+13.2 MENDEKLARASIKAN DAN MENGGUNAKAN STRUCT
+-----------------------------------------------------------------------
+
+A) Mendeklarasikan struct
+
+    struct NamaStruct
+    {
+        tipe1 anggota1;
+        tipe2 anggota2;
+        tipe3 anggota3;
+    };    /* <-- titik koma WAJIB di sini! */
+
+Contoh:
+
+    struct Siswa
+    {
+        char nama[50];
+        int umur;
+        float nilai;
+    };
+
+Ini mendefinisikan TIPE BARU bernama "struct Siswa". Perhatikan:
+ini hanya cetak biru (blueprint), belum ada variabel yang dibuat.
+
+B) Membuat variabel struct
+
+    struct Siswa andi;     /* variabel andi bertipe struct Siswa */
+
+C) Mengakses anggota struct dengan operator titik (.)
+
+    andi.umur = 13;
+    andi.nilai = 85.5;
+    strcpy(andi.nama, "Andi Pratama");
+
+    printf("Nama : %s\n", andi.nama);
+    printf("Umur : %d\n", andi.umur);
+    printf("Nilai: %.1f\n", andi.nilai);
+
+Operator titik (.) berarti "akses anggota dari struct ini".
+andi.umur dibaca "umur milik andi".
+
+Contoh program lengkap:
+
+    /* Contoh struct dasar */
+    #include <stdio.h>
+    #include <string.h>
+
+    struct Siswa
+    {
+        char nama[50];
+        int umur;
+        float nilai;
+    };
+
+    int main(void)
+    {
+        struct Siswa siswa1;
+
+        strcpy(siswa1.nama, "Budi Santoso");
+        siswa1.umur = 13;
+        siswa1.nilai = 87.5;
+
+        printf("=== Data Siswa ===\n");
+        printf("Nama : %s\n", siswa1.nama);
+        printf("Umur : %d tahun\n", siswa1.umur);
+        printf("Nilai: %.1f\n", siswa1.nilai);
+
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+13.3 INISIALISASI STRUCT
+-----------------------------------------------------------------------
+
+Ada beberapa cara untuk mengisi nilai awal struct:
+
+A) Inisialisasi saat deklarasi (seperti array)
+
+    struct Siswa siswa1 = {"Budi Santoso", 13, 87.5};
+
+    Urutan harus sama dengan urutan deklarasi struct.
+    Ini seperti mengisi formulir dari atas ke bawah.
+
+B) Inisialisasi sebagian
+
+    struct Siswa siswa2 = {"Ani Widya"};    /* umur=0, nilai=0.0 */
+
+    Anggota yang tidak disebut otomatis bernilai 0.
+
+C) Satu struct ke struct lain
+
+    struct Siswa siswa3 = siswa1;    /* salin seluruh isi */
+
+    Ini membuat SALINAN. siswa3 dan siswa1 adalah dua variabel
+    TERPISAH. Mengubah satu tidak mempengaruhi yang lain.
+
+
+-----------------------------------------------------------------------
+13.4 STRUCT SEBAGAI PARAMETER FUNGSI
+-----------------------------------------------------------------------
+
+Struct bisa dikirim ke fungsi dengan dua cara:
+
+A) Pass by Value (mengirim SALINAN)
+
+    void tampilSiswa(struct Siswa s)
+    {
+        printf("Nama : %s\n", s.nama);
+        printf("Umur : %d\n", s.umur);
+        printf("Nilai: %.1f\n", s.nilai);
+    }
+
+    /* Pemanggilan */
+    tampilSiswa(siswa1);
+
+    Fungsi menerima SALINAN struct. Perubahan di dalam fungsi
+    TIDAK mengubah struct asli. Kelemahannya: seluruh struct
+    disalin, bisa memakan banyak memori jika struct besar.
+
+B) Pass by Reference (mengirim ALAMAT / pointer ke struct)
+
+    void ubahNilai(struct Siswa *s, float nilai_baru)
+    {
+        s->nilai = nilai_baru;    /* menggunakan -> bukan . */
+    }
+
+    /* Pemanggilan */
+    ubahNilai(&siswa1, 95.0);
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Pass by value itu seperti memberikan FOTOKOPI kartu identitas |
+| ke temanmu. Kalau temanmu mengotori fotokopi, kartu aslimu    |
+| tetap bersih.                                                 |
+|                                                               |
+| Pass by reference itu seperti memberikan kartu identitas       |
+| ASLI ke temanmu. Kalau temanmu mengubahnya, kartumu berubah!  |
+|                                                               |
+| Kenapa pakai -> bukan .?                                      |
+| Karena s adalah POINTER ke struct, bukan struct itu sendiri.  |
+| s->nilai sama dengan (*s).nilai. Tanda -> dibaca "panah ke"  |
+| artinya "akses anggota melalui pointer".                      |
++---------------------------------------------------------------+
+
+Contoh program:
+
+    /* Struct sebagai parameter fungsi */
+    #include <stdio.h>
+    #include <string.h>
+
+    struct Siswa
+    {
+        char nama[50];
+        int umur;
+        float nilai;
+    };
+
+    /* Pass by value */
+    void tampilSiswa(struct Siswa s)
+    {
+        printf("Nama : %s\n", s.nama);
+        printf("Umur : %d\n", s.umur);
+        printf("Nilai: %.1f\n", s.nilai);
+    }
+
+    /* Pass by reference */
+    void ubahNilai(struct Siswa *s, float nilai_baru)
+    {
+        s->nilai = nilai_baru;
+    }
+
+    int main(void)
+    {
+        struct Siswa siswa1 = {"Budi Santoso", 13, 87.5};
+
+        printf("Sebelum:\n");
+        tampilSiswa(siswa1);
+
+        ubahNilai(&siswa1, 95.0);
+
+        printf("\nSesudah:\n");
+        tampilSiswa(siswa1);
+
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+13.5 ARRAY OF STRUCT
+-----------------------------------------------------------------------
+
+Kalau satu struct bisa menyimpan data satu siswa, maka ARRAY
+of struct bisa menyimpan data BANYAK siswa!
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Array of struct itu seperti BUKU ALAMAT. Satu buku alamat     |
+| berisi banyak halaman, dan setiap halaman adalah satu kartu   |
+| kontak (satu struct). Dengan buku alamat, kamu bisa menyimpan |
+| data banyak teman dalam satu tempat!                          |
++---------------------------------------------------------------+
+
+    struct Siswa kelas[30];    /* array 30 siswa */
+
+    /* Mengisi data */
+    strcpy(kelas[0].nama, "Budi");
+    kelas[0].umur = 13;
+    kelas[0].nilai = 87.5;
+
+    strcpy(kelas[1].nama, "Ani");
+    kelas[1].umur = 12;
+    kelas[1].nilai = 92.0;
+
+    /* Mengakses */
+    printf("%s: %.1f\n", kelas[0].nama, kelas[0].nilai);
+
+Contoh program:
+
+    /* Array of struct */
+    #include <stdio.h>
+    #include <string.h>
+
+    struct Siswa
+    {
+        char nama[50];
+        int umur;
+        float nilai;
+    };
+
+    int main(void)
+    {
+        struct Siswa kelas[3];
+        int i;
+
+        strcpy(kelas[0].nama, "Budi Santoso");
+        kelas[0].umur = 13;
+        kelas[0].nilai = 87.5;
+
+        strcpy(kelas[1].nama, "Ani Widya");
+        kelas[1].umur = 12;
+        kelas[1].nilai = 92.0;
+
+        strcpy(kelas[2].nama, "Doni Saputra");
+        kelas[2].umur = 13;
+        kelas[2].nilai = 78.3;
+
+        printf("=== DAFTAR SISWA ===\n");
+        printf("No  Nama            Umur  Nilai\n");
+        printf("--- --------------- ----- -----\n");
+        for (i = 0; i < 3; i++)
+        {
+            printf("%-3d %-15s %-5d %.1f\n",
+                i + 1, kelas[i].nama, kelas[i].umur,
+                kelas[i].nilai);
+        }
+
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+13.6 STRUCT BERSARANG (NESTED STRUCT)
+-----------------------------------------------------------------------
+
+Struct bisa berisi struct lain! Ini disebut NESTED STRUCT.
+
+    struct Tanggal
+    {
+        int hari;
+        int bulan;
+        int tahun;
+    };
+
+    struct Siswa
+    {
+        char nama[50];
+        struct Tanggal lahir;    /* struct di dalam struct */
+        float nilai;
+    };
+
+    /* Mengakses anggota nested struct */
+    struct Siswa siswa1;
+    siswa1.lahir.hari = 15;
+    siswa1.lahir.bulan = 3;
+    siswa1.lahir.tahun = 2011;
+
+    printf("Lahir: %d/%d/%d\n",
+        siswa1.lahir.hari,
+        siswa1.lahir.bulan,
+        siswa1.lahir.tahun);
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Nested struct seperti kotak bekas di dalam kotak bekas yang   |
+| lebih besar. Kotak besar (struct Siswa) berisi kotak kecil    |
+| (struct Tanggal) yang berisi hari, bulan, dan tahun.          |
+|                                                               |
+| Untuk mengambil isi kotak kecil, kamu buka kotak besar dulu,  |
+| lalu buka kotak kecil: siswa1.lahir.hari                     |
+| (buka Siswa, buka lahir, ambil hari)                         |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+13.7 TYPEDEF -- MEMBUAT ALIAS UNTUK TIPE STRUCT
+-----------------------------------------------------------------------
+
+Menulis "struct Siswa" setiap kali deklarasi variabel itu
+agak panjang. Typedef memungkinkan kita membuat NAMA PENDEK:
+
+    /* Tanpa typedef */
+    struct Siswa
+    {
+        char nama[50];
+        int umur;
+    };
+    struct Siswa siswa1;    /* panjang */
+
+    /* Dengan typedef */
+    typedef struct
+    {
+        char nama[50];
+        int umur;
+    } Siswa;
+    Siswa siswa1;           /* lebih pendek! */
+
+Dengan typedef, kita tidak perlu lagi menulis kata "struct"
+saat mendeklarasikan variabel. Ini membuat kode lebih bersih.
+
+CATATAN: Di buku ini, kita tetap menggunakan "struct Nama"
+agar kamu terbiasa dengan konsep aslinya. Typedef bisa
+dipakai setelah kamu sudah nyaman dengan struct.
+
+
+-----------------------------------------------------------------------
+13.8 UNION -- PERBEDAAN DENGAN STRUCT
+-----------------------------------------------------------------------
+
+Union mirip dengan struct, tapi ada satu PERBEDAAN BESAR:
+
+  Struct: semua anggota menyimpan data SECARA BERSAMAAN
+  Union: hanya SATU anggota yang menyimpan data pada satu waktu
+
+    struct DataS
+    {
+        int x;      /* 4 byte */
+        float y;    /* 4 byte */
+    };              /* total: 8 byte */
+
+    union DataU
+    {
+        int x;      /* 4 byte */
+        float y;    /* 4 byte */
+    };              /* total: 4 byte (yang terbesar) */
+
+Diagram:
+
+    STRUCT DataS:              UNION DataU:
+    +--------+--------+       +--------+
+    |   x    |   y    |       | x / y  |  (berbagi tempat!)
+    +--------+--------+       +--------+
+    8 byte                     4 byte
+
+    union DataU data;
+    data.x = 10;      /* x = 10, y tidak valid */
+    data.y = 3.14;    /* y = 3.14, x tertimpa! */
+
+Kapan pakai union? Saat kamu tahu hanya SALAH SATU anggota
+yang akan digunakan pada satu waktu. Ini menghemat memori.
+
+
+-----------------------------------------------------------------------
+13.9 ENUM -- TIPE ENUMERASI UNTUK STATE EDITOR
+-----------------------------------------------------------------------
+
+Enum (enumeration) membuat tipe data yang nilainya TERBATAS
+dan sudah ditentukan. Sangat berguna untuk "state" atau
+"kondisi" yang hanya punya beberapa kemungkinan.
+
+    enum Warna { MERAH, HIJAU, BIRU };
+    enum Warna warna_favorit = HIJAU;
+
+Secara default, nilai pertama = 0, kedua = 1, dst.
+Jadi MERAH = 0, HIJAU = 1, BIRU = 2.
+
+Kamu juga bisa menentukan nilai sendiri:
+
+    enum Hari { SEN=1, SEL, RAB, KAM, JUM, SAB, MIN };
+    /* SEN=1, SEL=2, RAB=3, dst */
+
+MENGAPA enum lebih baik daripada angka langsung?
+
+    /* Tanpa enum (sulit dibaca) */
+    int mode = 2;    /* 2 itu apa? */
+
+    /* Dengan enum (jelas!) */
+    enum Mode { MODE_EDIT, MODE_MENU, MODE_PERINTAH };
+    enum Mode mode = MODE_PERINTAH;    /* sangat jelas! */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Enum seperti daftar pilihan di kantin sekolah. Menu hari ini: |
+| 0 = nasi goreng, 1 = mie ayam, 2 = bakso.                    |
+|                                                               |
+| Daripada bilang "aku mau nomor 2", lebih enak bilang          |
+| "aku mau BAKSO". Enum memungkinkan kita pakai NAMA, bukan    |
+| angka. Kode jadi lebih mudah dibaca!                          |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+13.10 PROYEK TEXT EDITOR: MENGORGANISASI DATA EDITOR
+-----------------------------------------------------------------------
+
+Ini adalah TRANSFORMASI BESAR untuk editor kita! Sampai versi
+0.8, semua data editor tersebar di banyak variabel terpisah.
+Sekarang kita akan mengumpulkan semuanya ke dalam STRUCT.
+
+Perubahan utama:
+1. struct Baris -- menyimpan teks dan panjang satu baris
+2. struct EditorState -- menyimpan SEMUA data editor
+3. enum Mode -- menyimpan mode editor (edit, menu, perintah)
+4. Semua fungsi menerima pointer ke EditorState
+
+Mengapa transformasi ini penting?
+- Semua data editor di satu tempat -- mudah dikelola
+- Fungsi cukup menerima SATU parameter (pointer ke struct)
+- Mudah menambahkan fitur baru -- tinggal tambah anggota struct
+- Kode lebih rapi dan profesional
+
+Berikut kode lengkap Editor versi 0.9:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 13                */
+    /*  Program: Editor Versi 0.9                  */
+    /*  Fitur: Struct untuk organisasi data        */
+    /*    - struct Baris (teks + panjang)          */
+    /*    - struct EditorState (semua data editor) */
+    /*    - enum Mode (mode editor)                */
+    /*    - Fungsi menerima pointer ke struct      */
+    /*=============================================*/
+
+    #include <stdio.h>
+    #include <string.h>
+
+    #define MAX_BARIS 100
+    #define MAX_PANJANG 256
+    #define NAMA_FILE_MAX 256
+    #define VERSI "0.9"
+
+    /* Enum untuk mode editor */
+    enum Mode
+    {
+        MODE_EDIT,
+        MODE_MENU,
+        MODE_PERINTAH
+    };
+
+    /* Struct untuk satu baris teks */
+    struct Baris
+    {
+        char teks[MAX_PANJANG];
+        int panjang;
+    };
+
+    /* Struct untuk seluruh state editor */
+    struct EditorState
+    {
+        struct Baris baris[MAX_BARIS];
+        int jumlah_baris;
+        int baris_kursor;
+        int kolom_kursor;
+        char nama_file[NAMA_FILE_MAX];
+        int tersimpan;
+        enum Mode mode;
+    };
+
+    /* ----- Inisialisasi editor ----- */
+    void initEditor(struct EditorState *editor)
+    {
+        int i;
+
+        for (i = 0; i < MAX_BARIS; i++)
+        {
+            editor->baris[i].teks[0] = '\0';
+            editor->baris[i].panjang = 0;
+        }
+        editor->jumlah_baris = 1;
+        editor->baris_kursor = 0;
+        editor->kolom_kursor = 0;
+        strcpy(editor->nama_file, "tanpa_nama.txt");
+        editor->tersimpan = 0;
+        editor->mode = MODE_MENU;
+    }
+
+    /* ----- Tampilkan satu baris ----- */
+    void tampilBaris(struct Baris *b, int nomor)
+    {
+        printf("%3d | %s\n", nomor + 1, b->teks);
+    }
+
+    /* ----- Tampilkan seluruh buffer ----- */
+    void tampilBuffer(struct EditorState *editor)
+    {
+        int i;
+
+        printf("\n=== ISI BUFFER ===\n");
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            tampilBaris(&(editor->baris[i]), i);
+        }
+        printf("=== %d baris ===\n", editor->jumlah_baris);
+    }
+
+    /* ----- Tampilkan status bar ----- */
+    void tampilStatus(struct EditorState *editor)
+    {
+        printf("\n");
+        printf("+--------------------------------------------------+\n");
+        printf("| File: %-20s Baris: %3d/%-3d        |\n",
+            editor->nama_file,
+            editor->baris_kursor + 1,
+            editor->jumlah_baris);
+        printf("| Kursor: Baris %d, Kolom %d  |  Mode: %s  |%s|\n",
+            editor->baris_kursor + 1,
+            editor->kolom_kursor + 1,
+            editor->mode == MODE_EDIT ? "EDIT " :
+            editor->mode == MODE_MENU ? "MENU " : "PERINTAH",
+            editor->tersimpan ? " Tersimpan " : " Belum Simpan");
+        printf("+--------------------------------------------------+\n");
+    }
+
+    /* ----- Tambahkan teks ke baris saat ini ----- */
+    void tambahTeks(struct EditorState *editor, const char *teks)
+    {
+        int idx;
+        int len;
+        int pos;
+        int i;
+
+        idx = editor->baris_kursor;
+        if (idx >= editor->jumlah_baris)
+        {
+            idx = editor->jumlah_baris - 1;
+        }
+
+        len = (int)strlen(teks);
+        pos = editor->kolom_kursor;
+
+        /* Geser karakter yang ada ke kanan */
+        for (i = editor->baris[idx].panjang; i >= pos; i--)
+        {
+            editor->baris[idx].teks[i + len] =
+                editor->baris[idx].teks[i];
+        }
+
+        /* Sisipkan teks baru */
+        for (i = 0; i < len; i++)
+        {
+            editor->baris[idx].teks[pos + i] = teks[i];
+        }
+
+        editor->baris[idx].panjang += len;
+        editor->kolom_kursor += len;
+        editor->tersimpan = 0;
+    }
+
+    /* ----- Buat baris baru (Enter) ----- */
+    void barisBaru(struct EditorState *editor)
+    {
+        int idx;
+        int pos;
+        int sisa_len;
+        int i;
+
+        idx = editor->baris_kursor;
+        pos = editor->kolom_kursor;
+
+        if (editor->jumlah_baris >= MAX_BARIS)
+        {
+            printf("\a[Jumlah baris penuh!]\n");
+            return;
+        }
+
+        /* Geser semua baris ke bawah */
+        for (i = editor->jumlah_baris; i > idx + 1; i--)
+        {
+            editor->baris[i] = editor->baris[i - 1];
+        }
+
+        /* Pindahkan sisa teks ke baris baru */
+        sisa_len = editor->baris[idx].panjang - pos;
+        if (sisa_len > 0)
+        {
+            for (i = 0; i <= sisa_len; i++)
+            {
+                editor->baris[idx + 1].teks[i] =
+                    editor->baris[idx].teks[pos + i];
+            }
+            editor->baris[idx + 1].panjang = sisa_len;
+        }
+        else
+        {
+            editor->baris[idx + 1].teks[0] = '\0';
+            editor->baris[idx + 1].panjang = 0;
+        }
+
+        /* Potong baris saat ini */
+        editor->baris[idx].teks[pos] = '\0';
+        editor->baris[idx].panjang = pos;
+
+        /* Update state */
+        editor->jumlah_baris++;
+        editor->baris_kursor++;
+        editor->kolom_kursor = 0;
+        editor->tersimpan = 0;
+    }
+
+    /* ----- Hapus karakter (Backspace) ----- */
+    void hapusKarakter(struct EditorState *editor)
+    {
+        int idx;
+        int pos;
+        int i;
+
+        idx = editor->baris_kursor;
+        pos = editor->kolom_kursor;
+
+        if (pos > 0)
+        {
+            /* Hapus karakter di kiri kursor */
+            for (i = pos - 1; i < editor->baris[idx].panjang; i++)
+            {
+                editor->baris[idx].teks[i] =
+                    editor->baris[idx].teks[i + 1];
+            }
+            editor->baris[idx].panjang--;
+            editor->kolom_kursor--;
+            editor->tersimpan = 0;
+        }
+        else if (idx > 0)
+        {
+            /* Gabung dengan baris di atas */
+            int panjang_atas;
+            panjang_atas = editor->baris[idx - 1].panjang;
+
+            /* Salin isi baris ini ke akhir baris atas */
+            for (i = 0; i <= editor->baris[idx].panjang; i++)
+            {
+                editor->baris[idx - 1].teks[panjang_atas + i] =
+                    editor->baris[idx].teks[i];
+            }
+            editor->baris[idx - 1].panjang +=
+                editor->baris[idx].panjang;
+
+            /* Geser baris di bawah naik */
+            for (i = idx; i < editor->jumlah_baris - 1; i++)
+            {
+                editor->baris[i] = editor->baris[i + 1];
+            }
+
+            editor->jumlah_baris--;
+            editor->baris_kursor--;
+            editor->kolom_kursor = panjang_atas;
+            editor->tersimpan = 0;
+        }
+    }
+
+    /* ----- Cari teks dalam buffer ----- */
+    void cariTeks(struct EditorState *editor, const char *cari)
+    {
+        int i;
+        char *hasil;
+        int ditemukan;
+
+        ditemukan = 0;
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            hasil = strstr(editor->baris[i].teks, cari);
+            if (hasil != NULL)
+            {
+                printf("Ditemukan di baris %d, kolom %d\n",
+                    i + 1,
+                    (int)(hasil - editor->baris[i].teks) + 1);
+                ditemukan = 1;
+            }
+        }
+
+        if (!ditemukan)
+        {
+            printf("Teks \"%s\" tidak ditemukan.\n", cari);
+        }
+    }
+
+    /* ----- Tampilkan menu ----- */
+    void tampilMenu(void)
+    {
+        printf("\n=== MENU EDITOR ===\n");
+        printf("1. Ketik teks pada baris\n");
+        printf("2. Baris baru (Enter)\n");
+        printf("3. Hapus karakter (Backspace)\n");
+        printf("4. Pindah baris\n");
+        printf("5. Cari teks\n");
+        printf("6. Tampilkan buffer\n");
+        printf("7. Tampilkan status\n");
+        printf("0. Keluar\n");
+        printf("Pilihan: ");
+    }
+
+    /* ----- Program utama ----- */
+    int main(void)
+    {
+        struct EditorState editor;
+        int pilihan;
+        int ch;
+        char input[MAX_PANJANG];
+        int baris_tujuan;
+
+        /* Inisialisasi editor */
+        initEditor(&editor);
+
+        /* Tampilkan layar pembuka */
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi %s                  \n", VERSI);
+        printf("=============================\n");
+        printf("FITUR BARU: Struct!\n");
+        printf("- Data editor terorganisir\n");
+        printf("- Baris teks terpisah\n");
+        printf("- Mode editor (enum)\n");
+        printf("- Status tersimpan/belum\n");
+        printf("\n");
+
+        /* Loop utama */
+        pilihan = -1;
+        while (pilihan != 0)
+        {
+            tampilMenu();
+            scanf("%d", &pilihan);
+
+            /* Bersihkan sisa input */
+            while ((ch = getchar()) != '\n' && ch != EOF)
+            {
+                /* buang karakter sisa */
+            }
+
+            switch (pilihan)
+            {
+            case 1:  /* Ketik teks */
+                editor.mode = MODE_EDIT;
+                printf("Baris %d> ",
+                    editor.baris_kursor + 1);
+                fgets(input, MAX_PANJANG, stdin);
+                /* Hapus newline dari fgets */
+                input[(int)strlen(input) - 1] = '\0';
+                tambahTeks(&editor, input);
+                editor.mode = MODE_MENU;
+                break;
+
+            case 2:  /* Baris baru */
+                barisBaru(&editor);
+                printf("Baris baru dibuat. Kursor di baris %d\n",
+                    editor.baris_kursor + 1);
+                break;
+
+            case 3:  /* Hapus karakter */
+                hapusKarakter(&editor);
+                printf("Karakter dihapus. Kolom: %d\n",
+                    editor.kolom_kursor + 1);
+                break;
+
+            case 4:  /* Pindah baris */
+                printf("Pindah ke baris (1-%d): ",
+                    editor.jumlah_baris);
+                scanf("%d", &baris_tujuan);
+                while ((ch = getchar()) != '\n' && ch != EOF)
+                {
+                    /* buang sisa */
+                }
+                if (baris_tujuan >= 1 &&
+                    baris_tujuan <= editor.jumlah_baris)
+                {
+                    editor.baris_kursor = baris_tujuan - 1;
+                    editor.kolom_kursor = 0;
+                    printf("Kursor pindah ke baris %d\n",
+                        baris_tujuan);
+                }
+                else
+                {
+                    printf("Nomor baris tidak valid!\n");
+                }
+                break;
+
+            case 5:  /* Cari teks */
+                editor.mode = MODE_PERINTAH;
+                printf("Cari: ");
+                fgets(input, MAX_PANJANG, stdin);
+                input[(int)strlen(input) - 1] = '\0';
+                cariTeks(&editor, input);
+                editor.mode = MODE_MENU;
+                break;
+
+            case 6:  /* Tampilkan buffer */
+                tampilBuffer(&editor);
+                break;
+
+            case 7:  /* Tampilkan status */
+                tampilStatus(&editor);
+                break;
+
+            case 0:  /* Keluar */
+                if (!editor.tersimpan)
+                {
+                    printf("PERINGATAN: Perubahan belum disimpan!\n");
+                    printf("Yakin keluar? (y/t): ");
+                    ch = getchar();
+                    while (getchar() != '\n' && !feof(stdin))
+                    {
+                        /* buang sisa */
+                    }
+                    if (ch != 'y' && ch != 'Y')
+                    {
+                        pilihan = -1;    /* batal keluar */
+                    }
+                }
+                break;
+
+            default:
+                printf("Pilihan tidak valid!\n");
+                break;
+            }
+        }
+
+        printf("\nKeluar dari editor. Sampai jumpa!\n");
+
+        return 0;
+    }
+
+Simpan dengan nama "editor09.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor09 editor09.c
+    ./editor09
+
+Yang BARU di versi 0.9:
+1. struct Baris menyimpan teks dan panjang SETIAP baris
+2. struct EditorState mengumpulkan SEMUA data editor
+3. enum Mode menyimpan mode editor (EDIT, MENU, PERINTAH)
+4. initEditor() menginisialisasi semua data editor
+5. barisBaru() membuat baris baru (mirip menekan Enter)
+6. hapusKarakter() bisa menggabungkan baris saat backspace
+7. cariTeks() mencari di semua baris
+8. Peringatan "belum disimpan" saat keluar
+
+Transformasi ini sangat penting! Dengan struct, kode editor
+kita jauh lebih terorganisir dan siap untuk fitur-fitur
+yang lebih canggih di bab berikutnya.
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 13
+-----------------------------------------------------------------------
+
+1. Apa itu struct? Mengapa struct lebih baik daripada banyak
+   variabel terpisah?
+
+2. Jelaskan perbedaan antara operator titik (.) dan operator
+   panah (->). Kapan masing-masing digunakan?
+
+3. Perhatikan kode berikut:
+      struct Titik { int x; int y; };
+      struct Titik a = {3, 5};
+      struct Titik b = a;
+      b.x = 10;
+   Berapakah nilai a.x? Mengapa?
+
+4. Tulis struct Mahasiswa yang berisi: nama (string), NIM
+   (string), dan daftar nilai (array of float dengan 5 elemen).
+   Buat juga fungsi untuk menghitung rata-rata nilai.
+
+5. Apa perbedaan antara struct dan union? Kapan sebaiknya
+   menggunakan union?
+
+6. Apa keuntungan menggunakan enum dibandingkan konstanta
+   dengan #define? Berikan contoh.
+
+7. Tulis fungsi void tampilSiswa(struct Siswa *s) yang
+   menampilkan semua anggota struct Siswa. Gunakan operator
+   panah (->).
+
+8. Buat array of struct Buku dengan 5 elemen, lalu tulis
+   fungsi untuk mencari buku berdasarkan judul.
+
+9. Jelaskan apa itu nested struct. Buat contoh struct
+   Alamat di dalam struct Pegawai.
+
+10. Modifikasi editor09.c: tambahkan anggota "waktu_edit"
+    (string) pada struct EditorState. Buat fungsi
+    void setWaktuEdit(struct EditorState *editor, const char *waktu)
+    yang mengisi waktu_edit. Tampilkan waktu edit di
+    status bar.
+
+
+=======================================================================
+            AKHIR BAB 13 - SAMPAI JUMPA DI BAB 14!
+=======================================================================

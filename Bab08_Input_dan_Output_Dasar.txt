@@ -1,0 +1,681 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 8
+               INPUT DAN OUTPUT DASAR
+
+=======================================================================
+
+Di bab-bab sebelumnya, program kita hanya bisa MENAMPILKAN
+informasi ke layar. Program tidak bisa menerima MASUKAN dari
+pengguna. Padahal, interaksi dua arah (input dan output) adalah
+jiwa dari setiap program yang berguna!
+
+Di bab ini, kamu akan:
+- Menggunakan printf() untuk menampilkan output berformat
+- Menggunakan scanf() untuk membaca input dari keyboard
+- Menggunakan getchar() dan putchar() untuk I/O per karakter
+- Mengenal puts(), fgets(), dan escape sequence
+- Membuat editor yang benar-benar bisa menerima input!
+
+
+-----------------------------------------------------------------------
+8.1 printf(): MENAMPILKAN OUTPUT KE LAYAR
+-----------------------------------------------------------------------
+
+Kamu sudah menggunakan printf di bab-bab sebelumnya. Sekarang
+kita akan mempelajari printf secara lebih mendalam.
+
+printf singkatan dari "print formatted" (cetak berformat).
+Artinya, kita bisa mengatur FORMAT tampilan dengan detail.
+
+A) Format Specifier (Penentu Format)
+
+    Specifier  Tipe Data       Contoh          Output
+    ---------  ------------    ----------      ------
+    %c         char            '%c', 'A'       A
+    %d atau %i int             '%d', 42        42
+    %u         unsigned int    '%u', 42        42
+    %ld        long int        '%ld', 100000L  100000
+    %f         float/double    '%f', 3.14      3.140000
+    %.2f       float/double    '%.2f', 3.14    3.14
+    %e         notasi ilmiah   '%e', 3.14      3.140000e+00
+    %s         string          '%s', "Halo"    Halo
+    %%         tanda persen    '%%'            %
+    %x         heksadesimal    '%x', 255       ff
+    %o         oktal           '%o', 8         10
+    %p         pointer         (bab berikutnya)
+
+B) Lebar Field (Field Width)
+
+    Kamu bisa menentukan LEBAR minimal untuk output:
+
+        printf("[%5d]\n", 42);     /* [   42]  (lebar 5, rata kanan) */
+        printf("[%-5d]\n", 42);    /* [42   ]  (lebar 5, rata kiri) */
+        printf("[%05d]\n", 42);    /* [00042]  (diisi nol di depan) */
+        printf("[%10s]\n", "Halo");/* [      Halo] */
+        printf("[%-10s]\n", "Halo");/* [Halo      ] */
+
+    Angka setelah % menentukan lebar minimal. Tanda - membuat
+    output rata kiri. Angka 0 mengisi kekosongan dengan nol.
+
+C) Presisi
+
+    Untuk bilangan desimal, presisi menentukan jumlah digit
+    di belakang koma:
+
+        printf("%.1f\n", 3.14159);   /* 3.1      */
+        printf("%.2f\n", 3.14159);   /* 3.14     */
+        printf("%.4f\n", 3.14159);   /* 3.1416   */
+        printf("%.0f\n", 3.14159);   /* 3        */
+
+    Untuk string, presisi menentukan jumlah karakter maksimum:
+
+        printf("%.3s\n", "Hello");   /* Hel      */
+
+D) Lebar dan Presisi Sekaligus
+
+        printf("[%8.2f]\n", 3.14);   /* [    3.14] */
+        printf("[%-8.2f]\n", 3.14);  /* [3.14    ] */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| printf itu seperti mengisi formulir. Setiap kotak di formulir |
+| punya ukuran tertentu. %5d berarti kotak untuk angka dengan   |
+| lebar 5 karakter. Jika angkanya hanya 2 digit, sisanya       |
+| diisi spasi. %-5d berarti angkanya diletakkan di kiri kotak.  |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+8.2 scanf(): MEMBACA INPUT DARI KEYBOARD
+-----------------------------------------------------------------------
+
+scanf() adalah fungsi untuk membaca input dari keyboard.
+Formatnya mirip printf, tapi ada satu hal PENTING yang harus
+diperhatikan: penggunaan tanda & (ampersand).
+
+    /* Membaca bilangan bulat */
+    int umur;
+    scanf("%d", &umur);
+
+    /* Membaca bilangan desimal */
+    float tinggi;
+    scanf("%f", &tinggi);
+
+    /* Membaca satu karakter */
+    char huruf;
+    scanf("%c", &huruf);
+
+    /* Membaca string (tanpa & untuk array) */
+    char nama[50];
+    scanf("%s", nama);       /* tanpa & karena nama sudah alamat */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Tanda & di depan variabel seperti memberi ALAMAT rumah.      |
+| scanf butuh tahu ALAMAT variabel supaya bisa menaruh data     |
+| di tempat yang benar. Tanpa alamat, scanf tidak tahu harus    |
+| menaruh inputnya di mana!                                     |
+|                                                               |
+| Bayangkan kurir pengiriman: mereka butuh alamat rumahmu       |
+| untuk mengantar paket. &umur berarti "alamat variabel umur".  |
+|                                                               |
+| Kenapa string (nama) tidak pakai &? Karena nama sudah         |
+| berupa alamat! (Ini akan dijelaskan detail di Bab 12).       |
++---------------------------------------------------------------+
+
+PERINGATAN tentang Buffer Overflow:
+
+scanf("%s", nama) tidak membatasi berapa banyak karakter
+yang dibaca. Jika user mengetik 100 karakter tapi nama
+hanya berukuran 50, sisa karakter akan "tumpah" ke memori
+lain dan bisa merusak program! Ini disebut BUFFER OVERFLOW.
+
+Cara aman: batasi jumlah karakter di format specifier:
+
+    scanf("%49s", nama);   /* maksimal 49 karakter + '\0' */
+
+PERINGATAN tentang scanf dan spasi:
+
+scanf("%s", nama) berhenti membaca saat menemukan spasi.
+Jadi "Budi Santoso" hanya akan membaca "Budi". Untuk membaca
+seluruh baris termasuk spasi, gunakan fgets() (lihat bagian 8.4).
+
+Contoh program lengkap:
+
+    /* Contoh scanf */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int umur;
+        float tinggi;
+        char inisial;
+
+        printf("Masukkan inisial namamu: ");
+        scanf("%c", &inisial);
+
+        printf("Masukkan umurmu: ");
+        scanf("%d", &umur);
+
+        printf("Masukkan tinggimu (cm): ");
+        scanf("%f", &tinggi);
+
+        printf("\n--- Data Dirimu ---\n");
+        printf("Inisial : %c\n", inisial);
+        printf("Umur    : %d tahun\n", umur);
+        printf("Tinggi  : %.1f cm\n", tinggi);
+
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+8.3 getchar() DAN putchar()
+-----------------------------------------------------------------------
+
+Untuk text editor, getchar() dan putchar() adalah fungsi yang
+SANGAT PENTING karena mereka bekerja KARAKTER PER KARAKTER.
+
+A) getchar() -- Membaca satu karakter dari keyboard
+
+        int ch;
+        ch = getchar();
+
+    Perhatikan: getchar() mengembalikan int, bukan char! Ini
+    karena getchar() juga bisa mengembalikan EOF (End Of File)
+    yang nilainya mungkin tidak muat dalam char.
+
+B) putchar() -- Menampilkan satu karakter ke layar
+
+        putchar('A');      /* menampilkan A */
+        putchar(ch);       /* menampilkan isi variabel ch */
+        putchar('\n');     /* menampilkan baris baru */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| getchar() seperti membaca SATU HURUF dari surat. putchar()   |
+| seperti menulis SATU HURUF ke kertas. Text editor bekerja    |
+| dengan cara ini: baca satu huruf dari keyboard (getchar),    |
+| lalu tampilkan huruf itu ke layar (putchar). Setiap tombol   |
+| yang kamu tekan diproses satu per satu!                       |
++---------------------------------------------------------------+
+
+Contoh program: echo sederhana (menulis ulang apa yang diketik)
+
+    /* Program echo: menulis ulang input */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int ch;
+
+        printf("Ketik apa saja (tekan Enter untuk selesai):\n");
+
+        ch = getchar();
+        while (ch != '\n')
+        {
+            putchar(ch);
+            ch = getchar();
+        }
+        putchar('\n');
+
+        printf("Selesai!\n");
+        return 0;
+    }
+
+Program ini membaca karakter satu per satu sampai user menekan
+Enter. Ini adalah dasar dari cara kerja text editor!
+
+CATATAN: while adalah perulangan yang akan kita pelajari detail
+di Bab 9. Untuk sekarang, pahami bahwa while(ch != '\n') berarti
+"selama karakter BUKAN Enter, terus lakukan..."
+
+
+-----------------------------------------------------------------------
+8.4 puts() DAN gets()/fgets()
+-----------------------------------------------------------------------
+
+A) puts() -- Menampilkan string ke layar
+
+    puts("Halo, dunia!");
+
+    puts() sama seperti printf("%s\n", "...") -- ia otomatis
+    menambahkan \n di akhir. Lebih sederhana dari printf jika
+    kamu hanya ingin menampilkan teks tanpa format khusus.
+
+B) gets() -- Membaca satu baris teks (BERBAHAYA!)
+
+    char teks[100];
+    gets(teks);     /* BAHAYA! Jangan gunakan! */
+
+    gets() membaca seluruh baris sampai Enter ditekan, TERMASUK
+    spasi. Tapi gets() TIDAK membatasi jumlah karakter yang
+    dibaca, sehingga sangat rentan terhadap buffer overflow.
+
+    KARENA ITU: gets() TIDAK PERNAH boleh digunakan! Fungsi ini
+    bahkan sudah dihapus dari standar C sejak C11.
+
+C) fgets() -- Cara AMAN membaca satu baris
+
+    char teks[100];
+    fgets(teks, 100, stdin);
+
+    Parameter fgets:
+    - teks   : variabel untuk menyimpan input
+    - 100    : maksimal karakter yang dibaca (termasuk '\0')
+    - stdin  : sumber input (stdin = keyboard)
+
+    fgets() membaca sampai:
+    1. Menemukan Enter (\n), atau
+    2. Sudah membaca 99 karakter
+    Yang mana yang terlebih dahulu.
+
+    CATATAN: fgets() menyertakan karakter '\n' di akhir string
+    jika Enter ditekan sebelum buffer penuh. Ini berbeda dari
+    gets() yang membuang '\n'.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| gets() seperti ember tanpa tutup -- air bisa tumpah dan       |
+| menggenangi rumah. fgets() seperti ember DENGAN garis batas   |
+| -- air tidak bisa melebihi garis tersebut. Selalu pilih      |
+| ember yang aman!                                              |
++---------------------------------------------------------------+
+
+Contoh program:
+
+    /* Contoh fgets */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        char nama[50];
+        char alamat[100];
+
+        printf("Masukkan nama: ");
+        fgets(nama, 50, stdin);
+
+        printf("Masukkan alamat: ");
+        fgets(alamat, 100, stdin);
+
+        printf("\n--- Data ---\n");
+        printf("Nama   : %s", nama);
+        printf("Alamat : %s", alamat);
+
+        return 0;
+    }
+
+Perhatikan: printf tidak perlu \n lagi karena fgets sudah
+menyertakan \n di akhir string.
+
+
+-----------------------------------------------------------------------
+8.5 ESCAPE SEQUENCE
+-----------------------------------------------------------------------
+
+Escape sequence adalah kombinasi karakter khusus yang dimulai
+dengan backslash (\). Mereka memungkinkan kita menampilkan
+karakter yang tidak bisa ditulis langsung, seperti Enter,
+tab, atau tanda kutip.
+
+    Sequence  Nama                  Contoh      Hasil
+    --------  -------------------   ----------  ----------
+    \n        Baris baru (newline)  "A\nB"      A
+                                               B
+    \t        Tab horizontal        "A\tB"      A    B
+    \b        Backspace             "A\bB"      B
+    \r        Carriage return       "A\rB"      B
+    \a        Alert (bunyi bip)     "\a"        (bunyi)
+    \\        Backslash             "C:\\"      C:\
+    \'        Kutip tunggal         "It\'s"     It's
+    \"        Kutip ganda           "\"Halo\""  "Halo"
+    \0        Karakter null         "\0"        (kosong)
+    \xhh      Heksadesimal          "\x41"      A
+    \ooo      Oktal                 "\101"      A
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Escape sequence seperti "kode rahasia" dalam bahasa C.        |
+| Huruf "n" biasa berarti huruf n. Tapi kalau ditulis \n       |
+| (dengan backslash di depan), ia berarti "tekan Enter".        |
+| Backslash (\) adalah tanda "hei, karakter setelah ini bukan   |
+| karakter biasa, tapi kode khusus!"                            |
++---------------------------------------------------------------+
+
+Penjelasan detail:
+
+- \n : Paling sering digunakan. Memindahkan kursor ke baris baru.
+       Di text editor, setiap kali user menekan Enter, kita
+       menyimpan \n di buffer.
+
+- \t : Menambahkan jarak tab (biasanya 8 karakter). Berguna
+       untuk merapikan tampilan.
+
+- \b : Menghapus satu karakter sebelum kursor (seperti tombol
+       Backspace). Sangat penting untuk text editor!
+
+- \r : Mengembalikan kursor ke AWAL baris yang sama tanpa
+       pindah baris. Berguna untuk menimpa tampilan di baris
+       yang sama (seperti progress bar).
+
+- \a : Mengeluarkan bunyi bip dari speaker komputer. Bisa
+       dipakai untuk memberi tanda peringatan di editor.
+
+- \\ : Karena backslash sudah dipakai untuk escape sequence,
+       untuk menampilkan backslash itu sendiri, kita tulis \\.
+
+- \0 : Karakter null (nilai 0). Ini menandai AKHIR string
+       dalam C. Sangat penting -- kita akan sering menggunakannya!
+
+Contoh program escape sequence:
+
+    /* Contoh escape sequence */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        printf("Baris 1\nBaris 2\nBaris 3\n");
+        printf("\n");
+        printf("Kolom 1\tKolom 2\tKolom 3\n");
+        printf("------\t------\t------\n");
+        printf("A\tB\tC\n");
+        printf("\n");
+        printf("Dia berkata: \"Halo, apa kabar?\"\n");
+        printf("It\'s a beautiful day!\n");
+        printf("Path di Windows: C:\\Users\\Nama\n");
+        printf("\n");
+        printf("Backspace demo: ABCDE\b\bXY\n");
+        printf("Carriage return: Hello\rWorld\n");
+
+        return 0;
+    }
+
+Output:
+
+    Baris 1
+    Baris 2
+    Baris 3
+
+    Kolom 1        Kolom 2        Kolom 3
+    ------         ------         ------
+    A              B              C
+
+    Dia berkata: "Halo, apa kabar?"
+    It's a beautiful day!
+    Path di Windows: C:\Users\Nama
+
+    Backspace demo: ABCXY
+    Carriage return: World
+
+
+-----------------------------------------------------------------------
+8.6 PROYEK TEXT EDITOR: INPUT/OUTPUT DASAR EDITOR
+-----------------------------------------------------------------------
+
+Inilah momen yang kamu tunggu-tunggu! Di bab ini, editor kita
+akan BENERAN bisa menerima input dari keyboard. Tentu saja
+masih sangat sederhana, tapi ini langkah besar!
+
+Fitur editor versi 0.4:
+- Membaca satu karakter dari keyboard dengan getchar()
+- Menampilkan karakter ke layar dengan putchar()
+- Menampilkan status bar (nomor baris, posisi kursor)
+- Menggunakan printf untuk format tampilan
+- Menyimpan karakter ke buffer
+- Berhenti saat user menekan Enter dua kali (baris kosong)
+
+Berikut kode lengkap editor versi 0.4:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 8                 */
+    /*  Program: Editor Versi 0.4                  */
+    /*  Fitur: Input/Output dasar                  */
+    /*    - Membaca karakter dari keyboard         */
+    /*    - Menampilkan karakter ke layar          */
+    /*    - Status bar (baris, kolom, jumlah)      */
+    /*    - Menyimpan ke buffer                    */
+    /*=============================================*/
+
+    #include <stdio.h>
+
+    #define MAX_KARAKTER 1000
+    #define PANJANG_BARIS 80
+    #define VERSI "0.4"
+
+    int main(void)
+    {
+        char buffer[MAX_KARAKTER];
+        int posisi_kursor = 0;
+        int nomor_baris = 1;
+        int kolom_kursor = 1;
+        int jumlah_karakter = 0;
+        int ch;    /* int, bukan char, karena getchar() */
+
+        /* Inisialisasi buffer */
+        buffer[0] = '\0';
+
+        /* Tampilkan layar pembuka */
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi %s                  \n", VERSI);
+        printf("=============================\n");
+        printf("\n");
+        printf("Ketik teks apapun. Tekan Enter dua kali\n");
+        printf("pada baris kosong untuk keluar.\n");
+        printf("\n");
+
+        /* Tampilkan status bar awal */
+        printf("--- Baris: %d | Kolom: %d | Karakter: %d ---\n",
+            nomor_baris, kolom_kursor, jumlah_karakter);
+        printf("\n");
+
+        /* Loop utama editor: baca karakter satu per satu */
+        ch = getchar();
+        while (ch != EOF)
+        {
+            /* Cek apakah user menekan Enter pada baris kosong */
+            if (ch == '\n' && jumlah_karakter > 0)
+            {
+                /* Cek apakah karakter sebelumnya juga Enter */
+                if (posisi_kursor > 0 &&
+                    buffer[posisi_kursor - 1] == '\n')
+                {
+                    /* Enter dua kali = keluar */
+                    printf("\nKeluar dari editor...\n");
+                    break;
+                }
+            }
+
+            /* Simpan karakter ke buffer jika masih ada ruang */
+            if (posisi_kursor < MAX_KARAKTER - 1)
+            {
+                buffer[posisi_kursor] = (char)ch;
+                posisi_kursor++;
+                jumlah_karakter++;
+                buffer[posisi_kursor] = '\0';
+            }
+            else
+            {
+                /* Buffer penuh */
+                printf("\a");  /* bunyi peringatan */
+                printf("\n[PERINGATAN: Buffer penuh!]\n");
+            }
+
+            /* Tampilkan karakter ke layar */
+            putchar(ch);
+
+            /* Update posisi kursor */
+            if (ch == '\n')
+            {
+                nomor_baris++;
+                kolom_kursor = 1;
+            }
+            else
+            {
+                kolom_kursor++;
+            }
+
+            /* Hitung ulang kolom berdasarkan posisi */
+            /* (untuk tampilan status bar) */
+            kolom_kursor = (posisi_kursor % PANJANG_BARIS) + 1;
+            nomor_baris = (posisi_kursor / PANJANG_BARIS) + 1;
+
+            /* Tampilkan status bar setelah setiap karakter */
+            /* (Hanya di baris baru, agar tidak mengganggu) */
+            if (ch == '\n')
+            {
+                printf("--- Baris: %d | Kolom: %d | Karakter: %d ---\n",
+                    nomor_baris, kolom_kursor, jumlah_karakter);
+            }
+
+            /* Baca karakter berikutnya */
+            ch = getchar();
+        }
+
+        /* Tampilkan ringkasan */
+        printf("\n=============================\n");
+        printf("  RINGKASAN EDITING\n");
+        printf("=============================\n");
+        printf("Total karakter : %d\n", jumlah_karakter);
+        printf("Posisi akhir   : %d\n", posisi_kursor);
+        printf("Baris terakhir : %d\n", nomor_baris);
+        printf("Kolom terakhir : %d\n", kolom_kursor);
+        printf("Sisa kapasitas : %d\n", MAX_KARAKTER - jumlah_karakter);
+        printf("\n");
+        printf("Isi buffer:\n");
+        printf("--- AWAL BUFFER ---\n");
+        printf("%s", buffer);
+        printf("\n--- AKHIR BUFFER ---\n");
+
+        return 0;
+    }
+
+Simpan dengan nama "editor04.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor04 editor04.c
+    ./editor04
+
+Contoh interaksi:
+
+    =============================
+      PENYUNTING TEKS SEDERHANA
+      Versi 0.4
+    =============================
+
+    Ketik teks apapun. Tekan Enter dua kali
+    pada baris kosong untuk keluar.
+
+    --- Baris: 1 | Kolom: 1 | Karakter: 0 ---
+
+    Halo, ini editor buatanku!
+    --- Baris: 2 | Kolom: 1 | Karakter: 27 ---
+    Aku sedang belajar bahasa C.
+    --- Baris: 3 | Kolom: 1 | Karakter: 55 ---
+
+    Keluar dari editor...
+
+    =============================
+      RINGKASAN EDITING
+    =============================
+    Total karakter : 55
+    Posisi akhir   : 55
+    Baris terakhir : 3
+    Kolom terakhir : 1
+    Sisa kapasitas : 945
+
+    Isi buffer:
+    --- AWAL BUFFER ---
+    Halo, ini editor buatanku!
+    Aku sedang belajar bahasa C.
+    --- AKHIR BUFFER ---
+
+SUKSESSS!! Editor kita sekarang benar-benar bisa:
+1. Menerima input dari keyboard (getchar)
+2. Menampilkan karakter ke layar (putchar)
+3. Menyimpan teks ke buffer
+4. Menampilkan status bar
+5. Memberi peringatan saat buffer penuh (\a)
+6. Menampilkan ringkasan saat selesai
+
+Ini adalah langkah SANGAT BESAR! Dari program yang hanya bisa
+mencetak pesan, sekarang kita punya program yang bisa menerima
+input dan menyimpannya.
+
+Tentu saja, masih banyak yang perlu diperbaiki:
+- Kursor belum bisa digerakkan (hanya bisa maju)
+- Belum bisa menghapus karakter
+- Belum ada menu perintah
+- Status bar hanya muncul di baris baru
+
+Tapi JANGAN KHAWATIR! Di bab-bab berikutnya, kita akan terus
+menambahkan fitur-fitur ini. Ingat, editor profesional seperti
+Vim atau VS Code juga dimulai dari hal sederhana seperti ini!
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 8
+-----------------------------------------------------------------------
+
+1. Apa perbedaan antara printf() dan puts()? Kapan sebaiknya
+   menggunakan masing-masing?
+
+2. Mengapa getchar() mengembalikan int, bukan char? Apa yang
+   terjadi jika kita menggunakan char sebagai ganti int?
+
+3. Apa yang salah dengan kode berikut?
+   a) scanf("%d", umur);     /* umur adalah int */
+   b) gets(nama);            /* nama adalah char[20] */
+   c) printf("Nilai: %d\n", 3.14);
+   d) scanf("%f", &tinggi);  /* tinggi adalah double */
+
+4. Tulis program yang meminta user memasukkan nama dan umur,
+   lalu menampilkan pesan sapaan. Gunakan fgets() untuk nama
+   dan scanf() untuk umur.
+
+5. Jelaskan apa itu buffer overflow dan mengapa gets() berbahaya.
+   Bagaimana cara mengatasinya?
+
+6. Apa output dari kode berikut?
+   printf("[%5d]\n", 42);
+   printf("[%-5d]\n", 42);
+   printf("[%05d]\n", 42);
+   printf("[%.2f]\n", 3.14159);
+   printf("[%10.2f]\n", 3.14);
+
+7. Apa perbedaan antara \n dan \r? Kapan \r lebih berguna
+   daripada \n?
+
+8. Tulis program yang membaca satu karakter menggunakan getchar()
+   dan menampilkan kode ASCII-nya menggunakan printf("%d", ch).
+
+9. Modifikasi program editor04.c agar:
+   a) Menampilkan persentase buffer yang terpakai di status bar
+   b) Menampilkan pesan "Buffer hampir penuh!" jika terpakai
+      lebih dari 90%
+   c) Menghentikan input jika buffer benar-benar penuh
+      (bukan hanya menampilkan peringatan)
+
+10. Buat program yang membaca teks baris per baris menggunakan
+    fgets(), lalu menampilkan kembali teks tersebut dengan nomor
+    baris di depannya. Contoh output:
+
+    1: Baris pertama
+    2: Baris kedua
+    3: Baris ketiga
+
+    Program berhenti membaca saat user mengetik baris kosong.
+    (Petunjuk: gunakan while dan cek apakah baris[0] == '\n')
+
+
+=======================================================================
+            AKHIR BAB 8 - SAMPAI JUMPA DI BAB 9!
+=======================================================================

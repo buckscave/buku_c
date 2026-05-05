@@ -1,0 +1,3211 @@
+========================================================================
+           BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                            BAGIAN III
+========================================================================
+
+                               BAB 20
+              TIPS, DEBUGGING, DAN PRAKTIK BAIK
+
+========================================================================
+
+  "Menulis kode itu cuma SETENGAH perjuangan — setengahnya lagi
+   adalah membuat kode itu BERJALAN DENGAN BENAR!
+   Programmer hebat bukan yang tidak pernah bikin kesalahan,
+   tapi yang TAHU CARA MENEMUKAN dan MEMPERBAIKI kesalahan!"
+
+========================================================================
+
+
+PENGANTAR BAB 20
+-----------------------------------------------------------------------
+
+Selamat datang di bab TERAKHIR dari seluruh tutorial bahasa C ini!
+Kamu sudah menempuh perjalanan yang SANGAT PANjang — dari yang awalnya
+hanya tahu cara mencetak "Hello World", sampai sekarang kamu sudah
+menguasai FUNCTION POINTER, CALLBACK, LINKED LIST, STACK, dan QUEUE
+di Bab 19!
+
+Tapi ada satu KENYATAAN penting yang harus kamu ketahui: MENULIS KODE
+itu cuma SETENGAH dari pekerjaan seorang programmer. Setengahnya lagi
+adalah membuat kode itu BERFUNGSI DENGAN BENAR, BERJALAN CEPAT, dan
+MUDAH DIBACA oleh orang lain (termasuk dirimu sendiri di masa depan!).
+
+Di bab ini, kita akan membahas HAL-HAL YANG MEMBEDAKAN programmer
+pemula dari programmer profesional:
+
+  1. GAYA PENULISAN KODE — biar kodemu gampang dibaca
+  2. DEBUGGING — seni mencari dan memperbaiki kesalahan
+  3. KESALAHAN UMUM — jebakan yang sering menjebak pemula
+  4. MENGGUNAKAN DEBUGGER (GDB) — alat profesional untuk debugging
+  5. OPTIMASI KODE — membuat program lebih cepat
+  6. PROYEK KALKULATOR — menggabungkan semua yang kamu pelajari
+  7. PROYEK MANAJEMEN DATA MAHASISWA — proyek nyata yang lengkap
+  8. PROYEK TEXT EDITOR v1.5 FINAL — versi terakhir editor kamu!
+
+Bab ini adalah PUNCAK dari seluruh buku ini. Semua pengetahuan yang
+sudah kamu kumpulkan dari Bab 1 sampai Bab 19 akan DIKUMPULKAN dan
+DIAPLIKASIKAN di sini. Siap? Ayo kita mulai!
+
+
+=======================================================================
+20.1  GAYA PENULISAN KODE YANG BAIK (CODING STYLE)
+=======================================================================
+
+Pernahkah kamu membaca tulisan tangan temanmu yang SANGAT SUSAH dibaca?
+Hurufnya kecil-kecil, tidak rapi, dan kamu harus menebak-nebak apa
+yang ditulisnya? Itu persis seperti kode yang ditulis tanpa PERHATIAN
+terhadap GAYA PENULISAN (coding style)!
+
+Kenapa coding style PENTING? Karena kode dibaca LEBIH SERING daripada
+ditulis! Sebuah penelitian menunjukkan bahwa programmer menghabiskan
+70% waktu mereka untuk MEMBACA kode, bukan menulisnya. Jadi kalau
+kodemu susah dibaca, kamu menyusahkan DIRIMU SENDIRI dan orang lain
+yang harus membaca kodemu!
+
+Coding style yang baik mencakup:
+  - Penamaan variabel dan fungsi yang BERMAKNA
+  - Indentasi dan format yang KONSISTEN
+  - Komentar yang menjelaskan MENGAPA, bukan APA
+  - Fungsi yang PENDEK dan FOKUS
+  - Penggunaan KONSTANTA, bukan "magic numbers"
+  - Gaya kurung kurawal yang KONSISTEN
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Coding style itu seperti TULISAN TANGAN!                     |
+|                                                               |
+|  Bayangkan dua orang menulis surat yang isinya SAMA:          |
+|                                                               |
+|  Orang A: Tulisannya rapi, hurufnya jelas, spasi              |
+|  antar kata teratur, dan pakai paragraf yang rapi.            |
+|  Kamu bisa membacanya dengan MUDAH dan SENANG.                |
+|                                                               |
+|  Orang B: Tulisannya berantakan, hurufnya tidak jelas,        |
+|  kata-katanya menumpuk, tidak ada paragraf.                   |
+|  Kamu harus MENEBAK-NEBAK apa yang ditulisnya!                |
+|                                                               |
+|  Keduanya menulis HAL YANG SAMA, tapi yang mana               |
+|  lebih kamu SUKA baca? Tentu orang A!                         |
+|                                                               |
+|  Begitu juga kode — kode yang rapi (coding style baik)        |
+|  akan LEBIH MUDAH dibaca, dipahami, dan diperbaiki.           |
+|  Kode yang berantakan akan menyiksa SIAPAPUN yang             |
+|  membacanya, TERMASUK KAMU SENDIRI!                           |
++---------------------------------------------------------------+
+
+
+A. PENAMAAN YANG BERMAKNA (NAMING CONVENTIONS)
+-----------------------------------------------------------------------
+
+Penamaan yang BAIK adalah langkah PERTAMA menuju kode yang mudah
+dibaca. Dalam bahasa C, konvensi penamaan yang umum digunakan adalah
+SNAKE_CASE — semua huruf kecil, kata dipisahkan dengan garis bawah.
+
+Aturan penamaan dalam C:
+
+  1. Variabel dan fungsi: snake_case
+     contoh: hitung_rata_rata, jumlah_siswa, max_nilai
+
+  2. Konstanta dan makro: UPPER_SNAKE_CASE
+     contoh: MAX_SIZE, PI, BUFFER_LENGTH
+
+  3. Tipe (typedef): PascalCase atau snake_case dengan _t
+     contoh: Node, StudentRecord, size_t
+
+PERBANDINGAN nama yang BURUK vs BAIK:
+
+    /* NAMA YANG BURUK — tidak menjelaskan apa-apa */
+    int x;           /* x apa? */
+    int n;           /* n apa? */
+    int temp;        /* temp untuk apa? */
+    int flag;        /* flag untuk apa? */
+    float f;         /* f apa? */
+    void proses(void);  /* proses apa? */
+    int hitung(int a);  /* hitung apa? a itu apa? */
+
+    /* NAMA YANG BAIK — menjelaskan maksudnya */
+    int jumlah_siswa;
+    int indeks_baris;
+    int nilai_sementara;
+    int ditemukan;         /* Lebih jelas dari "flag" */
+    float rata_rata_nilai;
+    void urutkan_nilai_ascending(void);
+    int hitung_faktorial(int angka);
+
+Perhatikan bedanya! Nama yang BAIK membuat kodemu hampir MEMBUAT
+JELAS DIRINYA SENDIRI (self-documenting code). Kamu bahkan TIDAK
+perlu komentar kalau nama variabelnya sudah cukup jelas!
+
+Tapi INGAT: nama yang terlalu PANJANG juga tidak bagus:
+
+    /* Terlalu panjang — berlebihan! */
+    int jumlah_siswa_yang_lulus_ujian_matematika_semester_genap;
+
+    /* Lebih seimbang */
+    int jumlah_lulus_matematika;
+
+Pilih nama yang JELAS tapi TIDAK berlebihan!
+
+
+B. INDENTASI DAN FORMAT
+-----------------------------------------------------------------------
+
+Indentasi itu seperti PARAGRAF dalam tulisan — membantu kamu melihat
+STRUKTUR kode dengan cepat. Tanpa indentasi, kode C akan jadi
+NERAKA untuk dibaca!
+
+Aturan indentasi:
+
+  1. Gunakan 4 SPASI per level (atau TAB secara konsisten)
+  2. JANGAN campur spasi dan tab
+  3. Satu pernyataan per baris
+  4. Baris panjang dipotong dengan rapi
+
+PERBANDINGAN:
+
+    /* KODE TANPA INDENTASI — HOROR! */
+    int main(void){
+    int i,sum=0;
+    for(i=0;i<10;i++){
+    sum+=i;
+    if(sum>20){
+    printf("Lebih dari 20!\n");}
+    else{
+    printf("Kurang dari atau sama dengan 20!\n");}}
+    printf("Total: %d\n",sum);
+    return 0;}
+
+    /* KODE DENGAN INDENTASI BAIK — INDAH! */
+    int main(void)
+    {
+        int i;
+        int sum = 0;
+
+        for (i = 0; i < 10; i++) {
+            sum += i;
+            if (sum > 20) {
+                printf("Lebih dari 20!\n");
+            } else {
+                printf("Kurang dari atau sama dengan 20!\n");
+            }
+        }
+
+        printf("Total: %d\n", sum);
+        return 0;
+    }
+
+Mana yang lebih mudah dibaca? TENTU yang kedua! Perhatikan juga
+spasi di sekitar operator (=, +, <) dan setelah koma — ini
+membuat kode lebih "BERNAPAS" dan tidak sesak.
+
+
+C. KOMENTAR YANG BAIK: MENGAPAKAH, BUKAN APA
+-----------------------------------------------------------------------
+
+Komentar yang baik menjelaskan MENGAPA sesuatu dilakukan, bukan
+APA yang dilakukan — karena APA sudah dijelaskan oleh kode itu
+sendiri!
+
+    /* KOMENTAR YANG BURUK — menjelaskan APA (sudah jelas dari kode) */
+    i++;                    /* tambah i dengan 1 */
+    total = a + b;         /* total sama dengan a ditambah b */
+    if (x > 0) {           /* jika x lebih besar dari 0 */
+        return 1;          /* kembalikan 1 */
+    }
+
+    /* KOMENTAR YANG BAIK — menjelaskan MENGAPA */
+    i++;  /* Lewati header baris pertama dalam file CSV */
+    total = a + b;  /* Hitung subtotal sebelum pajak */
+    if (x > 0) {
+        return 1;  /* Angka positif dianggap valid */
+    }
+
+Jenis komentar yang berguna:
+
+  1. Komentar BLOK di atas fungsi — menjelaskan tujuan fungsi
+  2. Komentar BARIS di samping kode — menjelaskan keputusan
+  3. Komentar TODO — menandai yang belum selesai
+  4. Komentar PERINGATAN — menandai kode yang hati-hati
+
+Contoh komentar blok fungsi:
+
+    /*
+     * hitung_rata_rata - Menghitung rata-rata dari array integer
+     *
+     * Parameter:
+     *   nilai  - array berisi nilai-nilai
+     *   jumlah - jumlah elemen dalam array
+     *
+     * Return:
+     *   Rata-rata sebagai double, atau 0.0 jika jumlah <= 0
+     */
+    double hitung_rata_rata(int nilai[], int jumlah)
+    {
+        int i;
+        double total = 0.0;
+
+        if (jumlah <= 0) {
+            return 0.0;  /* Hindari pembagian dengan nol */
+        }
+
+        for (i = 0; i < jumlah; i++) {
+            total += nilai[i];
+        }
+
+        return total / jumlah;
+    }
+
+
+D. FUNGSI YANG PENDEK DAN FOKUS
+-----------------------------------------------------------------------
+
+Setiap fungsi sebaiknya melakukan SATU HAL saja dan melakukannya
+dengan BAIK. Aturan praktis: kalau kamu sulit memberi NAMA yang
+singkat untuk fungsimu, mungkin fungsi itu terlalu BANYAK
+melakukan hal!
+
+Pedoman:
+  - Fungsi idealnya TIDAK lebih dari 30-50 baris
+  - Kalau fungsi terlalu panjang, PECAH menjadi fungsi-fungsi kecil
+  - Setiap fungsi punya SATU tanggung jawab (Single Responsibility)
+
+    /* FUNGSI YANG TERLALU PANJANG — melakukan terlalu banyak hal */
+    void proses_data_siswa(void)
+    {
+        /* Baca data dari file */
+        /* Validasi data */
+        /* Hitung rata-rata */
+        /* Urutkan data */
+        /* Cetak laporan */
+        /* Simpan ke file */
+        /* ... 100 baris lagi ... */
+    }
+
+    /* DIPOTONG MENJADI FUNGSI-KECIL — masing-masing fokus! */
+    int  baca_data_siswa(Siswa daftar[], int max);
+    int  validasi_data(Siswa *s);
+    double hitung_rata_rata(int nilai[], int jumlah);
+    void urutkan_berdasarkan_nilai(Siswa daftar[], int jumlah);
+    void cetak_laporan(Siswa daftar[], int jumlah);
+    int  simpan_ke_file(Siswa daftar[], int jumlah, const char *nama_file);
+
+    void proses_data_siswa(void)
+    {
+        /* Sekarang fungsi ini jadi PENGKOORDINASI yang bersih */
+        Siswa daftar[MAX_SISWA];
+        int jumlah;
+
+        jumlah = baca_data_siswa(daftar, MAX_SISWA);
+        urutkan_berdasarkan_nilai(daftar, jumlah);
+        cetak_laporan(daftar, jumlah);
+        simpan_ke_file(daftar, jumlah, "output.txt");
+    }
+
+
+E. HINDARI "MAGIC NUMBERS"
+-----------------------------------------------------------------------
+
+MAGIC NUMBERS adalah angka-angka yang muncul di dalam kode TANPA
+penjelasan mengapa angka itu dipakai. Mereka disebut "magic"
+karena pembaca kode TIDAK TAHU dari mana angka itu berasalah!
+
+    /* MAGIC NUMBERS — dari mana angka-angka ini? */
+    if (usia >= 17) {          /* 17 apa? */
+        buffer[256] = '\0';    /* 256 apa? */
+    }
+    for (i = 0; i < 100; i++) { /* 100 apa? */
+        /* ... */
+    }
+
+    /* GUNAKAN KONSTANTA — jelas dan bisa diubah di satu tempat */
+    #define USIA_MINIMUM_SIM   17
+    #define UKURAN_BUFFER      256
+    #define MAKS_SISWA         100
+
+    if (usia >= USIA_MINIMUM_SIM) {
+        buffer[UKURAN_BUFFER - 1] = '\0';
+    }
+    for (i = 0; i < MAKS_SISWA; i++) {
+        /* ... */
+    }
+
+Keuntungan menggunakan konstanta:
+  1. Nama konstanta MENJELASKAN maknanya
+  2. Kalau perlu diubah, cukup ganti di SATU TEMPAT
+  3. Tidak ada risiko salah mengubah angka yang kebetulan sama
+
+
+F. GAYA KURUNG KURAWAL (BRACE STYLE)
+-----------------------------------------------------------------------
+
+Dalam bahasa C, gaya kurung kurawal yang paling umum adalah K&R STYLE
+(dinamai dari Brian Kernighan dan Dennis Ritchie, pencipta bahasa C).
+
+K&R Style — kurung buka di BARIS YANG SAMA dengan pernyataan:
+
+    if (kondisi) {
+        /* kode */
+    } else {
+        /* kode */
+    }
+
+    while (kondisi) {
+        /* kode */
+    }
+
+    int fungsi(void)
+    {
+        /* kode */
+        return 0;
+    }
+
+Perhatikan: untuk FUNGSI, kurung buka ada di baris baru. Untuk
+if/while/for, kurung buka di baris yang sama. Ini standar K&R!
+
+Yang PALING PENTING bukan gaya mana yang kamu pilih, tapi
+KONSISTENSI — pilih satu gaya dan gunakan di SELURUH programmu!
+
+
+G. CONTOH LENGKAP: SEBELUM DAN SESUDAH
+-----------------------------------------------------------------------
+
+Mari kita lihat contoh kode yang BENAR-BENAR BURUK lalu perbaiki
+dengan semua prinsip coding style yang sudah kita bahas:
+
+    /* ===== SEBELUM: KODE BURUK ===== */
+    #include <stdio.h>
+    int main(){int a[10],i,s=0;float r;for(i=0;i<10;i++){printf("n");
+    scanf("%d",&a[i]);s+=a[i];}r=s/10.0;if(r>60){printf("L\n");}else{
+    printf("TL\n");}return 0;}
+
+    /* ===== SESUDAH: KODE BAIK ===== */
+    #include <stdio.h>
+
+    #define JUMLAH_NILAI  10
+    #define BATAS_LULUS   60.0
+
+    /*
+     * hitung_rata_rata - Menghitung rata-rata dari array integer
+     *
+     * Return: rata-rata sebagai double
+     */
+    double hitung_rata_rata(int nilai[], int jumlah)
+    {
+        int i;
+        double total = 0.0;
+
+        for (i = 0; i < jumlah; i++) {
+            total += nilai[i];
+        }
+
+        return total / jumlah;
+    }
+
+    int main(void)
+    {
+        int nilai[JUMLAH_NILAI];
+        int i;
+        double rata_rata;
+
+        /* Baca nilai dari pengguna */
+        for (i = 0; i < JUMLAH_NILAI; i++) {
+            printf("Masukkan nilai ke-%d: ", i + 1);
+            scanf("%d", &nilai[i]);
+        }
+
+        /* Hitung rata-rata */
+        rata_rata = hitung_rata_rata(nilai, JUMLAH_NILAI);
+
+        /* Tentukan kelulusan */
+        if (rata_rata >= BATAS_LULUS) {
+            printf("LULUS (rata-rata: %.1f)\n", rata_rata);
+        } else {
+            printf("TIDAK LULUS (rata-rata: %.1f)\n", rata_rata);
+        }
+
+        return 0;
+    }
+
+LIHAT PERBEDAANNYA? Kedua kode di atas melakukan HAL YANG SAMA,
+tapi yang kedua JAUH lebih mudah dibaca, dipahami, dan diperbaiki!
+Inilah kekuatan CODING STYLE yang baik!
+
+
+=======================================================================
+20.2  DEBUGGING DENGAN printf
+=======================================================================
+
+DEBUGGING adalah proses mencari dan memperbaiki KESALAHAN (bug)
+dalam programmu. Kata "bug" sendiri berasal dari tahun 1947, ketika
+seorang ngengat (bug sungguhan!) ditemukan di dalam komputer Harvard
+Mark II, menyebabkan komputer itu error!
+
+Teknik debugging yang PALING SEDERHANA dan PALING SERING digunakan
+oleh programmer di seluruh dunia adalah: PRINTF DEBUGGING! Ya, kamu
+cukup menambahkan printf() di berbagai tempat untuk melihat apa yang
+terjadi di dalam programmu!
+
+Kenapa printf debugging begitu populer? Karena:
+  1. TIDAK butuh alat khusus — cukup compiler C!
+  2. SANGAT CEPAT diterapkan — tambahkan printf, compile, jalankan
+  3. BISA diletakkan di MANA SAJA dalam kode
+  4. HASILNYA langsung terlihat di layar
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Printf debugging itu seperti DETEKTIF yang meninggalkan      |
+|  PENANDA di lokasi kejadian!                                  |
+|                                                               |
+|  Bayangkan kamu detektif yang menyelidiki kejahatan.          |
+|  Kamu TIDAK TAHU siapa pelakunya, tapi kamu bisa             |
+|  meninggalkan PENANDA di berbagai tempat:                     |
+|                                                               |
+|  - Penanda di pintu masuk: "Orang ini masuk lewat sini"      |
+|  - Penanda di ruangan: "Ada yang lewat jam 3 sore"           |
+|  - Penanda di belakang rumah: "Jejak kaki mengarah ke timur" |
+|                                                               |
+|  Dari semua penanda itu, kamu bisa MEREKONSTRUKSI             |
+|  apa yang terjadi!                                            |
+|                                                               |
+|  Printf() itu seperti penanda detektif — kamu                |
+|  meletakkannya di berbagai titik dalam kodemu,               |
+|  dan dari outputnya kamu bisa tahu:                           |
+|  - Apakah kode sampai ke titik itu?                           |
+|  - Berapa nilai variabel di titik itu?                        |
+|  - Urutan eksekusi apa yang terjadi?                          |
++---------------------------------------------------------------+
+
+
+A. PENEMPATAN printf YANG STRATEGIS
+-----------------------------------------------------------------------
+
+Letakkan printf di tempat-tempat yang MEMBERIKAN INFORMASI PALING
+BERGUNA:
+
+  1. Di AWAL fungsi — untuk memastikan fungsi dipanggil
+  2. Sebelum dan SESUDAH perhitungan penting
+  3. Di dalam PERCABANGAN (if/else) — untuk tahu cabang mana yang dijalankan
+  4. Di dalam LOOP — untuk memantau perubahan variabel
+  5. Sebelum RETURN — untuk melihat nilai yang dikembalikan
+
+Contoh:
+
+    #include <stdio.h>
+
+    int cari_maksimum(int arr[], int ukuran)
+    {
+        int i;
+        int maks = arr[0];
+
+        printf("[DEBUG] Masuk cari_maksimum, ukuran=%d\n", ukuran);
+
+        for (i = 1; i < ukuran; i++) {
+            printf("[DEBUG] i=%d, arr[i]=%d, maks=%d",
+                   i, arr[i], maks);
+            if (arr[i] > maks) {
+                maks = arr[i];
+                printf(" -> UPDATE maks=%d", maks);
+            }
+            printf("\n");
+        }
+
+        printf("[DEBUG] Keluar cari_maksimum, return=%d\n", maks);
+        return maks;
+    }
+
+    int main(void)
+    {
+        int data[] = { 3, 7, 1, 9, 4, 6 };
+        int hasil;
+
+        printf("[DEBUG] Sebelum panggil cari_maksimum\n");
+        hasil = cari_maksimum(data, 6);
+        printf("[DEBUG] Sesudah panggil, hasil=%d\n", hasil);
+
+        printf("Maksimum: %d\n", hasil);
+        return 0;
+    }
+
+Output:
+
+    [DEBUG] Sebelum panggil cari_maksimum
+    [DEBUG] Masuk cari_maksimum, ukuran=6
+    [DEBUG] i=1, arr[i]=7, maks=3 -> UPDATE maks=7
+    [DEBUG] i=2, arr[i]=1, maks=7
+    [DEBUG] i=3, arr[i]=9, maks=7 -> UPDATE maks=9
+    [DEBUG] i=4, arr[i]=4, maks=9
+    [DEBUG] i=5, arr[i]=6, maks=9
+    [DEBUG] Keluar cari_maksimum, return=9
+    [DEBUG] Sebelum panggil cari_maksimum
+    [DEBUG] Sesudah panggil, hasil=9
+    Maksimum: 9
+
+Dari output debug, kamu bisa MELIHAT dengan jelas bagaimana variabel
+maks berubah di setiap iterasi! Ini SANGAT membantu kalau ada bug.
+
+
+B. MACRO DEBUG DENGAN __FILE__, __LINE__
+-----------------------------------------------------------------------
+
+Bahasa C menyediakan beberapa MAKRO PREPROSESOR bawaan yang SANGAT
+berguna untuk debugging:
+
+  __FILE__  — nama file sumber (string)
+  __LINE__  — nomor baris saat ini (integer)
+  __DATE__  — tanggal kompilasi (string)
+  __TIME__  — waktu kompilasi (string)
+
+Di C99, ada juga __func__ yang memberikan nama fungsi saat ini.
+Meskipun kita menggunakan ANSI C89, kita bisa mensimulasikannya!
+
+Kita bisa membuat MACRO DEBUG yang CANGGIH:
+
+    #include <stdio.h>
+
+    /* Macro debug yang mencetak file, baris, dan pesan */
+    #define DEBUG_PRINT(fmt, ...) \
+        printf("[DEBUG %s:%d] " fmt "\n", __FILE__, __LINE__, ##__VA_ARGS__)
+
+    /* Catatan: ##__VA_ARGS__ adalah ekstensi GCC, bukan standar C89.
+       Untuk C89 murni, gunakan versi tanpa varargs: */
+    #define DEBUG_MSG(msg) \
+        printf("[DEBUG %s:%d] %s\n", __FILE__, __LINE__, msg)
+
+    #define DEBUG_INT(var_name, var_val) \
+        printf("[DEBUG %s:%d] %s = %d\n", __FILE__, __LINE__, var_name, var_val)
+
+    int hitung_faktorial(int n)
+    {
+        int hasil;
+        DEBUG_MSG("Masuk hitung_faktorial");
+        DEBUG_INT("n", n);
+
+        if (n <= 1) {
+            DEBUG_MSG("Kasus dasar, return 1");
+            return 1;
+        }
+
+        hasil = n * hitung_faktorial(n - 1);
+        DEBUG_INT("hasil", hasil);
+        return hasil;
+    }
+
+    int main(void)
+    {
+        int n = 5;
+        int jawaban;
+
+        DEBUG_MSG("Program dimulai");
+        DEBUG_INT("n", n);
+
+        jawaban = hitung_faktorial(n);
+        printf("Faktorial %d = %d\n", n, jawaban);
+
+        return 0;
+    }
+
+Output (contoh):
+
+    [DEBUG test.c:22] Program dimulai
+    [DEBUG test.c:23] n = 5
+    [DEBUG test.c:9] Masuk hitung_faktorial
+    [DEBUG test.c:10] n = 5
+    [DEBUG test.c:9] Masuk hitung_faktorial
+    [DEBUG test.c:10] n = 4
+    ...dst
+
+
+C. OUTPUT DEBUG KONDISIONAL DENGAN #ifdef DEBUG
+-----------------------------------------------------------------------
+
+Masalah dengan printf debugging: saat program sudah BENAR, kamu harus
+MENGHAPUS semua printf debug-nya! Tapi bagaimana kalau nanti ada bug
+lagi dan kamu butuh printf debug lagi? Kamu harus menulis ULANG!
+
+Solusinya: gunakan #ifdef DEBUG agar printf debug hanya muncul
+kalau kamu MENDEFINISIKAN makro DEBUG!
+
+    #include <stdio.h>
+
+    /* Uncomment baris berikut untuk mengaktifkan debug output: */
+    /* #define DEBUG */
+
+    #ifdef DEBUG
+    #define DEBUG_PRINT(fmt, args) \
+        printf("[DEBUG %s:%d] " fmt "\n", __FILE__, __LINE__, args)
+    #define DEBUG_MSG(msg) \
+        printf("[DEBUG %s:%d] %s\n", __FILE__, __LINE__, msg)
+    #else
+    /* Saat DEBUG tidak aktif, macro menjadi KOSONG (tidak ada output) */
+    #define DEBUG_PRINT(fmt, args)  /* kosong */
+    #define DEBUG_MSG(msg)          /* kosong */
+    #endif
+
+    int cari_linear(int arr[], int ukuran, int target)
+    {
+        int i;
+        DEBUG_MSG("Masuk cari_linear");
+
+        for (i = 0; i < ukuran; i++) {
+            if (arr[i] == target) {
+                DEBUG_MSG("Ditemukan!");
+                return i;  /* Ditemukan, kembalikan indeks */
+            }
+        }
+
+        DEBUG_MSG("Tidak ditemukan");
+        return -1;  /* Tidak ditemukan */
+    }
+
+    int main(void)
+    {
+        int data[] = { 10, 20, 30, 40, 50 };
+
+        printf("Cari 30: indeks %d\n",
+               cari_linear(data, 5, 30));
+
+        return 0;
+    }
+
+Cara mengompilasi:
+
+    /* Tanpa debug output (produksi): */
+    gcc -o program program.c
+
+    /* Dengan debug output (pengembangan): */
+    gcc -DDEBUG -o program program.c
+
+Lihat? Hanya menambahkan -DDEBUG saat compile, dan SEMUA output
+debug langsung muncul! Tanpa -DDEBUG, program berjalan TANPA
+output debug sama sekali! Ini SANGAT PRAKTIS!
+
+
+D. CONTOH LENGKAP: DEBUGGING ALGORITMA SORTING
+-----------------------------------------------------------------------
+
+Mari kita debug algoritma Bubble Sort langkah demi langkah:
+
+    #include <stdio.h>
+
+    #define DEBUG
+
+    #ifdef DEBUG
+    #define DBG(fmt) printf("[DBG] " fmt "\n")
+    #define DBG_INT(fmt, val) printf("[DBG] " fmt " = %d\n", val)
+    #else
+    #define DBG(fmt)
+    #define DBG_INT(fmt, val)
+    #endif
+
+    /* Fungsi untuk mencetak array */
+    void cetak_array(int arr[], int ukuran)
+    {
+        int i;
+        printf("  [ ");
+        for (i = 0; i < ukuran; i++) {
+            printf("%d", arr[i]);
+            if (i < ukuran - 1) printf(", ");
+        }
+        printf(" ]\n");
+    }
+
+    /* Bubble Sort dengan debug output */
+    void bubble_sort(int arr[], int ukuran)
+    {
+        int i, j;
+        int pertukaran;
+
+        DBG("Mulai bubble_sort");
+        DBG_INT("ukuran", ukuran);
+        printf("Array awal:\n");
+        cetak_array(arr, ukuran);
+
+        for (i = 0; i < ukuran - 1; i++) {
+            DBG_INT("Pass luar i", i);
+            pertukaran = 0;
+
+            for (j = 0; j < ukuran - 1 - i; j++) {
+                printf("  Bandingkan arr[%d]=%d dengan arr[%d]=%d",
+                       j, arr[j], j + 1, arr[j + 1]);
+
+                if (arr[j] > arr[j + 1]) {
+                    /* Tukar! */
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                    pertukaran = 1;
+                    printf(" -> TUKAR!\n");
+                } else {
+                    printf(" -> tetap\n");
+                }
+            }
+
+            printf("  Setelah pass %d:", i + 1);
+            cetak_array(arr, ukuran);
+            DBG_INT("pertukaran", pertukaran);
+
+            /* Optimasi: kalau tidak ada pertukaran, sudah terurut */
+            if (!pertukaran) {
+                DBG("Tidak ada pertukaran, array sudah terurut!");
+                break;
+            }
+        }
+
+        DBG("Selesai bubble_sort");
+    }
+
+    int main(void)
+    {
+        int data[] = { 64, 34, 25, 12, 22, 11, 90 };
+        int ukuran = sizeof(data) / sizeof(data[0]);
+
+        bubble_sort(data, ukuran);
+
+        printf("\nHasil akhir:\n");
+        cetak_array(data, ukuran);
+
+        return 0;
+    }
+
+Dengan debug output seperti ini, kamu bisa MELIHAT SETIAP LANGKAH
+algoritma sorting — setiap perbandingan, setiap pertukaran, dan
+setiap pass! Ini SANGAT membantu untuk memahami algoritma dan
+menemukan bug!
+
+
+=======================================================================
+20.3  KESALAHAN UMUM DALAM PEMROGRAMAN C
+=======================================================================
+
+Bahasa C adalah bahasa yang SANGAT KUAT, tapi juga SANGAT BERBAHAYA
+kalau kamu tidak berhati-hati. C TIDAK akan memegang tanganmu —
+kalau kamu membuat kesalahan, C akan diam-diam melanjutkan tanpa
+memperingatkanmu!
+
+Berikut adalah daftar kesalahan yang PALING SERING dilakukan oleh
+programmer C, terutama PEMULA. Hafalkan kesalahan-kesalahan ini
+dan KAMU AKAN TERHINDAR dari jam-jam debugging yang menyiksa!
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Kesalahan umum dalam C itu seperti PERANGKAP dalam            |
+|  video game!                                                  |
+|                                                               |
+|  Di video game, ada perangkap-perangkap tersembunyi:           |
+|  - Lubang di lantai yang tidak kelihatan                      |
+|  - Dinding yang kalau disentuh mengurangi nyawa               |
+|  - Item yang terlihat bagus tapi sebenarnya jebakan           |
+|                                                               |
+|  Pemain PEMULA selalu kena perangkap karena mereka             |
+|  TIDAK TAHU perangkapnya ada! Tapi pemain PRO                 |
+|  sudah HAFAL di mana perangkapnya, jadi mereka                |
+|  bisa MENGHINDARINYA dengan mudah.                            |
+|                                                               |
+|  Begitu juga kesalahan dalam C — begitu kamu TAHU             |
+|  perangkapnya, kamu bisa MENGHINDARINYA!                      |
++---------------------------------------------------------------+
+
+
+1. OFF-BY-ONE ERROR (KESALAHAN SATU LEBIH/KURANG)
+-----------------------------------------------------------------------
+
+Ini adalah kesalahan yang PALING UMUM! Terjadi ketika loop atau
+indeks berjalan SATU LANGKAH terlalu jauh atau terlalu sedikit.
+
+    /* SALAH: loop berjalan 11 kali, bukan 10! */
+    int arr[10];
+    int i;
+    for (i = 0; i <= 10; i++) {    /* i <= 10 itu SALAH! */
+        arr[i] = i * 2;            /* arr[10] di luar batas! */
+    }
+
+    /* BENAR: loop berjalan tepat 10 kali */
+    int arr[10];
+    int i;
+    for (i = 0; i < 10; i++) {     /* i < 10 itu BENAR */
+        arr[i] = i * 2;
+    }
+
+Aturan praktis untuk array berukuran N:
+  - Indeks VALID: 0 sampai N-1
+  - Loop yang BENAR: for (i = 0; i < N; i++)
+  - JANGAN gunakan: for (i = 0; i <= N-1; i++)  /* Kebiasaan buruk */
+
+
+2. BUFFER OVERFLOW (LUBANG BUFFER)
+-----------------------------------------------------------------------
+
+Buffer overflow terjadi ketika kamu menulis data MELEBIHI ukuran
+array atau buffer yang sudah dialokasikan. Ini adalah kesalahan
+yang SANGAT BERBAHAYA karena bisa merusak data lain di memory!
+
+    /* SALAH: tidak ada batasan panjang input! */
+    char nama[20];
+    scanf("%s", nama);  /* Bisa input lebih dari 19 karakter! */
+
+    /* BENAR: batasi panjang input */
+    char nama[20];
+    scanf("%19s", nama);  /* Maksimal 19 karakter + '\0' */
+
+    /* LEBIH BAIK: gunakan fgets */
+    char nama[20];
+    fgets(nama, sizeof(nama), stdin);
+
+    /* Hapus newline kalau perlu */
+    /* size_t len = strlen(nama); */
+    /* if (len > 0 && nama[len-1] == '\n') nama[len-1] = '\0'; */
+
+
+3. DANGLING POINTER (POINTER MENGGANTUNG)
+-----------------------------------------------------------------------
+
+Dangling pointer adalah pointer yang menunjuk ke memory yang SUDAH
+DIHAPUS (free'd). Mengakses dangling pointer adalah PERILAKU TIDAK
+TERDEFINISI — bisa crash, bisa hasil aneh, bisa tampak normal!
+
+    /* SALAH: menggunakan pointer setelah free() */
+    int *ptr = (int *)malloc(sizeof(int));
+    *ptr = 42;
+    free(ptr);
+    printf("%d\n", *ptr);  /* PERILAKU TIDAK TERDEFINISI! */
+
+    /* BENAR: set pointer ke NULL setelah free() */
+    int *ptr = (int *)malloc(sizeof(int));
+    *ptr = 42;
+    free(ptr);
+    ptr = NULL;  /* Sekarang aman — tidak bisa diakses */
+
+    /* Cek NULL sebelum mengakses */
+    if (ptr != NULL) {
+        printf("%d\n", *ptr);  /* Tidak akan dieksekusi */
+    }
+
+
+4. MEMORY LEAK (KEBOCORAN MEMORY)
+-----------------------------------------------------------------------
+
+Memory leak terjadi ketika kamu MENGALOKASIKAN memory dengan malloc()
+tapi TIDAK PERNAH membebaskannya dengan free(). Memory yang "bocor"
+ini tidak bisa digunakan lagi sampai program berakhir!
+
+    /* SALAH: memory tidak pernah di-free! */
+    void proses(void)
+    {
+        int *data = (int *)malloc(100 * sizeof(int));
+        /* ... gunakan data ... */
+        /* LUPA free(data)! Setiap kali fungsi ini dipanggil,
+           400 byte memory bocor! */
+    }
+
+    /* BENAR: selalu free() setelah selesai */
+    void proses(void)
+    {
+        int *data = (int *)malloc(100 * sizeof(int));
+        if (data == NULL) {
+            return;  /* Gagal alokasi */
+        }
+        /* ... gunakan data ... */
+        free(data);
+        data = NULL;
+    }
+
+
+5. VARIABEL YANG TIDAK DIINISIALISASI
+-----------------------------------------------------------------------
+
+Di bahasa C, variabel LOKAL yang tidak diinisialisasi akan berisi
+SAMPAH (garbage value) — nilai acak dari memory! Jangan pernah
+menggunakan variabel sebelum memberinya nilai!
+
+    /* SALAH: variabel belum diinisialisasi */
+    int jumlah;       /* Berisi sampah! */
+    printf("%d\n", jumlah);  /* Output: angka acak! */
+
+    int hasil;
+    if (kondisi) {
+        hasil = 100;
+    }
+    printf("%d\n", hasil);  /* Kalau kondisi salah, hasil = sampah! */
+
+    /* BENAR: inisialisasi selalu! */
+    int jumlah = 0;         /* Inisialisasi ke 0 */
+    int hasil = 0;          /* Inisialisasi ke 0 */
+    if (kondisi) {
+        hasil = 100;
+    }
+    printf("%d\n", hasil);  /* Selalu terdefinisi */
+
+
+6. MENGGUNAKAN = DALAMSTEAD OF == (PENUGASAN BUKAN PERBANDINGAN)
+-----------------------------------------------------------------------
+
+Ini kesalahan KLASIK yang bahkan programmer berpengalaman pun
+pernah membuatnya! Menggunakan = (penugasan) padahal yang dimaksud
+== (perbandingan)!
+
+    /* SALAH: ini PENUGASAN, bukan perbandingan! */
+    int x = 5;
+    if (x = 10) {        /* x DIBERI nilai 10, selalu true! */
+        printf("Selalu dicetak!\n");
+    }
+
+    /* BENAR: gunakan == untuk perbandingan */
+    int x = 5;
+    if (x == 10) {       /* Apakah x sama dengan 10? */
+        printf("Tidak akan dicetak\n");
+    }
+
+    /* TIPS: tulis konstanta di SEBELAH KIRI (Yoda condition) */
+    if (10 == x) {       /* Kalau salah tulis =, compiler akan error */
+        /* ... */
+    }
+    /* if (10 = x) --> ERROR! Tidak bisa assign ke konstanta */
+
+
+7. LUPA break DALAM switch
+-----------------------------------------------------------------------
+
+Kalau kamu lupa menulis break di dalam switch, eksekusi akan
+JATUH (fall-through) ke case berikutnya!
+
+    /* SALAH: lupa break! */
+    int hari = 2;
+    switch (hari) {
+        case 1: printf("Senin\n");
+        case 2: printf("Selasa\n");   /* Tidak ada break! */
+        case 3: printf("Rabu\n");     /* Jatuh ke sini juga! */
+        default: printf("Lainnya\n"); /* Dan ke sini juga! */
+    }
+    /* Output: Selasa\nRabu\nLainnya\n  (BUKAN hanya Selasa!) */
+
+    /* BENAR: selalu pakai break */
+    int hari = 2;
+    switch (hari) {
+        case 1:
+            printf("Senin\n");
+            break;
+        case 2:
+            printf("Selasa\n");
+            break;
+        case 3:
+            printf("Rabu\n");
+            break;
+        default:
+            printf("Lainnya\n");
+            break;
+    }
+    /* Output: Selasa  (Benar!) */
+
+
+8. ARRAY OUT OF BOUNDS (DI LUAR BATAS)
+-----------------------------------------------------------------------
+
+Mengakses indeks array yang di LUAR batas yang valid adalah
+PERILAKU TIDAK TERDEFINISI — bisa crash, bisa hasil salah, bisa
+merusak data lain!
+
+    /* SALAH: mengakses indeks di luar batas */
+    int arr[5] = { 10, 20, 30, 40, 50 };
+    printf("%d\n", arr[5]);   /* Indeks 5 TIDAK VALID! (0-4 saja) */
+    printf("%d\n", arr[-1]);  /* Indeks negatif? NGGAK! */
+
+    /* BENAR: selalu cek batas */
+    #define UKURAN 5
+    int arr[UKURAN] = { 10, 20, 30, 40, 50 };
+    int indeks = 5;
+
+    if (indeks >= 0 && indeks < UKURAN) {
+        printf("%d\n", arr[indeks]);  /* Aman! */
+    } else {
+        printf("Indeks di luar batas!\n");
+    }
+
+
+9. STRING TANPA NULL TERMINATOR
+-----------------------------------------------------------------------
+
+String dalam C HARUS diakhiri dengan karakter NULL ('\0'). Tanpa
+null terminator, fungsi string seperti strlen(), strcpy(), dan
+printf("%s") akan terus membaca memory sampai menemukan '\0' —
+yang bisa jadi sangat JAUH dari yang kamu inginkan!
+
+    /* SALAH: tidak ada null terminator */
+    char str[5] = { 'H', 'e', 'l', 'l', 'o' };  /* Tidak ada '\0'! */
+    printf("%s\n", str);  /* Perilaku tidak terdefinisi! */
+
+    /* BENAR: sisipkan ruang untuk null terminator */
+    char str[6] = { 'H', 'e', 'l', 'l', 'o', '\0' };
+    printf("%s\n", str);  /* "Hello" — aman! */
+
+    /* ATAU lebih mudah: */
+    char str[] = "Hello";  /* Compiler tambahkan '\0' otomatis */
+
+
+10. INTEGER OVERFLOW (LUAPAN BILANGAN BULAT)
+-----------------------------------------------------------------------
+
+Setiap tipe integer punya BATASAN. Kalau nilainya melebihi batasan,
+hasilnya akan "melimpah" (overflow) ke nilai yang SALAH!
+
+    /* SALAH: integer overflow! */
+    int a = 2147483647;  /* Nilai maksimum int (biasanya) */
+    int b = a + 1;       /* Overflow! b menjadi negatif! */
+    printf("%d\n", b);   /* Output: -2147483648 (SALAH!) */
+
+    /* BENAR: periksa sebelum operasi */
+    int a = 2147483647;
+    if (a < INT_MAX) {    /* Perlu #include <limits.h> */
+        int b = a + 1;
+    } else {
+        printf("Overflow terdeteksi!\n");
+    }
+
+    /* ATAU gunakan tipe yang lebih besar */
+    long c = (long)a + 1;  /* Masih aman untuk nilai besar */
+    printf("%ld\n", c);     /* 2147483648 (Benar!) */
+
+
+TABEL RINGKASAN KESALAHAN UMUM
+-----------------------------------------------------------------------
+
+    No  Kesalahan              Contoh               Perbaikan
+    --- ---------------------- -------------------- ------------------
+    1   Off-by-one             i <= N               i < N
+    2   Buffer overflow        scanf("%s",buf)      scanf("%Ns",buf)
+    3   Dangling pointer       free(p); *p;         p=NULL setelah free
+    4   Memory leak            malloc tanpa free    Selalu free()
+    5   Uninitialized var      int x; use x         int x = 0;
+    6   = vs ==                if (x = 5)           if (x == 5)
+    7   Lupa break switch      case tanpa break     Selalu break
+    8   Array out of bounds    arr[N]               arr[N-1]
+    9   No null terminator     char[5]="Hello"      char[6]="Hello"
+    10  Integer overflow       INT_MAX + 1          Cek batas dulu
+
+
+=======================================================================
+20.4  MENGGUNAKAN DEBUGGER (GDB)
+=======================================================================
+
+Kalau printf debugging seperti meninggalkan penanda di lokasi
+kejadian, maka menggunakan DEBUGGER seperti memiliki KEMAMPUAN
+MENGHENTIKAN WAKTU! Dengan debugger, kamu bisa:
+
+  - MENGHENTIKAN program di BARIS MANAPUN yang kamu mau
+  - MELIHAT nilai variabel pada SAAT ITU JUGA
+  - MENJALANKAN program SATU BARIS PER SATU BARIS
+  - MELIHAT urutan pemanggilan fungsi (call stack)
+  - MEMERIKSA memory secara langsung
+
+GDB (GNU Debugger) adalah debugger yang PALING populer untuk
+program C di sistem operasi Linux/Unix. GDB gratis dan SANGAT
+KUAT!
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Debugger itu seperti KACAMATA SINAR-X!                       |
+|                                                               |
+|  Bayangkan kamu punya kacamata ajaib yang bisa:               |
+|                                                               |
+|  - MENGHENTIKAN waktu — semuanya berhenti, kamu bisa          |
+|    melihat sekeliling dengan tenang                            |
+|  - MELIHAT di dalam benda — kamu bisa lihat isi               |
+|    variabel yang tersembunyi                                  |
+|  - MEMUTAR ULANG — kamu bisa lihat langkah-langkah            |
+|    yang sudah terjadi                                         |
+|  - MELIHAT RENTETAN — kamu bisa lihat siapa yang              |
+|    memanggil siapa                                            |
+|                                                               |
+|  Itulah GDB! Dia memberimu kekuatan SUPER untuk               |
+|  melihat ke DALAM programmu yang sedang berjalan,             |
+|  menghentikannya kapan saja, dan memeriksa                    |
+|  segalanya dengan detail!                                     |
++---------------------------------------------------------------+
+
+
+A. MENGOMPILE DENGAN FLAG -g
+-----------------------------------------------------------------------
+
+Sebelum bisa menggunakan GDB, kamu HARUS mengompilasi programmu
+dengan flag -g. Flag ini menyisipkan INFORMASI DEBUG ke dalam
+file executable — nomor baris, nama variabel, dan sebagainya.
+
+    /* Tanpa info debug — GDB tidak bisa bekerja optimal */
+    gcc -o program program.c
+
+    /* Dengan info debug — GDB bisa menampilkan nomor baris,
+       nama variabel, dan lainnya */
+    gcc -g -o program program.c
+
+    /* Disarankan: tambahkan juga -Wall untuk melihat semua
+       peringatan compiler */
+    gcc -g -Wall -o program program.c
+
+
+B. PERINTAH-PERINTAH DASAR GDB
+-----------------------------------------------------------------------
+
+Berikut adalah perintah GDB yang PALING PENTING untuk kamu ketahui:
+
+    Perintah     Singkat  Fungsi
+    -----------  ------  ----------------------------------------
+    run          r       Jalankan program dari awal
+    break        b       Tetapkan breakpoint (titik berhenti)
+    next         n       Jalankan baris berikutnya (tanpa masuk fungsi)
+    step         s       Jalankan baris berikutnya (masuk ke dalam fungsi)
+    print        p       Cetak nilai variabel
+    continue     c       Lanjutkan eksekusi sampai breakpoint berikutnya
+    list         l       Tampilkan kode sumber di sekitar baris saat ini
+    backtrace    bt      Tampilkan call stack (jejak pemanggilan)
+    watch        w       Berhenti ketika variabel berubah nilai
+    quit         q       Keluar dari GDB
+
+
+C. SESI DEBUGGING LENGKAP
+-----------------------------------------------------------------------
+
+Mari kita debug program yang memiliki BUG:
+
+    /* File: bug_program.c */
+    #include <stdio.h>
+
+    int hitung_rata(int arr[], int ukuran)
+    {
+        int i;
+        int total = 0;
+
+        for (i = 0; i <= ukuran; i++) {  /* BUG: <= seharusnya < */
+            total += arr[i];
+        }
+
+        return total / ukuran;
+    }
+
+    int main(void)
+    {
+        int nilai[] = { 80, 90, 70, 85, 95 };
+        int rata;
+
+        rata = hitung_rata(nilai, 5);
+        printf("Rata-rata: %d\n", rata);
+
+        return 0;
+    }
+
+Sesi debugging dengan GDB:
+
+    $ gcc -g -Wall -o bug_program bug_program.c
+    $ gdb bug_program
+
+    (gdb) break main           /* Tetapkan breakpoint di main */
+    Breakpoint 1 at 0x...: file bug_program.c, line 14.
+
+    (gdb) run                  /* Jalankan program */
+    Starting program: ./bug_program
+    Breakpoint 1, main() at bug_program.c:14
+    14          int nilai[] = { 80, 90, 70, 85, 95 };
+
+    (gdb) next                 /* Jalankan baris berikutnya */
+    16          rata = hitung_rata(nilai, 5);
+
+    (gdb) step                 /* Masuk ke dalam fungsi hitung_rata */
+    hitung_rata(arr=0x..., ukuran=5) at bug_program.c:7
+    7           int total = 0;
+
+    (gdb) next
+    9           for (i = 0; i <= ukuran; i++) {
+
+    (gdb) break 9              /* Breakpoint di dalam loop */
+    Breakpoint 2 at 0x...: file bug_program.c, line 9.
+
+    (gdb) continue             /* Lanjutkan sampai breakpoint */
+    Breakpoint 2, hitung_rata(...) at bug_program.c:9
+    9               for (i = 0; i <= ukuran; i++) {
+
+    (gdb) print i              /* Lihat nilai i */
+    $1 = 0
+
+    (gdb) print arr[0]         /* Lihat elemen pertama array */
+    $2 = 80
+
+    (gdb) continue             /* Lanjutkan beberapa kali... */
+
+    /* ... saat i = 5 ... */
+
+    (gdb) print i
+    $3 = 5
+
+    (gdb) print arr[5]         /* INI DILUAR BATAS! arr[5] tidak ada! */
+    $4 = 134513926             /* Nilai sampah! */
+
+    /* KETEMU BUGNYA! i <= ukuran seharusnya i < ukuran */
+
+    (gdb) quit                 /* Keluar dari GDB */
+    $
+
+Dari sesi debugging di atas, kita MENEMUKAN bug-nya: kondisi
+loop i <= ukuran seharusnya i < ukuran (off-by-one error!).
+arr[5] berisi NILAI SAMPAH karena indeks 5 di luar batas array!
+
+TANPA debugger, bug seperti ini bisa memakan JAMAN untuk ditemukan.
+Dengan GDB, kita menemukannya dalam HITUNGAN MENIT!
+
+
+D. BREAKPOINT DAN WATCHPOINT
+-----------------------------------------------------------------------
+
+BREAKPOINT membuat program BERHENTI di baris tertentu.
+WATCHPOINT membuat program berhenti ketika VARIABEL berubah nilai.
+
+    /* Breakpoint di baris tertentu */
+    (gdb) break 20              /* Berhenti di baris 20 */
+    (gdb) break hitung_rata     /* Berhenti di awal fungsi */
+    (gdb) break main.c:15       /* Berhenti di baris 15 file main.c */
+
+    /* Breakpoint bersyarat — berhenti hanya kalau kondisi true */
+    (gdb) break 20 if i == 5    /* Berhenti di baris 20 hanya jika i==5 */
+
+    /* Watchpoint — berhenti ketika variabel berubah */
+    (gdb) watch total           /* Berhenti setiap total berubah */
+
+    /* Lihat semua breakpoint */
+    (gdb) info breakpoints
+
+    /* Hapus breakpoint */
+    (gdb) delete 1              /* Hapus breakpoint nomor 1 */
+    (gdb) delete                /* Hapus semua breakpoint */
+
+
+E. BACKTRACE UNTUK CRASH
+-----------------------------------------------------------------------
+
+Kalau programmu CRASH (misalnya segmentation fault), GDB bisa
+menunjukkan DI MANA crash terjadi dan BAGAIMANA program sampai
+ke titik itu:
+
+    $ gdb ./program
+    (gdb) run
+    Program received signal SIGSEGV, Segmentation fault.
+    0x... in cari_node (head=0x0, target=10) at linked.c:25
+    25          while (head->data != target) {  /* CRASH! head NULL */
+
+    (gdb) backtrace             /* Lihat jejak pemanggilan */
+    #0  cari_node (head=0x0, target=10) at linked.c:25
+    #1  0x... in main () at main.c:42
+
+    (gdb) print head            /* Lihat nilai head */
+    $1 = (Node *) 0x0           /* head adalah NULL! */
+
+Dari backtrace, kita tahu:
+  - Crash terjadi di linked.c baris 25, dalam fungsi cari_node
+  - Fungsi cari_node dipanggil dari main() di main.c baris 42
+  - head adalah NULL, dan kita mencoba mengakses head->data
+
+Tanpa GDB, mencari penyebab segfault itu seperti MENCARI JARUM
+DI TAMAN! Dengan GDB, kita langsung tahu MASALAHNYA!
+
+
+F. TIPS MENGGUNAKAN GDB
+-----------------------------------------------------------------------
+
+  1. Selalu compile dengan -g sebelum debugging
+  2. Gunakan break untuk berhenti di area yang dicurigai
+  3. Gunakan step untuk masuk ke dalam fungsi
+  4. Gunakan next untuk melewati fungsi tanpa masuk
+  5. Gunakan print untuk memeriksa variabel
+  6. Gunakan backtrace saat program crash
+  7. Gunakan watch untuk memantau perubahan variabel
+  8. Gunakan continue untuk melanjutkan setelah berhenti
+
+GDB mungkin terasa MENAKUTKAN pada awalnya, tapi SEDIKIT
+LATIHAN akan membuatmu nyaman! Ini adalah KETERAMPILAN yang
+MEMBEDAKAN programmer pemula dari profesional!
+
+
+=======================================================================
+20.5  OPTIMASI KODE SEDERHANA
+=======================================================================
+
+OPTIMASI adalah proses membuat program berjalan LEBIH CEPAT atau
+menggunakan memory LEBIH SEDIKIT. Tapi ada satu PERATURAN EMAS:
+
+    "PREMATURE OPTIMIZATION IS THE ROOT OF ALL EVIL"
+    — Donald Knuth (ilmuwan komputer legendaris)
+
+Artinya: JANGAN mengoptimasi kode sebelum kode itu BENAR!
+Prioritas kamu harus selalu:
+  1. Pertama, buat kode yang BENAR (correct)
+  2. Kedua, buat kode yang JELAS (readable)
+  3. Ketiga, buat kode yang CEPAT (fast) — hanya kalau perlu!
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Optimasi kode itu seperti TUNE-UP MOBIL!                     |
+|                                                               |
+|  Bayangkan kamu punya mobil yang MESINNYA RUSAK:              |
+|  - Mobilnya TIDAK BISA JALAN sama sekali                      |
+|  - Kamu TIDAK BISA mengecat bodi, memoles ban, atau           |
+|    memasang spoiler sebelum mesinnya diperbaiki!               |
+|                                                               |
+|  Langkah yang BENAR:                                          |
+|  1. Perbaiki mesin dulu (buat kode yang BENAR)                |
+|  2. Pastikan mobil bisa jalan (TEST kode)                     |
+|  3. Baru tune-up supaya lebih cepat (OPTIMASI)                |
+|                                                               |
+|  Mengecat mobil yang mesinnya rusak itu SIA-SIA!              |
+|  Begitu juga mengoptimasi kode yang masih PENUH BUG —         |
+|  itu SIA-SIA dan membuang waktu!                              |
++---------------------------------------------------------------+
+
+
+A. MEMILIH ALGORITMA YANG TEPAT
+-----------------------------------------------------------------------
+
+Optimasi PALING BESAR datang dari memilih ALGORITMA yang tepat,
+bukan dari trik-trik kecil di kode. Perhatikan perbedaan:
+
+    /* ALGORITMA LAMBAT: Linear Search - O(n) */
+    int cari_linear(int arr[], int ukuran, int target)
+    {
+        int i;
+        for (i = 0; i < ukuran; i++) {
+            if (arr[i] == target) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    /* 1.000.000 data = 1.000.000 langkah terburuk */
+
+    /* ALGORITMA CEPAT: Binary Search - O(log n) */
+    int cari_biner(int arr[], int ukuran, int target)
+    {
+        int kiri = 0;
+        int kanan = ukuran - 1;
+
+        while (kiri <= kanan) {
+            int tengah = (kiri + kanan) / 2;
+            if (arr[tengah] == target) {
+                return tengah;
+            } else if (arr[tengah] < target) {
+                kiri = tengah + 1;
+            } else {
+                kanan = tengah - 1;
+            }
+        }
+        return -1;
+    }
+    /* 1.000.000 data = hanya 20 langkah terburuk! */
+
+PERBANDINGAN:
+
+    Jumlah Data    Linear Search    Binary Search
+    -----------    -------------    -------------
+    100            100 langkah      7 langkah
+    10.000         10.000 langkah   14 langkah
+    1.000.000      1.000.000        20 langkah
+    1.000.000.000  1.000.000.000    30 langkah
+
+Binary Search JAUH LEBIH CEPAT untuk data besar! Tapi INGAT:
+Binary Search hanya bekerja pada array yang SUDAH TERURUT!
+
+
+B. MENGURANGI KOMPUTASI YANG TIDAK PERLU
+-----------------------------------------------------------------------
+
+Seringkali, kita melakukan perhitungan yang SAMA berulang-ulang
+di dalam loop. Ini membuang WAKTU!
+
+    /* LAMBAT: perhitungan di dalam loop */
+    int i;
+    for (i = 0; i < strlen(str); i++) {   /* strlen dipanggil ULANG */
+        /* ... */                           /* setiap iterasi!        */
+    }
+
+    /* CEPAT: hitung sekali, simpan di variabel */
+    int i;
+    size_t len = strlen(str);              /* Hitung SEKALI saja */
+    for (i = 0; i < (int)len; i++) {
+        /* ... */
+    }
+
+    /* LAMBAT: perhitungan berulang */
+    double y;
+    for (i = 0; i < n; i++) {
+        y = arr[i] * 3.14159 * 3.14159;   /* 3.14159*3.14159 dihitung ulang! */
+    }
+
+    /* CEPAT: konstanta dihitung sekali */
+    #define PI_SQUARED (3.14159 * 3.14159)
+    double y;
+    for (i = 0; i < n; i++) {
+        y = arr[i] * PI_SQUARED;           /* Tidak ada perhitungan ulang */
+    }
+
+
+C. OPTIMASI LOOP DASAR
+-----------------------------------------------------------------------
+
+Beberapa tips sederhana untuk mengoptimasi loop:
+
+    /* 1. Pindahkan kode yang tidak berubah ke LUAR loop */
+    /* LAMBAT */
+    for (i = 0; i < n; i++) {
+        double faktor = a * b;  /* a dan b tidak berubah! */
+        hasil[i] = data[i] * faktor;
+    }
+    /* CEPAT */
+    double faktor = a * b;
+    for (i = 0; i < n; i++) {
+        hasil[i] = data[i] * faktor;
+    }
+
+    /* 2. Gunakan increment/decrement yang lebih sederhana */
+    /* LAMBAT */
+    for (i = 0; i < n; i++) {
+        /* ... */
+    }
+    /* CEPAT (sedikit lebih cepat di beberapa arsitektur) */
+    for (i = n - 1; i >= 0; i--) {
+        /* ... */
+    }
+
+    /* 3. Loop unrolling sederhana (untuk loop yang sangat kritis) */
+    /* LAMBAT */
+    for (i = 0; i < 100; i++) {
+        sum += arr[i];
+    }
+    /* CEPAT */
+    for (i = 0; i < 100; i += 4) {
+        sum += arr[i];
+        sum += arr[i + 1];
+        sum += arr[i + 2];
+        sum += arr[i + 3];
+    }
+
+
+D. FLAG OPTIMASI COMPILER
+-----------------------------------------------------------------------
+
+Compiler GCC menyediakan beberapa LEVEL OPTIMASI yang bisa
+diaktifkan dengan flag:
+
+    Flag   Nama            Keterangan
+    ----   -----------     ----------------------------------------
+    -O0    Tanpa optimasi  Default — mudah debugging
+    -O1    Optimasi dasar  Lebih cepat, masih bisa debug
+    -O2    Optimasi penuh  Cepat, ukuran tetap reasonable
+    -O3    Optimasi agresif Paling cepat, bisa memperbesar ukuran
+    -Os    Optimasi ukuran Meminimalkan ukuran executable
+
+    /* Penggunaan: */
+    gcc -O0 -g -o program_debug program.c    /* Untuk debugging */
+    gcc -O2 -o program_release program.c     /* Untuk rilis */
+    gcc -O3 -o program_fast program.c        /* Untuk performa max */
+
+PERINGATAN: Optimasi level tinggi (-O3) kadang bisa membuat
+debugging LEBIH SULIT karena compiler mengubah urutan kode!
+Jadi selalu debug dengan -O0 dulu, baru optimasi kemudian.
+
+
+E. PROFILING DASAR (MENEMUKAN BOTTLENECK)
+-----------------------------------------------------------------------
+
+Sebelum mengoptimasi, kamu harus TAHU BAGIAN MANA yang lambat!
+Proses ini disebut PROFILING. Di Linux, kamu bisa menggunakan
+gprof untuk profiling:
+
+    /* Langkah 1: Compile dengan flag profiling */
+    gcc -pg -o program program.c
+
+    /* Langkah 2: Jalankan program — ini menghasilkan file gmon.out */
+    ./program
+
+    /* Langkah 3: Analisis hasil profiling */
+    gprof program gmon.out > analisis.txt
+
+Output gprof akan menunjukkan:
+  - Fungsi mana yang paling BANYAK memakan waktu
+  - Berapa kali setiap fungsi dipanggil
+  - Waktu rata-rata per pemanggilan
+
+Aturan praktis: OPTIMASI HANYA fungsi yang paling banyak
+memakan waktu (bottleneck). Mengoptimasi fungsi yang hanya
+dipanggil sekali dan memakan 0.01% waktu itu SIA-SIA!
+
+
+F. KAPAN TIDAK BOLEH OPTIMASI
+-----------------------------------------------------------------------
+
+JANGAN optimasi kalau:
+
+  1. Program sudah CUKUP CEPAT untuk kebutuhanmu
+  2. Program masih PENUH BUG — perbaiki dulu!
+  3. Kamu BELUM melakukan profiling — kamu tidak tahu bagian mana
+     yang perlu dioptimasi
+  4. Optimasi membuat kode JADI SUSAH DIBACA — keterbacaan
+     lebih penting dari kecepatan kecil
+  5. Kamu mengoptimasi bagian yang BUKAN bottleneck
+
+Ingat: kode yang BENAR dan JELAS selalu lebih berharga daripada
+kode yang CEPAT tapi SALAH atau SUSAH DIBACA!
+
+
+=======================================================================
+20.6  CONTOH PROYEK: KALKULATOR SEDERHANA
+=======================================================================
+
+Sekarang saatnya kita mengaplikasikan SEMUA yang sudah kamu
+pelajari dalam satu proyek nyata! Kita akan membuat KALKULATOR
+SEDERHANA yang:
+
+  - Mendukung operasi +, -, *, /, %
+  - Memiliki menu interaktif
+  - Menangani error (pembagian dengan nol, dll.)
+  - Mendukung argumen baris perintah
+  - Multi-file (terpisah antara logika dan tampilan)
+  - Coding style yang BAIK
+
+Struktur file:
+
+    kalkulator/
+      |-- kalkulator.h      /* Header file — deklarasi */
+      |-- kalkulator.c      /* Logika kalkulator */
+      |-- main.c            /* Program utama dan menu */
+      |-- Makefile          /* Build script */
+
+
+A. FILE HEADER: kalkulator.h
+-----------------------------------------------------------------------
+
+    /*
+     * kalkulator.h - Header untuk kalkulator sederhana
+     *
+     * Deklarasi fungsi-fungsi dan konstanta kalkulator
+     */
+
+    #ifndef KALKULATOR_H
+    #define KALKULATOR_H
+
+    /* Konstanta */
+    #define VERSI "1.0"
+    #define MAKS_INPUT 256
+
+    /* Tipe operasi */
+    typedef enum {
+        OP_TAMBAH = 0,
+        OP_KURANG = 1,
+        OP_KALI   = 2,
+        OP_BAGI   = 3,
+        OP_MODULO = 4,
+        OP_INVALID = -1
+    } Operasi;
+
+    /* Deklarasi fungsi */
+    double hitung(Operasi op, double a, double b);
+    Operasi konversi_ke_operasi(char simbol);
+    void tampilkan_bantuan(const char *nama_program);
+    void tampilkan_menu(void);
+
+    #endif /* KALKULATOR_H */
+
+
+B. FILE LOGIKA: kalkulator.c
+-----------------------------------------------------------------------
+
+    /*
+     * kalkulator.c - Implementasi logika kalkulator
+     */
+
+    #include <stdio.h>
+    #include "kalkulator.h"
+
+    /*
+     * hitung - Melakukan operasi matematika
+     *
+     * Parameter:
+     *   op - jenis operasi
+     *   a  - operand pertama
+     *   b  - operand kedua
+     *
+     * Return: hasil perhitungan, atau 0.0 jika error
+     */
+    double hitung(Operasi op, double a, double b)
+    {
+        switch (op) {
+            case OP_TAMBAH:
+                return a + b;
+            case OP_KURANG:
+                return a - b;
+            case OP_KALI:
+                return a * b;
+            case OP_BAGI:
+                if (b == 0.0) {
+                    fprintf(stderr, "Error: Pembagian dengan nol!\n");
+                    return 0.0;
+                }
+                return a / b;
+            case OP_MODULO:
+                if (b == 0.0) {
+                    fprintf(stderr, "Error: Modulo dengan nol!\n");
+                    return 0.0;
+                }
+                return (double)((int)a % (int)b);
+            default:
+                fprintf(stderr, "Error: Operasi tidak valid!\n");
+                return 0.0;
+        }
+    }
+
+    /*
+     * konversi_ke_operasi - Mengubah simbol ke tipe Operasi
+     *
+     * Parameter: simbol - karakter operasi (+, -, *, /, %)
+     * Return: tipe Operasi yang sesuai
+     */
+    Operasi konversi_ke_operasi(char simbol)
+    {
+        switch (simbol) {
+            case '+': return OP_TAMBAH;
+            case '-': return OP_KURANG;
+            case '*': return OP_KALI;
+            case '/': return OP_BAGI;
+            case '%': return OP_MODULO;
+            default:  return OP_INVALID;
+        }
+    }
+
+
+C. FILE UTAMA: main.c
+-----------------------------------------------------------------------
+
+    /*
+     * main.c - Program utama kalkulator
+     */
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include "kalkulator.h"
+
+    /* Tampilkan bantuan */
+    void tampilkan_bantuan(const char *nama_program)
+    {
+        printf("Penggunaan: %s [OPSI]\n", nama_program);
+        printf("\nOpsi:\n");
+        printf("  -h, --help     Tampilkan bantuan ini\n");
+        printf("  -v, --version  Tampilkan versi\n");
+        printf("  -e EXPR        Evaluasi ekspresi (contoh: -e \"5+3\")\n");
+        printf("\nTanpa opsi: menjalankan mode interaktif\n");
+    }
+
+    /* Tampilkan menu */
+    void tampilkan_menu(void)
+    {
+        printf("\n");
+        printf("======================================\n");
+        printf("     KALKULATOR SEDERHANA v%s\n", VERSI);
+        printf("======================================\n");
+        printf("  + : Penjumlahan\n");
+        printf("  - : Pengurangan\n");
+        printf("  * : Perkalian\n");
+        printf("  / : Pembagian\n");
+        printf("  %% : Modulo\n");
+        printf("  q : Keluar\n");
+        printf("======================================\n");
+    }
+
+    /* Mode interaktif */
+    void mode_interaktif(void)
+    {
+        char simbol;
+        double a, b, hasil;
+        int selesai = 0;
+
+        tampilkan_menu();
+
+        while (!selesai) {
+            printf("\nPilih operasi (+ - * / %% q): ");
+            scanf(" %c", &simbol);
+
+            if (simbol == 'q' || simbol == 'Q') {
+                printf("Terima kasih telah menggunakan kalkulator!\n");
+                selesai = 1;
+                continue;
+            }
+
+            if (konversi_ke_operasi(simbol) == OP_INVALID) {
+                printf("Operasi tidak valid! Coba lagi.\n");
+                continue;
+            }
+
+            printf("Masukkan angka pertama: ");
+            scanf("%lf", &a);
+            printf("Masukkan angka kedua: ");
+            scanf("%lf", &b);
+
+            hasil = hitung(konversi_ke_operasi(simbol), a, b);
+
+            if (konversi_ke_operasi(simbol) != OP_INVALID) {
+                printf("Hasil: %.2lf %c %.2lf = %.2lf\n",
+                       a, simbol, b, hasil);
+            }
+        }
+    }
+
+    /* Evaluasi ekspresi dari command line (sederhana) */
+    int evaluasi_ekspresi(const char *expr)
+    {
+        double a, b, hasil;
+        char simbol;
+        Operasi op;
+
+        if (sscanf(expr, "%lf%c%lf", &a, &simbol, &b) != 3) {
+            fprintf(stderr, "Format salah! Contoh: 5+3 atau 10/2\n");
+            return 1;
+        }
+
+        op = konversi_ke_operasi(simbol);
+        if (op == OP_INVALID) {
+            fprintf(stderr, "Operasi '%c' tidak dikenal!\n", simbol);
+            return 1;
+        }
+
+        hasil = hitung(op, a, b);
+        printf("%.2lf %c %.2lf = %.2lf\n", a, simbol, b, hasil);
+        return 0;
+    }
+
+    /* Program utama */
+    int main(int argc, char *argv[])
+    {
+        int i;
+
+        /* Proses argumen baris perintah */
+        if (argc > 1) {
+            for (i = 1; i < argc; i++) {
+                if (strcmp(argv[i], "-h") == 0 ||
+                    strcmp(argv[i], "--help") == 0) {
+                    tampilkan_bantuan(argv[0]);
+                    return 0;
+                } else if (strcmp(argv[i], "-v") == 0 ||
+                           strcmp(argv[i], "--version") == 0) {
+                    printf("Kalkulator Sederhana v%s\n", VERSI);
+                    return 0;
+                } else if (strcmp(argv[i], "-e") == 0) {
+                    if (i + 1 < argc) {
+                        return evaluasi_ekspresi(argv[i + 1]);
+                    } else {
+                        fprintf(stderr, "Error: -e membutuhkan ekspresi!\n");
+                        return 1;
+                    }
+                }
+            }
+        }
+
+        /* Tidak ada argumen — mode interaktif */
+        mode_interaktif();
+        return 0;
+    }
+
+
+D. MAKEFILE
+-----------------------------------------------------------------------
+
+    # Makefile untuk Kalkulator Sederhana
+
+    CC = gcc
+    CFLAGS = -Wall -Wextra -ansi -pedantic
+    TARGET = kalkulator
+    OBJS = main.o kalkulator.o
+
+    all: $(TARGET)
+
+    $(TARGET): $(OBJS)
+        $(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+
+    main.o: main.c kalkulator.h
+        $(CC) $(CFLAGS) -c main.c
+
+    kalkulator.o: kalkulator.c kalkulator.h
+        $(CC) $(CFLAGS) -c kalkulator.c
+
+    clean:
+        rm -f $(OBJS) $(TARGET)
+
+    debug: CFLAGS += -g -DDEBUG
+    debug: clean all
+
+Cara mengompilasi dan menjalankan:
+
+    $ make                  # Compile
+    $ ./kalkulator          # Mode interaktif
+    $ ./kalkulator -h       # Tampilkan bantuan
+    $ ./kalcukator -e "5+3" # Evaluasi langsung
+    $ ./kalkulator -v       # Tampilkan versi
+
+
+=======================================================================
+20.7  CONTOH PROYEK: PROGRAM MANAJEMEN DATA MAHASISWA
+================================================================-------
+
+Sekarang kita naik level! Proyek ini lebih KOMPLEKS dan menunjukkan
+bagaimana SEMUA konsep dalam buku ini bekerja bersama:
+
+  - STRUCT untuk menyimpan data mahasiswa
+  - LINKED LIST untuk penyimpanan dinamis
+  - FILE I/O untuk menyimpan/memuat data
+  - SEARCH dan SORT untuk pencarian dan pengurutan
+  - MENU interaktif
+  - ERROR HANDLING yang lengkap
+
+
+A. HEADER FILE: mahasiswa.h
+-----------------------------------------------------------------------
+
+    /*
+     * mahasiswa.h - Header program manajemen data mahasiswa
+     */
+
+    #ifndef MAHASISWA_H
+    #define MAHASISWA_H
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    /* Konstanta */
+    #define MAKS_NAMA     50
+    #define MAKS_NIM      20
+    #define MAKS_JURUSAN  30
+    #define FILE_DEFAULT  "data_mahasiswa.dat"
+    #define VERSI_PROGRAM "1.0"
+
+    /* Struktur data mahasiswa */
+    typedef struct {
+        char nim[MAKS_NIM];
+        char nama[MAKS_NAMA];
+        char jurusan[MAKS_JURUSAN];
+        float ipk;
+    } DataMahasiswa;
+
+    /* Node linked list */
+    typedef struct MahasiswaNode {
+        DataMahasiswa data;
+        struct MahasiswaNode *next;
+    } MahasiswaNode;
+
+    /* Daftar mahasiswa (linked list wrapper) */
+    typedef struct {
+        MahasiswaNode *head;
+        int jumlah;
+    } DaftarMahasiswa;
+
+    /* Deklarasi fungsi */
+
+    /* Inisialisasi dan cleanup */
+    void daftar_init(DaftarMahasiswa *daftar);
+    void daftar_hapus_semua(DaftarMahasiswa *daftar);
+
+    /* Operasi CRUD */
+    int  daftar_tambah(DaftarMahasiswa *daftar, DataMahasiswa mhs);
+    int  daftar_hapus_nim(DaftarMahasiswa *daftar, const char *nim);
+    MahasiswaNode *daftar_cari_nim(DaftarMahasiswa *daftar,
+                                   const char *nim);
+    void daftar_tampilkan_semua(DaftarMahasiswa *daftar);
+
+    /* Sorting */
+    void daftar_sort_nim(DaftarMahasiswa *daftar);
+    void daftar_sort_nama(DaftarMahasiswa *daftar);
+    void daftar_sort_ipk(DaftarMahasiswa *daftar);
+
+    /* File I/O */
+    int  daftar_simpan(DaftarMahasiswa *daftar, const char *nama_file);
+    int  daftar_muat(DaftarMahasiswa *daftar, const char *nama_file);
+
+    /* Utilitas */
+    int  input_mahasiswa(DataMahasiswa *mhs);
+    void tampilkan_mahasiswa(DataMahasiswa *mhs);
+
+    #endif /* MAHASISWA_H */
+
+
+B. IMPLEMENTASI: mahasiswa.c
+-----------------------------------------------------------------------
+
+    /*
+     * mahasiswa.c - Implementasi fungsi manajemen data mahasiswa
+     */
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include "mahasiswa.h"
+
+    /* ----- Inisialisasi dan Cleanup ----- */
+
+    void daftar_init(DaftarMahasiswa *daftar)
+    {
+        daftar->head = NULL;
+        daftar->jumlah = 0;
+    }
+
+    void daftar_hapus_semua(DaftarMahasiswa *daftar)
+    {
+        MahasiswaNode *current = daftar->head;
+        MahasiswaNode *temp;
+
+        while (current != NULL) {
+            temp = current;
+            current = current->next;
+            free(temp);
+        }
+
+        daftar->head = NULL;
+        daftar->jumlah = 0;
+    }
+
+    /* ----- Operasi CRUD ----- */
+
+    int daftar_tambah(DaftarMahasiswa *daftar, DataMahasiswa mhs)
+    {
+        MahasiswaNode *node_baru;
+        MahasiswaNode *current;
+
+        /* Cek NIM duplikat */
+        if (daftar_cari_nim(daftar, mhs.nim) != NULL) {
+            fprintf(stderr, "Error: NIM %s sudah ada!\n", mhs.nim);
+            return 0;  /* Gagal */
+        }
+
+        /* Alokasi node baru */
+        node_baru = (MahasiswaNode *)malloc(sizeof(MahasiswaNode));
+        if (node_baru == NULL) {
+            perror("malloc gagal");
+            return 0;
+        }
+
+        node_baru->data = mhs;
+        node_baru->next = NULL;
+
+        /* Sisipkan di akhir list */
+        if (daftar->head == NULL) {
+            daftar->head = node_baru;
+        } else {
+            current = daftar->head;
+            while (current->next != NULL) {
+                current = current->next;
+            }
+            current->next = node_baru;
+        }
+
+        daftar->jumlah++;
+        return 1;  /* Berhasil */
+    }
+
+    int daftar_hapus_nim(DaftarMahasiswa *daftar, const char *nim)
+    {
+        MahasiswaNode *current = daftar->head;
+        MahasiswaNode *prev = NULL;
+
+        while (current != NULL) {
+            if (strcmp(current->data.nim, nim) == 0) {
+                /* Ditemukan — hapus node */
+                if (prev == NULL) {
+                    daftar->head = current->next;
+                } else {
+                    prev->next = current->next;
+                }
+                free(current);
+                daftar->jumlah--;
+                return 1;  /* Berhasil dihapus */
+            }
+            prev = current;
+            current = current->next;
+        }
+
+        fprintf(stderr, "NIM %s tidak ditemukan!\n", nim);
+        return 0;  /* Tidak ditemukan */
+    }
+
+    MahasiswaNode *daftar_cari_nim(DaftarMahasiswa *daftar,
+                                    const char *nim)
+    {
+        MahasiswaNode *current = daftar->head;
+
+        while (current != NULL) {
+            if (strcmp(current->data.nim, nim) == 0) {
+                return current;  /* Ditemukan */
+            }
+            current = current->next;
+        }
+
+        return NULL;  /* Tidak ditemukan */
+    }
+
+    void daftar_tampilkan_semua(DaftarMahasiswa *daftar)
+    {
+        MahasiswaNode *current = daftar->head;
+
+        if (current == NULL) {
+            printf("Daftar mahasiswa kosong.\n");
+            return;
+        }
+
+        printf("\n");
+        printf("==== DAFTAR MAHASISWA (%d orang) ====\n", daftar->jumlah);
+        printf("-------------------------------------\n");
+
+        while (current != NULL) {
+            tampilkan_mahasiswa(&current->data);
+            current = current->next;
+        }
+    }
+
+    /* ----- Sorting (Bubble Sort pada linked list) ----- */
+
+    void daftar_sort_nim(DaftarMahasiswa *daftar)
+    {
+        MahasiswaNode *i, *j;
+        DataMahasiswa temp;
+
+        if (daftar->head == NULL || daftar->head->next == NULL) {
+            return;  /* Tidak perlu sort */
+        }
+
+        for (i = daftar->head; i->next != NULL; i = i->next) {
+            for (j = i->next; j != NULL; j = j->next) {
+                if (strcmp(i->data.nim, j->data.nim) > 0) {
+                    /* Tukar data (bukan node!) */
+                    temp = i->data;
+                    i->data = j->data;
+                    j->data = temp;
+                }
+            }
+        }
+        printf("Diurutkan berdasarkan NIM.\n");
+    }
+
+    void daftar_sort_nama(DaftarMahasiswa *daftar)
+    {
+        MahasiswaNode *i, *j;
+        DataMahasiswa temp;
+
+        if (daftar->head == NULL || daftar->head->next == NULL) {
+            return;
+        }
+
+        for (i = daftar->head; i->next != NULL; i = i->next) {
+            for (j = i->next; j != NULL; j = j->next) {
+                if (strcmp(i->data.nama, j->data.nama) > 0) {
+                    temp = i->data;
+                    i->data = j->data;
+                    j->data = temp;
+                }
+            }
+        }
+        printf("Diurutkan berdasarkan Nama.\n");
+    }
+
+    void daftar_sort_ipk(DaftarMahasiswa *daftar)
+    {
+        MahasiswaNode *i, *j;
+        DataMahasiswa temp;
+
+        if (daftar->head == NULL || daftar->head->next == NULL) {
+            return;
+        }
+
+        for (i = daftar->head; i->next != NULL; i = i->next) {
+            for (j = i->next; j != NULL; j = j->next) {
+                if (i->data.ipk < j->data.ipk) {  /* Descending */
+                    temp = i->data;
+                    i->data = j->data;
+                    j->data = temp;
+                }
+            }
+        }
+        printf("Diurutkan berdasarkan IPK (tertinggi dulu).\n");
+    }
+
+    /* ----- File I/O ----- */
+
+    int daftar_simpan(DaftarMahasiswa *daftar, const char *nama_file)
+    {
+        FILE *fp;
+        MahasiswaNode *current;
+
+        fp = fopen(nama_file, "w");
+        if (fp == NULL) {
+            perror("Gagal membuka file untuk menyimpan");
+            return 0;
+        }
+
+        current = daftar->head;
+        while (current != NULL) {
+            fprintf(fp, "%s|%s|%s|%.2f\n",
+                    current->data.nim,
+                    current->data.nama,
+                    current->data.jurusan,
+                    current->data.ipk);
+            current = current->next;
+        }
+
+        fclose(fp);
+        printf("Data berhasil disimpan ke %s (%d mahasiswa)\n",
+               nama_file, daftar->jumlah);
+        return 1;
+    }
+
+    int daftar_muat(DaftarMahasiswa *daftar, const char *nama_file)
+    {
+        FILE *fp;
+        DataMahasiswa mhs;
+        int jumlah_dimuat = 0;
+
+        fp = fopen(nama_file, "r");
+        if (fp == NULL) {
+            /* File belum ada — bukan error, daftar kosong */
+            return 0;
+        }
+
+        while (fscanf(fp, "%19[^|]|%49[^|]|%29[^|]|%f\n",
+                      mhs.nim, mhs.nama, mhs.jurusan,
+                      &mhs.ipk) == 4) {
+            if (daftar_tambah(daftar, mhs)) {
+                jumlah_dimuat++;
+            }
+        }
+
+        fclose(fp);
+        printf("Data dimuat dari %s (%d mahasiswa)\n",
+               nama_file, jumlah_dimuat);
+        return 1;
+    }
+
+    /* ----- Utilitas ----- */
+
+    int input_mahasiswa(DataMahasiswa *mhs)
+    {
+        printf("NIM    : ");
+        scanf("%19s", mhs->nim);
+
+        printf("Nama   : ");
+        /* Bersihkan buffer stdin terlebih dahulu */
+        while (getchar() != '\n') { /* kosong */ }
+        fgets(mhs->nama, MAKS_NAMA, stdin);
+        /* Hapus newline di akhir */
+        {
+            size_t len = strlen(mhs->nama);
+            if (len > 0 && mhs->nama[len - 1] == '\n') {
+                mhs->nama[len - 1] = '\0';
+            }
+        }
+
+        printf("Jurusan: ");
+        fgets(mhs->jurusan, MAKS_JURUSAN, stdin);
+        {
+            size_t len = strlen(mhs->jurusan);
+            if (len > 0 && mhs->jurusan[len - 1] == '\n') {
+                mhs->jurusan[len - 1] = '\0';
+            }
+        }
+
+        printf("IPK    : ");
+        scanf("%f", &mhs->ipk);
+
+        if (mhs->ipk < 0.0 || mhs->ipk > 4.0) {
+            fprintf(stderr, "IPK tidak valid! Harus 0.0 - 4.0\n");
+            return 0;
+        }
+
+        return 1;
+    }
+
+    void tampilkan_mahasiswa(DataMahasiswa *mhs)
+    {
+        printf("NIM     : %s\n", mhs->nim);
+        printf("Nama    : %s\n", mhs->nama);
+        printf("Jurusan : %s\n", mhs->jurusan);
+        printf("IPK     : %.2f\n", mhs->ipk);
+        printf("-------------------------------------\n");
+    }
+
+
+C. PROGRAM UTAMA: main_mahasiswa.c
+-----------------------------------------------------------------------
+
+    /*
+     * main_mahasiswa.c - Program utama manajemen data mahasiswa
+     */
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include "mahasiswa.h"
+
+    void tampilkan_menu(void)
+    {
+        printf("\n");
+        printf("==========================================\n");
+        printf("  MANAJEMEN DATA MAHASISWA v%s\n", VERSI_PROGRAM);
+        printf("==========================================\n");
+        printf("  1. Tambah Mahasiswa\n");
+        printf("  2. Hapus Mahasiswa (by NIM)\n");
+        printf("  3. Cari Mahasiswa (by NIM)\n");
+        printf("  4. Tampilkan Semua\n");
+        printf("  5. Urutkan berdasarkan NIM\n");
+        printf("  6. Urutkan berdasarkan Nama\n");
+        printf("  7. Urutkan berdasarkan IPK\n");
+        printf("  8. Simpan Data ke File\n");
+        printf("  9. Muat Data dari File\n");
+        printf("  0. Keluar\n");
+        printf("==========================================\n");
+    }
+
+    int main(void)
+    {
+        DaftarMahasiswa daftar;
+        int pilihan;
+        DataMahasiswa mhs;
+        MahasiswaNode *ditemukan;
+        char nim_cari[MAKS_NIM];
+
+        /* Inisialisasi */
+        daftar_init(&daftar);
+
+        /* Coba muat data dari file default */
+        daftar_muat(&daftar, FILE_DEFAULT);
+
+        printf("Selamat datang di Program Manajemen Data Mahasiswa!\n");
+
+        do {
+            tampilkan_menu();
+            printf("Pilihan: ");
+            scanf("%d", &pilihan);
+
+            switch (pilihan) {
+                case 1:  /* Tambah */
+                    printf("\n--- Tambah Mahasiswa ---\n");
+                    if (input_mahasiswa(&mhs)) {
+                        if (daftar_tambah(&daftar, mhs)) {
+                            printf("Mahasiswa berhasil ditambahkan!\n");
+                        }
+                    }
+                    break;
+
+                case 2:  /* Hapus */
+                    printf("\n--- Hapus Mahasiswa ---\n");
+                    printf("Masukkan NIM: ");
+                    scanf("%19s", nim_cari);
+                    if (daftar_hapus_nim(&daftar, nim_cari)) {
+                        printf("Mahasiswa berhasil dihapus!\n");
+                    }
+                    break;
+
+                case 3:  /* Cari */
+                    printf("\n--- Cari Mahasiswa ---\n");
+                    printf("Masukkan NIM: ");
+                    scanf("%19s", nim_cari);
+                    ditemukan = daftar_cari_nim(&daftar, nim_cari);
+                    if (ditemukan != NULL) {
+                        printf("Ditemukan:\n");
+                        tampilkan_mahasiswa(&ditemukan->data);
+                    } else {
+                        printf("NIM %s tidak ditemukan!\n", nim_cari);
+                    }
+                    break;
+
+                case 4:  /* Tampilkan semua */
+                    daftar_tampilkan_semua(&daftar);
+                    break;
+
+                case 5:  /* Sort NIM */
+                    daftar_sort_nim(&daftar);
+                    break;
+
+                case 6:  /* Sort Nama */
+                    daftar_sort_nama(&daftar);
+                    break;
+
+                case 7:  /* Sort IPK */
+                    daftar_sort_ipk(&daftar);
+                    break;
+
+                case 8:  /* Simpan */
+                    daftar_simpan(&daftar, FILE_DEFAULT);
+                    break;
+
+                case 9:  /* Muat */
+                    daftar_hapus_semua(&daftar);
+                    daftar_muat(&daftar, FILE_DEFAULT);
+                    break;
+
+                case 0:  /* Keluar */
+                    /* Auto-save sebelum keluar */
+                    daftar_simpan(&daftar, FILE_DEFAULT);
+                    daftar_hapus_semua(&daftar);
+                    printf("Terima kasih! Data telah disimpan.\n");
+                    break;
+
+                default:
+                    printf("Pilihan tidak valid!\n");
+                    break;
+            }
+        } while (pilihan != 0);
+
+        return 0;
+    }
+
+Proyek ini menggabungkan HAMPIR SEMUA konsep dari buku ini:
+  - Variabel, tipe data, operator (Bab 1-4)
+  - Percabangan dan perulangan (Bab 5-6)
+  - Array dan string (Bab 7-8)
+  - Fungsi dan struct (Bab 9-11)
+  - Pointer dan memory dinamis (Bab 12-13)
+  - File I/O (Bab 14)
+  - Linked list (Bab 19)
+  - Sorting dan searching
+  - Error handling yang baik
+
+
+=======================================================================
+20.8  PROYEK TEXT EDITOR: VERSI FINAL (v1.5)
+=======================================================================
+
+Ini dia! VERSI FINAL dari Text Editor yang sudah kita kembangkan
+sejak Bab 15! Editor v1.5 adalah puncak dari semua kerja kerasmu.
+Di versi ini, kita akan:
+
+  - Membersihkan CODING STYLE sesuai Bab 20.1
+  - Menghapus semua DEBUG MACRO untuk rilis produksi
+  - Menambahkan pengecekan MEMORY LEAK
+  - Melengkapi ERROR HANDLING dengan perror()
+  - Menambahkan argumen baris perintah
+  - Finalisasi semua fitur
+
+PERJALANAN EDITOR KITA:
+
+    Versi    Bab    Fitur Utama
+    ------   ----   ----------------------------------------
+    v0.1     15     Editor paling dasar — buka file, cetak
+    v0.2     15     Navigasi kursor, tampilan layar
+    v0.3     16     Insert dan delete karakter/baris
+    v0.4     16     Simpan file, buat file baru
+    v1.0     17     Search & replace
+    v1.1     17     Tampilan status bar, line number
+    v1.2     18     Command-line arguments
+    v1.3     18     Buka banyak file, buffer
+    v1.4     19     Undo/Redo menggunakan stack
+    v1.5     20     FINAL — coding style, error handling, cleanup
+
+
+A. EDITOR V1.5 — KODE FINAL
+-----------------------------------------------------------------------
+
+    /*
+     * editor_v15.c - Text Editor v1.5 FINAL
+     *
+     * Fitur:
+     *   - Buka, edit, simpan file teks
+     *   - Navigasi kursor (panah)
+     *   - Insert dan delete karakter/baris
+     *   - Search dan replace
+     *   - Status bar dengan informasi
+     *   - Argumen baris perintah
+     *   - Undo/Redo sederhana
+     *   - Error handling lengkap
+     *
+     * Kompilasi:
+     *   gcc -Wall -ansi -o editor editor_v15.c
+     *
+     * Penggunaan:
+     *   ./editor                  (file baru)
+     *   ./editor namafile.txt     (buka file)
+     *   ./editor -h               (bantuan)
+     */
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include <ctype.h>
+
+    /* ====== Konstanta ====== */
+
+    #define VERSI_EDITOR   "1.5"
+    #define MAKS_BARIS     1000
+    #define MAKS_KOLOM     256
+    #define MAKS_UNDO      100
+    #define NAMA_FILE_DEF  "tanpa_judul.txt"
+
+    /* ====== Tipe Data ====== */
+
+    /* Satu baris teks */
+    typedef struct {
+        char teks[MAKS_KOLOM];
+        int panjang;
+    } BarisTeks;
+
+    /* Aksi untuk undo/redo */
+    typedef enum {
+        AKSI_INSERT_KAR,
+        AKSI_DELETE_KAR,
+        AKSI_INSERT_BARIS,
+        AKSI_DELETE_BARIS
+    } JenisAksi;
+
+    typedef struct {
+        JenisAksi jenis;
+        int baris;
+        int kolom;
+        char karakter;       /* Untuk insert/delete karakter */
+        char teks_hapus[MAKS_KOLOM]; /* Untuk delete baris */
+    } AksiUndo;
+
+    /* Struktur editor utama */
+    typedef struct {
+        BarisTeks baris[MAKS_BARIS];  /* Buffer baris */
+        int jumlah_baris;              /* Jumlah baris terisi */
+        int kursor_baris;              /* Posisi kursor (baris) */
+        int kursor_kolom;              /* Posisi kursor (kolom) */
+        int scroll_atas;               /* Scroll offset */
+        char nama_file[256];           /* Nama file saat ini */
+        int dimodifikasi;              /* Apakah ada perubahan? */
+
+        /* Undo stack */
+        AksiUndo undo_stack[MAKS_UNDO];
+        int undo_atas;                 /* Indeks top stack */
+    } Editor;
+
+    /* ====== Fungsi Inisialisasi ====== */
+
+    /*
+     * editor_init - Inisialisasi editor dengan keadaan kosong
+     */
+    void editor_init(Editor *ed)
+    {
+        int i;
+
+        ed->jumlah_baris = 1;
+        ed->kursor_baris = 0;
+        ed->kursor_kolom = 0;
+        ed->scroll_atas = 0;
+        ed->dimodifikasi = 0;
+        ed->undo_atas = 0;
+
+        strcpy(ed->nama_file, NAMA_FILE_DEF);
+
+        /* Inisialisasi baris pertama */
+        ed->baris[0].teks[0] = '\0';
+        ed->baris[0].panjang = 0;
+
+        /* Kosongkan baris lainnya (sanitasi) */
+        for (i = 1; i < MAKS_BARIS; i++) {
+            ed->baris[i].teks[0] = '\0';
+            ed->baris[i].panjang = 0;
+        }
+    }
+
+    /* ====== Fungsi File I/O ====== */
+
+    /*
+     * editor_buka_file - Membuka file dan memuat isinya ke editor
+     *
+     * Return: 1 berhasil, 0 gagal
+     */
+    int editor_buka_file(Editor *ed, const char *nama_file)
+    {
+        FILE *fp;
+        char buffer[MAKS_KOLOM];
+
+        fp = fopen(nama_file, "r");
+        if (fp == NULL) {
+            /* File belum ada — buat baru */
+            fp = fopen(nama_file, "w");
+            if (fp == NULL) {
+                perror("Gagal membuat file");
+                return 0;
+            }
+            fclose(fp);
+
+            /* Set editor kosong */
+            editor_init(ed);
+            strncpy(ed->nama_file, nama_file,
+                    sizeof(ed->nama_file) - 1);
+            ed->nama_file[sizeof(ed->nama_file) - 1] = '\0';
+            printf("File baru dibuat: %s\n", nama_file);
+            return 1;
+        }
+
+        /* Reset editor */
+        editor_init(ed);
+        strncpy(ed->nama_file, nama_file,
+                sizeof(ed->nama_file) - 1);
+        ed->nama_file[sizeof(ed->nama_file) - 1] = '\0';
+        ed->jumlah_baris = 0;
+
+        /* Baca baris per baris */
+        while (fgets(buffer, sizeof(buffer), fp) != NULL) {
+            size_t len;
+
+            if (ed->jumlah_baris >= MAKS_BARIS) {
+                fprintf(stderr,
+                        "Peringatan: file terlalu besar, "
+                        "hanya %d baris pertama yang dimuat\n",
+                        MAKS_BARIS);
+                break;
+            }
+
+            /* Hapus newline di akhir */
+            len = strlen(buffer);
+            if (len > 0 && buffer[len - 1] == '\n') {
+                buffer[len - 1] = '\0';
+                len--;
+            }
+            /* Hapus carriage return (Windows) */
+            if (len > 0 && buffer[len - 1] == '\r') {
+                buffer[len - 1] = '\0';
+                len--;
+            }
+
+            strncpy(ed->baris[ed->jumlah_baris].teks,
+                    buffer, MAKS_KOLOM - 1);
+            ed->baris[ed->jumlah_baris].teks[MAKS_KOLOM - 1] = '\0';
+            ed->baris[ed->jumlah_baris].panjang = (int)len;
+            ed->jumlah_baris++;
+        }
+
+        /* Pastikan minimal ada 1 baris */
+        if (ed->jumlah_baris == 0) {
+            ed->jumlah_baris = 1;
+            ed->baris[0].teks[0] = '\0';
+            ed->baris[0].panjang = 0;
+        }
+
+        fclose(fp);
+        printf("File dimuat: %s (%d baris)\n",
+               nama_file, ed->jumlah_baris);
+        return 1;
+    }
+
+    /*
+     * editor_simpan_file - Menyimpan isi editor ke file
+     *
+     * Return: 1 berhasil, 0 gagal
+     */
+    int editor_simpan_file(Editor *ed)
+    {
+        FILE *fp;
+        int i;
+
+        fp = fopen(ed->nama_file, "w");
+        if (fp == NULL) {
+            perror("Gagal menyimpan file");
+            return 0;
+        }
+
+        for (i = 0; i < ed->jumlah_baris; i++) {
+            fprintf(fp, "%s\n", ed->baris[i].teks);
+        }
+
+        fclose(fp);
+        ed->dimodifikasi = 0;
+        printf("File disimpan: %s (%d baris)\n",
+               ed->nama_file, ed->jumlah_baris);
+        return 1;
+    }
+
+    /* ====== Fungsi Tampilan ====== */
+
+    /*
+     * editor_tampilkan - Menampilkan isi editor ke layar
+     */
+    void editor_tampilkan(Editor *ed)
+    {
+        int i;
+        int baris_tampil = 24;  /* Jumlah baris layar */
+        int awal = ed->scroll_atas;
+        int akhir = awal + baris_tampil;
+
+        if (akhir > ed->jumlah_baris) {
+            akhir = ed->jumlah_baris;
+        }
+
+        /* Bersihkan layar (cara portabel) */
+        printf("\033[2J\033[H");
+
+        /* Tampilkan baris-baris teks */
+        for (i = awal; i < akhir; i++) {
+            if (i == ed->kursor_baris) {
+                /* Baris dengan kursor — tanda panah */
+                printf(">> %3d | %s\n", i + 1, ed->baris[i].teks);
+            } else {
+                printf("   %3d | %s\n", i + 1, ed->baris[i].teks);
+            }
+        }
+
+        /* Status bar */
+        printf("----------------------------------------");
+        printf("----------------------------------------\n");
+        printf(" File: %s%s | Baris: %d | Kolom: %d | "
+               "Total: %d baris | v%s\n",
+               ed->nama_file,
+               ed->dimodifikasi ? " [DIMODIFIKASI]" : "",
+               ed->kursor_baris + 1,
+               ed->kursor_kolom + 1,
+               ed->jumlah_baris,
+               VERSI_EDITOR);
+        printf(" Perintah: :w=Simpan :q=Keluar :u=Undo "
+               ":r=Redo /=Cari\n");
+    }
+
+    /* ====== Fungsi Edit ====== */
+
+    /*
+     * editor_insert_karakter - Menyisipkan karakter di posisi kursor
+     */
+    void editor_insert_karakter(Editor *ed, char ch)
+    {
+        BarisTeks *b = &ed->baris[ed->kursor_baris];
+        int pos = ed->kursor_kolom;
+        int i;
+
+        /* Cek apakah baris penuh */
+        if (b->panjang >= MAKS_KOLOM - 2) {
+            return;  /* Baris penuh, tidak bisa insert */
+        }
+
+        /* Geser karakter ke kanan */
+        for (i = b->panjang; i > pos; i--) {
+            b->teks[i] = b->teks[i - 1];
+        }
+
+        /* Sisipkan karakter baru */
+        b->teks[pos] = ch;
+        b->panjang++;
+        b->teks[b->panjang] = '\0';
+
+        ed->kursor_kolom++;
+        ed->dimodifikasi = 1;
+
+        /* Catat untuk undo */
+        if (ed->undo_atas < MAKS_UNDO) {
+            ed->undo_stack[ed->undo_atas].jenis = AKSI_INSERT_KAR;
+            ed->undo_stack[ed->undo_atas].baris = ed->kursor_baris;
+            ed->undo_stack[ed->undo_atas].kolom = pos;
+            ed->undo_stack[ed->undo_atas].karakter = ch;
+            ed->undo_atas++;
+        }
+    }
+
+    /*
+     * editor_delete_karakter - Menghapus karakter di posisi kursor
+     */
+    void editor_delete_karakter(Editor *ed)
+    {
+        BarisTeks *b = &ed->baris[ed->kursor_baris];
+        int pos = ed->kursor_kolom;
+        int i;
+        char ch_dihapus;
+
+        if (pos >= b->panjang) {
+            return;  /* Tidak ada karakter untuk dihapus */
+        }
+
+        /* Catat karakter yang dihapus untuk undo */
+        ch_dihapus = b->teks[pos];
+
+        /* Geser karakter ke kiri */
+        for (i = pos; i < b->panjang - 1; i++) {
+            b->teks[i] = b->teks[i + 1];
+        }
+        b->panjang--;
+        b->teks[b->panjang] = '\0';
+
+        ed->dimodifikasi = 1;
+
+        /* Catat untuk undo */
+        if (ed->undo_atas < MAKS_UNDO) {
+            ed->undo_stack[ed->undo_atas].jenis = AKSI_DELETE_KAR;
+            ed->undo_stack[ed->undo_atas].baris = ed->kursor_baris;
+            ed->undo_stack[ed->undo_atas].kolom = pos;
+            ed->undo_stack[ed->undo_atas].karakter = ch_dihapus;
+            ed->undo_atas++;
+        }
+    }
+
+    /*
+     * editor_insert_baris - Menyisipkan baris baru di bawah kursor
+     */
+    void editor_insert_baris(Editor *ed)
+    {
+        int i;
+
+        if (ed->jumlah_baris >= MAKS_BARIS) {
+            return;  /* Buffer penuh */
+        }
+
+        /* Geser semua baris ke bawah */
+        for (i = ed->jumlah_baris; i > ed->kursor_baris + 1; i--) {
+            ed->baris[i] = ed->baris[i - 1];
+        }
+
+        /* Buat baris baru */
+        ed->baris[ed->kursor_baris + 1].teks[0] = '\0';
+        ed->baris[ed->kursor_baris + 1].panjang = 0;
+
+        ed->jumlah_baris++;
+        ed->kursor_baris++;
+        ed->kursor_kolom = 0;
+        ed->dimodifikasi = 1;
+    }
+
+    /*
+     * editor_undo - Membatalkan aksi terakhir
+     */
+    void editor_undo(Editor *ed)
+    {
+        AksiUndo *aksi;
+
+        if (ed->undo_atas <= 0) {
+            printf("Tidak ada yang bisa di-undo.\n");
+            return;
+        }
+
+        ed->undo_atas--;
+        aksi = &ed->undo_stack[ed->undo_atas];
+
+        switch (aksi->jenis) {
+            case AKSI_INSERT_KAR:
+                /* Undo insert = delete karakter itu */
+                {
+                    BarisTeks *b = &ed->baris[aksi->baris];
+                    int i;
+                    for (i = aksi->kolom; i < b->panjang - 1; i++) {
+                        b->teks[i] = b->teks[i + 1];
+                    }
+                    b->panjang--;
+                    b->teks[b->panjang] = '\0';
+                    ed->kursor_baris = aksi->baris;
+                    ed->kursor_kolom = aksi->kolom;
+                }
+                break;
+
+            case AKSI_DELETE_KAR:
+                /* Undo delete = insert karakter itu kembali */
+                {
+                    BarisTeks *b = &ed->baris[aksi->baris];
+                    int i;
+                    for (i = b->panjang; i > aksi->kolom; i--) {
+                        b->teks[i] = b->teks[i - 1];
+                    }
+                    b->teks[aksi->kolom] = aksi->karakter;
+                    b->panjang++;
+                    b->teks[b->panjang] = '\0';
+                    ed->kursor_baris = aksi->baris;
+                    ed->kursor_kolom = aksi->kolom + 1;
+                }
+                break;
+
+            default:
+                break;
+        }
+
+        ed->dimodifikasi = 1;
+        printf("Undo dilakukan.\n");
+    }
+
+    /* ====== Fungsi Search ====== */
+
+    /*
+     * editor_cari - Mencari string dalam editor
+     *
+     * Return: 1 ditemukan, 0 tidak ditemukan
+     */
+    int editor_cari(Editor *ed, const char *kata_cari)
+    {
+        int i;
+
+        for (i = ed->kursor_baris; i < ed->jumlah_baris; i++) {
+            if (strstr(ed->baris[i].teks, kata_cari) != NULL) {
+                ed->kursor_baris = i;
+                ed->kursor_kolom = (int)(
+                    strstr(ed->baris[i].teks, kata_cari)
+                    - ed->baris[i].teks);
+                printf("Ditemukan di baris %d, kolom %d\n",
+                       i + 1, ed->kursor_kolom + 1);
+                return 1;
+            }
+        }
+
+        printf("Tidak ditemukan: \"%s\"\n", kata_cari);
+        return 0;
+    }
+
+    /* ====== Fungsi Navigasi ====== */
+
+    void editor_ke_atas(Editor *ed)
+    {
+        if (ed->kursor_baris > 0) {
+            ed->kursor_baris--;
+            /* Sesuaikan kolom kalau baris baru lebih pendek */
+            if (ed->kursor_kolom >
+                ed->baris[ed->kursor_baris].panjang) {
+                ed->kursor_kolom =
+                    ed->baris[ed->kursor_baris].panjang;
+            }
+        }
+        /* Adjust scroll */
+        if (ed->kursor_baris < ed->scroll_atas) {
+            ed->scroll_atas = ed->kursor_baris;
+        }
+    }
+
+    void editor_ke_bawah(Editor *ed)
+    {
+        if (ed->kursor_baris < ed->jumlah_baris - 1) {
+            ed->kursor_baris++;
+            if (ed->kursor_kolom >
+                ed->baris[ed->kursor_baris].panjang) {
+                ed->kursor_kolom =
+                    ed->baris[ed->kursor_baris].panjang;
+            }
+        }
+        /* Adjust scroll */
+        if (ed->kursor_baris >= ed->scroll_atas + 24) {
+            ed->scroll_atas = ed->kursor_baris - 23;
+        }
+    }
+
+    void editor_ke_kiri(Editor *ed)
+    {
+        if (ed->kursor_kolom > 0) {
+            ed->kursor_kolom--;
+        }
+    }
+
+    void editor_ke_kanan(Editor *ed)
+    {
+        if (ed->kursor_kolom <
+            ed->baris[ed->kursor_baris].panjang) {
+            ed->kursor_kolom++;
+        }
+    }
+
+    /* ====== Program Utama ====== */
+
+    /*
+     * tampilkan_bantuan - Menampilkan bantuan penggunaan editor
+     */
+    void tampilkan_bantuan(const char *nama_program)
+    {
+        printf("Text Editor v%s\n", VERSI_EDITOR);
+        printf("\n");
+        printf("Penggunaan: %s [FILE]\n", nama_program);
+        printf("\n");
+        printf("Perintah dalam editor:\n");
+        printf("  :w       Simpan file\n");
+        printf("  :q       Keluar (tanpa simpan)\n");
+        printf("  :wq      Simpan dan keluar\n");
+        printf("  :u       Undo\n");
+        printf("  /kata    Cari kata\n");
+        printf("  w/a/s/d  Navigasi kursor\n");
+        printf("  Enter    Baris baru\n");
+        printf("  Backspace Hapus karakter\n");
+        printf("\n");
+    }
+
+    int main(int argc, char *argv[])
+    {
+        Editor ed;
+        char perintah[MAKS_KOLOM];
+        int selesai = 0;
+        int i;
+
+        /* Proses argumen baris perintah */
+        if (argc > 1) {
+            for (i = 1; i < argc; i++) {
+                if (strcmp(argv[i], "-h") == 0 ||
+                    strcmp(argv[i], "--help") == 0) {
+                    tampilkan_bantuan(argv[0]);
+                    return 0;
+                } else if (strcmp(argv[i], "-v") == 0 ||
+                           strcmp(argv[i], "--version") == 0) {
+                    printf("Text Editor v%s\n", VERSI_EDITOR);
+                    return 0;
+                } else {
+                    /* Anggap sebagai nama file */
+                    break;
+                }
+            }
+        }
+
+        /* Inisialisasi editor */
+        editor_init(&ed);
+
+        /* Buka file kalau ada argumen */
+        if (argc > 1 && argv[argc - 1][0] != '-') {
+            if (!editor_buka_file(&ed, argv[argc - 1])) {
+                fprintf(stderr, "Gagal membuka file %s\n",
+                        argv[argc - 1]);
+                return 1;
+            }
+        }
+
+        printf("Text Editor v%s — Ketik :help untuk bantuan\n",
+               VERSI_EDITOR);
+
+        /* Loop utama editor */
+        while (!selesai) {
+            editor_tampilkan(&ed);
+
+            printf("> ");
+            fflush(stdout);
+
+            if (fgets(perintah, sizeof(perintah), stdin) == NULL) {
+                break;  /* EOF */
+            }
+
+            /* Hapus newline */
+            {
+                size_t len = strlen(perintah);
+                if (len > 0 && perintah[len - 1] == '\n') {
+                    perintah[len - 1] = '\0';
+                    len--;
+                }
+
+                if (len == 0) continue;  /* Baris kosong */
+            }
+
+            /* Proses perintah */
+            if (perintah[0] == ':') {
+                /* Perintah editor */
+                if (strcmp(perintah, ":w") == 0) {
+                    editor_simpan_file(&ed);
+                } else if (strcmp(perintah, ":q") == 0) {
+                    if (ed.dimodifikasi) {
+                        printf("File belum disimpan! "
+                               "Gunakan :wq untuk simpan & keluar, "
+                               "atau :q! untuk keluar tanpa simpan.\n");
+                    } else {
+                        selesai = 1;
+                    }
+                } else if (strcmp(perintah, ":q!") == 0) {
+                    selesai = 1;
+                } else if (strcmp(perintah, ":wq") == 0) {
+                    editor_simpan_file(&ed);
+                    selesai = 1;
+                } else if (strcmp(perintah, ":u") == 0) {
+                    editor_undo(&ed);
+                } else if (strcmp(perintah, ":help") == 0) {
+                    tampilkan_bantuan("editor");
+                } else {
+                    printf("Perintah tidak dikenal: %s\n", perintah);
+                }
+            } else if (perintah[0] == '/') {
+                /* Search */
+                if (strlen(perintah) > 1) {
+                    editor_cari(&ed, perintah + 1);
+                } else {
+                    printf("Penggunaan: /kata_cari\n");
+                }
+            } else if (strcmp(perintah, "w") == 0) {
+                editor_ke_atas(&ed);
+            } else if (strcmp(perintah, "s") == 0) {
+                editor_ke_bawah(&ed);
+            } else if (strcmp(perintah, "a") == 0) {
+                editor_ke_kiri(&ed);
+            } else if (strcmp(perintah, "d") == 0) {
+                editor_ke_kanan(&ed);
+            } else if (strcmp(perintah, "bs") == 0) {
+                editor_delete_karakter(&ed);
+            } else {
+                /* Sisipkan teks sebagai input */
+                int j;
+                for (j = 0; perintah[j] != '\0'; j++) {
+                    if (perintah[j] == '\\') {
+                        if (perintah[j + 1] == 'n') {
+                            editor_insert_baris(&ed);
+                            j++;
+                        } else {
+                            editor_insert_karakter(&ed, perintah[j]);
+                        }
+                    } else {
+                        editor_insert_karakter(&ed, perintah[j]);
+                    }
+                }
+                editor_insert_baris(&ed);
+            }
+        }
+
+        printf("\nSampai jumpa! Terima kasih menggunakan "
+               "Text Editor v%s!\n", VERSI_EDITOR);
+
+        return 0;
+    }
+
+
+B. RINGKASAN PERJALANAN EDITOR
+-----------------------------------------------------------------------
+
+Lihatlah apa yang sudah kamu BANGUN dari NOTHING:
+
+    v0.1 (Bab 15) — Kamu mulai dari NOL. Editor hanya bisa
+      membaca file dan mencetak isinya ke layar. Itu LANGKAH
+      PERTAMA yang sangat penting!
+
+    v0.2 (Bab 15) — Kamu menambahkan NAVIGASI KURSOR. Sekarang
+      kamu bisa bergerak di dalam teks! Itu seperti belajar
+      BERJALAN setelah bisa berdiri.
+
+    v0.3 (Bab 16) — Kamu menambahkan INSERT dan DELETE! Sekarang
+      editor bisa MENULIS dan MENGHAPUS. Itu FITUR INTI dari
+      setiap text editor!
+
+    v0.4 (Bab 16) — Kamu menambahkan SIMPAN FILE dan BUAT FILE
+      BARU. Sekarang editor bisa MEMPERTAHANKAN hasil kerjanya!
+
+    v1.0 (Bab 17) — Kamu menambahkan SEARCH dan REPLACE.
+      Sekarang kamu bisa MENEMUKAN dan MENGUBAH teks dengan
+      cepat!
+
+    v1.1 (Bab 17) — Kamu menambahkan STATUS BAR dan LINE NUMBER.
+      Sekarang editor terlihat PROFESIONAL!
+
+    v1.2 (Bab 18) — Kamu menambahkan COMMAND-LINE ARGUMENTS.
+      Sekarang editor bisa dipanggil dari terminal seperti
+      program UNIX sesungguhnya!
+
+    v1.3 (Bab 18) — Kamu menambahkan MULTI-BUFFER. Sekarang
+      bisa membuka BANYAK FILE sekaligus!
+
+    v1.4 (Bab 19) — Kamu menambahkan UNDO/REDO menggunakan
+      STACK! Ini fitur yang SANGAT penting — siapa yang tidak
+      pernah salah ketik?
+
+    v1.5 (Bab 20) — VERSI FINAL! Coding style dibersihkan,
+      error handling dilengkapi, debug macro dihapus untuk
+      rilis produksi, dan memory management diperiksa!
+
+Dari program "Hello World" yang sederhana, kamu sekarang punya
+TEXT EDITOR yang bisa:
+  - Membuka dan menyimpan file
+  - Mengedit teks dengan insert dan delete
+  - Navigasi kursor
+  - Mencari teks
+  - Undo/Redo
+  - Menerima argumen baris perintah
+  - Menampilkan status bar informatif
+
+Itu LUAR BIASA! Kamu harus BANGGA dengan apa yang sudah kamu
+capai!
+
+
+=======================================================================
+                  LATIHAN SOAL BAB 20
+=======================================================================
+
+1.  Apa yang dimaksud dengan "coding style" dan mengapa itu
+    penting dalam pemrograman? Jelaskan dengan kata-kata
+    kamu sendiri!
+
+2.  Perbaiki nama variabel berikut agar lebih bermakna:
+      int x;
+      float f;
+      int a[10];
+      void proses(int n);
+
+3.  Apa perbedaan komentar yang menjelaskan "MENGAPA" dan
+    komentar yang menjelaskan "APA"? Berikan contoh masing-masing!
+
+4.  Apa yang dimaksud dengan "magic number"? Mengapa kita
+    sebaiknya menghindarinya? Berikan contoh magic number
+    dan perbaikannya!
+
+5.  Temukan dan perbaiki OFF-BY-ONE ERROR dalam kode berikut:
+        int arr[5] = {1, 2, 3, 4, 5};
+        int i;
+        for (i = 0; i <= 5; i++) {
+            printf("%d ", arr[i]);
+        }
+
+6.  Apa yang terjadi kalau kamu menggunakan = (penugasan)
+    padahal yang kamu maksud == (perbandingan) dalam pernyataan
+    if? Mengapa ini berbahaya?
+
+7.  Jelaskan langkah-langkah menggunakan GDB untuk menemukan
+    penyebab SEGMENTATION FAULT dalam program C!
+
+8.  Tulis makro DEBUG yang menggunakan #ifdef sehingga output
+    debug hanya muncul kalau makro DEBUG didefinisikan saat
+    kompilasi!
+
+9.  Apa yang dimaksud dengan "premature optimization" dan
+    mengapa Donald Knuth menyebutnya "the root of all evil"?
+    Kapan sebaiknya kita melakukan optimasi?
+
+10. Dalam konteks memory management di C, jelaskan apa yang
+    dimaksud dengan:
+      a. Memory leak
+      b. Dangling pointer
+      c. Buffer overflow
+    Berikan contoh kode yang SALAH dan perbaikannya untuk
+    masing-masing!
+
+
+=======================================================================
+                          AKHIR BAB 20
+=======================================================================
+
+  Kamu telah menyelesaikan BAB TERAKHIR dari seluruh tutorial
+  bahasa C dalam buku ini! SELAMAT!
+
+  Dalam bab ini, kamu telah belajar:
+
+  - GAYA PENULISAN KODE yang membuat kodemu mudah dibaca
+    dan dipelihara — termasuk penamaan yang bermakna,
+    indentasi yang konsisten, komentar yang menjelaskan
+    MENGAPA, dan penggunaan konstanta
+
+  - DEBUGGING DENGAN PRINTF — teknik paling sederhana
+    tapi paling sering digunakan — termasuk makro debug
+    dan output debug kondisional
+
+  - KESALAHAN UMUM dalam pemrograman C — 10 jebakan
+    yang sering menjebak pemula, dari off-by-one error
+    sampai integer overflow
+
+  - MENGGUNAKAN GDB — debugger profesional yang bisa
+    menghentikan program, memeriksa variabel, dan
+    menemukan crash
+
+  - OPTIMASI KODE — kapan dan bagaimana mengoptimasi,
+    dan kapan TIDAK boleh mengoptimasi
+
+  - PROYEK KALKULATOR — menggabungkan semua konsep
+    dalam satu proyek multi-file yang rapi
+
+  - PROYEK MANAJEMEN DATA MAHASISWA — program nyata
+    dengan linked list, file I/O, dan sorting
+
+  - TEXT EDITOR v1.5 FINAL — versi terakhir editor
+    yang sudah kamu kembangkan dari NOL
+
+  Kamu sekarang memiliki KETERAMPILAN yang dibutuhkan
+  untuk menulis program C yang BENAR, JELAS, dan CEPAT.
+  Ini adalah FONDASI yang akan membawamu ke level
+  BERIKUTNYA dalam perjalananmu sebagai programmer!
+
+  Tetap semangat, terus belajar, dan jangan pernah
+  berhenti berkoding!
+
+========================================================================

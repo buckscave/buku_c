@@ -1,0 +1,1628 @@
+========================================================================
+           BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                            BAGIAN III
+========================================================================
+
+                               BAB 18
+          ARGUMEN BARIS PERINTAH (COMMAND LINE ARGUMENTS)
+
+========================================================================
+
+  "Program yang hebat tidak hanya menunggu input — dia juga
+   bisa MENERIMA PERINTAH sebelum dia mulai berjalan.
+   Argumen baris perintah adalah cara kamu BERBICARA
+   dengan program sebelum dia punya kesempatan
+   untuk bertanya!"
+
+========================================================================
+
+
+PENGANTAR BAB 18
+-----------------------------------------------------------------------
+
+Pada Bab 17, kamu sudah belajar tentang FUNGSI-FUNGGI PUSTAKA STANDAR
+bahasa C. Kamu sudah tahu cara menggunakan <stdio.h>, <stdlib.h>,
+<string.h>, <math.h>, dan header-header lainnya untuk membuat program
+yang lebih KUAT dan lebih EFISIEN. Kamu juga sempat melihat sekilas
+penggunaan argc dan argv pada contoh program penyalin file di Bab 17.
+
+Nah, sekarang saatnya kita membahas TOPIC yang sangat penting ini secara
+LENGKAP dan MENDALAM! Selama ini, setiap kali kamu menulis fungsi
+main(), kamu selalu menulisnya seperti ini:
+
+    int main(void)
+
+Tahukah kamu bahwa main() sebenarnya bisa MENERIMA PARAMETER? Ya, sama
+seperti fungsi-fungsi lain yang bisa menerima parameter, main() juga
+bisa! Parameter-parameter inilah yang disebut ARGUMEN BARIS PERINTAH
+(Command Line Arguments).
+
+Apa itu argumen baris perintah? Perhatikan contoh ini:
+
+    gcc -o program program.c
+
+Pada perintah di atas, "gcc" adalah PROGRAM, dan "-o", "program",
+"program.c" adalah ARGUMEN BARIS PERINTAH. Mereka adalah informasi
+yang kamu berikan ke program SEBELUM program mulai berjalan!
+
+Bayangkan kamu pergi ke restoran. Kamu bisa duduk dan menunggu pelayan
+bertanya apa yang kamu mau (seperti scanf()), ATAU kamu bisa langsung
+menyebutkan pesananmu di meja kasir sebelum duduk (seperti argumen
+baris perintah). Kedua cara itu sah, tapi cara kedua jauh LEBIH CEPAT!
+
+Di bab ini, kamu akan belajar:
+  1. Apa itu argc dan argv, dan bagaimana cara kerjanya
+  2. Cara mem-parsing (mengurai) flag dan opsi baris perintah
+  3. Variabel lingkungan (environment variables)
+  4. Pola desain program yang menggunakan argumen
+  5. Memperbarui PROYEK TEXT EDITOR kita dengan dukungan argumen!
+
+Siap? Mari kita mulai!
+
+
+=======================================================================
+18.1  argc DAN argv : PARAMETER FUNGSI main()
+=======================================================================
+
+Sejak awal buku ini, kamu selalu menulis main() tanpa parameter.
+Sekarang, kamu akan belajar bentuk LAIN dari main() yang bisa menerima
+informasi dari baris perintah. Bentuk lengkapnya adalah:
+
+    int main(int argc, char *argv[])
+
+Apa arti kedua parameter ini? Mari kita bahas satu per satu!
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  argc dan argv itu seperti DAFTAR TAMU di pesta ulang tahun!  |
+|                                                               |
+|  Bayangkan kamu mengadakan pesta ulang tahun. Di meja depan,  |
+|  ada BUKU TAMU. Buku tamu itu mencatat:                       |
+|                                                               |
+|  - argc = JUMLAH TAMU yang hadir (termasuk kamu sendiri!)     |
+|  - argv = DAFTAR NAMA setiap tamu, dari tamu pertama sampai   |
+|           tamu terakhir                                       |
+|                                                               |
+|  argv[0] = nama kamu sendiri (pemilik pesta = nama program)  |
+|  argv[1] = nama tamu pertama (argumen pertama)               |
+|  argv[2] = nama tamu kedua (argumen kedua)                   |
+|  ...dan seterusnya                                            |
+|  argv[argc] = NULL (tanda bahwa daftar tamu sudah habis)     |
+|                                                               |
+|  Jadi kalau ada 3 tamu, argc = 4 (kamu + 3 tamu), dan        |
+|  argv berisi 5 elemen: [kamu, tamu1, tamu2, tamu3, NULL]     |
++---------------------------------------------------------------+
+
+
+A. APA ITU argc?
+-----------------------------------------------------------------------
+
+argc singkatan dari "ARGUMENT COUNT" — yaitu JUMLAH argumen yang
+diberikan saat program dijalankan, TERMASUK nama program itu sendiri!
+
+Jadi kalau kamu mengetik:
+
+    ./program halo dunia
+
+Maka argc = 3, karena ada 3 "kata" di baris perintah:
+  argv[0] = "./program"
+  argv[1] = "halo"
+  argv[2] = "dunia"
+
+Dan kalau kamu hanya mengetik:
+
+    ./program
+
+Maka argc = 1, karena hanya ada nama program:
+  argv[0] = "./program"
+
+PENTING: argc SELALU minimal 1, karena nama program SELALU ada sebagai
+argumen pertama!
+
+
+B. APA ITU argv?
+-----------------------------------------------------------------------
+
+argv singkatan dari "ARGUMENT VECTOR" — yaitu ARRAY dari string-string
+argumen. "Vector" dalam konteks ini berarti "array" atau "daftar".
+
+Setiap elemen argv adalah POINTER ke string (char *). Jadi argv adalah
+array of pointers to char, atau dalam notasi C: char *argv[].
+
+Yang sangat penting untuk diingat:
+
+  1. argv[0]   = NAMA PROGRAM itu sendiri (SELALU ada!)
+  2. argv[1]   = argumen pertama (kalau ada)
+  3. argv[2]   = argumen kedua (kalau ada)
+  4. ...         dan seterusnya
+  5. argv[argc] = SELALU NULL (penanda akhir array)
+
+Fakta bahwa argv[argc] selalu NULL sangat berguna! Ini berarti kamu
+bisa memeriksa akhir array dengan DUA cara:
+
+    /* Cara 1: menggunakan argc */
+    for (i = 0; i < argc; i++) {
+        printf("%s\n", argv[i]);
+    }
+
+    /* Cara 2: menggunakan NULL di akhir */
+    for (i = 0; argv[i] != NULL; i++) {
+        printf("%s\n", argv[i]);
+    }
+
+Kedua cara di atas menghasilkan hasil yang SAMA. Pilih mana yang kamu
+suka!
+
+
+C. CARA SHELL MEM-PARSE BARIS PERINTAH
+-----------------------------------------------------------------------
+
+Ketika kamu mengetik perintah di terminal (shell), shell akan MEMECAH
+baris perintah menjadi kata-kata terpisah berdasarkan SPASI. Setiap
+kata menjadi satu argumen.
+
+    ./program halo dunia      -> argc=3, argv=["./program","halo","dunia"]
+    ./program   halo   dunia  -> argc=3 (spasi berlebih diabaikan)
+    ./program "halo dunia"    -> argc=2, argv=["./program","halo dunia"]
+
+Perhatikan yang ketiga! Tanda kutip ganda (") membuat shell menganggap
+"halo dunia" sebagai SATU argumen, bukan dua! Ini sangat penting ketika
+kamu ingin memberikan argumen yang mengandung spasi.
+
+Tanda kutip tunggal (') juga bekerja sama:
+
+    ./program 'nama saya Budi'  -> argc=2, argv=["./program","nama saya Budi"]
+
+
+D. CONTOH LENGKAP: PROGRAM YANG MENCETAK SEMUA ARGUMEN
+-----------------------------------------------------------------------
+
+Berikut contoh program sederhana yang mencetak SEMUA argumen yang
+diterimanya:
+
+    #include <stdio.h>
+
+    int main(int argc, char *argv[])
+    {
+        int i;
+
+        printf("Jumlah argumen (argc): %d\n", argc);
+        printf("--------------------------------\n");
+
+        for (i = 0; i < argc; i++) {
+            printf("argv[%d] = \"%s\"\n", i, argv[i]);
+        }
+
+        /* Periksa bahwa argv[argc] memang NULL */
+        if (argv[argc] == NULL) {
+            printf("\nargv[%d] == NULL (seperti yang diharapkan)\n", argc);
+        }
+
+        return 0;
+    }
+
+Jika dikompilasi menjadi "tampilargs" dan dijalankan:
+
+    $ ./tampilargs halo dunia 42
+
+Output:
+
+    Jumlah argumen (argc): 4
+    --------------------------------
+    argv[0] = "./tampilargs"
+    argv[1] = "halo"
+    argv[2] = "dunia"
+    argv[3] = "42"
+    argv[4] == NULL (seperti yang diharapkan)
+
+Perhatikan bahwa "42" tetap berupa STRING, bukan angka! Jika kamu
+ingin menggunakannya sebagai angka, kamu harus mengkonversinya dengan
+atoi() atau strtol() dari <stdlib.h>.
+
+    int angka = atoi(argv[3]);  /* Mengubah "42" menjadi 42 */
+
+
+E. argv[0] BISA BERBEDA-BEDA
+-----------------------------------------------------------------------
+
+argv[0] biasanya berisi nama program seperti yang diketik pengguna.
+Tapi ada beberapa hal menarik tentang argv[0]:
+
+  1. Jika kamu menjalankan: ./program
+     argv[0] = "./program"
+
+  2. Jika kamu menjalankan: /home/user/program
+     argv[0] = "/home/user/program"
+
+  3. Jika kamu membuat symbolic link: ln -s program linkku
+     lalu menjalankan: ./linkku
+     argv[0] = "./linkku"
+
+Beberapa program CERDAS menggunakan argv[0] ini untuk mengubah perilaku
+mereka! Misalnya, program "busybox" di Linux: busybox adalah SATU
+program yang berperilaku berbeda tergantung nama yang digunakan untuk
+memanggilnya. Kalau dipanggil sebagai "ls", dia menampilkan file. Kalau
+dipanggil sebagai "cp", dia menyalin file. Semua dari SATU program!
+
+
+F. CONTOH: PROGRAM PENYAPA
+-----------------------------------------------------------------------
+
+Berikut contoh program yang menggunakan argumen baris perintah untuk
+menyapa pengguna:
+
+    #include <stdio.h>
+    #include <string.h>
+
+    int main(int argc, char *argv[])
+    {
+        int i;
+
+        /* Kalau tidak ada argumen tambahan */
+        if (argc == 1) {
+            printf("Halo, Dunia!\n");
+            return 0;
+        }
+
+        /* Kalau ada argumen, sapa setiap nama */
+        if (argc == 2) {
+            printf("Halo, %s!\n", argv[1]);
+        } else {
+            /* Sapa semua kecuali yang terakhir dengan koma */
+            for (i = 1; i < argc - 1; i++) {
+                printf("%s", argv[i]);
+                if (i < argc - 2) {
+                    printf(", ");
+                }
+            }
+            /* Yang terakhir dengan "dan" */
+            printf(" dan %s!\n", argv[argc - 1]);
+        }
+
+        return 0;
+    }
+
+Output:
+
+    $ ./penyapa
+    Halo, Dunia!
+
+    $ ./penyapa Budi
+    Halo, Budi!
+
+    $ ./penyapa Andi Siti Dewi
+    Andi, Siti dan Dewi!
+
+
+=======================================================================
+18.2  MEMPROSES ARGUMEN BARIS PERINTAH
+=======================================================================
+
+Sekarang kamu sudah tahu apa itu argc dan argv. Tapi di dunia nyata,
+argumen baris perintah jarang sekali berupa sekadar kata-kata biasa.
+Biasanya, argumen berupa FLAG dan OPSI yang memberi tahu program apa
+yang harus dilakukan.
+
+Contoh:
+
+    gcc -Wall -O2 -o program program.c
+
+Di sini:
+  -Wall   = flag (nyala/off, tanpa nilai)
+  -O2     = opsi dengan nilai (level optimasi = 2)
+  -o      = opsi yang memerlukan argumen berikutnya ("program")
+  program.c = argumen biasa (file input)
+
+Memproses argumen-argumen seperti ini disebut PARSING (penguraian).
+Di bagian ini, kita akan belajar caranya!
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Parsing argumen baris perintah itu seperti GURU membaca      |
+|  DAFTAR HADIR (absensi) di kelas!                             |
+|                                                               |
+|  Guru punya daftar nama murid. Guru memanggil satu per satu:  |
+|  "Andi?" — "Hadir!" (flag -a ditemukan)                      |
+|  "Budi?" — Tidak jawab. (flag -b tidak ada)                  |
+|  "Nilai?" — "85!" (opsi -n dengan nilai 85)                  |
+|                                                               |
+|  Begitu juga program, dia memeriksa setiap argumen SATU       |
+|  PER SATU. Kalau ketemu flag yang dikenal, dia "mencatat".   |
+|  Kalau ketemu opsi yang butuh nilai, dia ambil argumen        |
+|  BERIKUTNYA sebagai nilainya. Kalau ketemu argumen yang       |
+|  tidak dikenal, dia lapor ERROR!                              |
++---------------------------------------------------------------+
+
+
+A. FLAG SEDERHANA DENGAN strcmp
+-----------------------------------------------------------------------
+
+Cara paling dasar untuk memproses argumen adalah menggunakan strcmp()
+dari <string.h>. Kamu membandingkan setiap argv[i] dengan flag yang
+kamu kenal:
+
+    #include <stdio.h>
+    #include <string.h>
+
+    int main(int argc, char *argv[])
+    {
+        int tampilkan_bantuan = 0;
+        int mode_verbose = 0;
+        int i;
+
+        for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+                tampilkan_bantuan = 1;
+            } else if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0) {
+                mode_verbose = 1;
+            } else {
+                printf("Argumen tidak dikenal: %s\n", argv[i]);
+                return 1;
+            }
+        }
+
+        if (tampilkan_bantuan) {
+            printf("Penggunaan: program [-h] [-v]\n");
+            printf("  -h, --help     Tampilkan bantuan\n");
+            printf("  -v, --verbose  Mode verbose (lengkap)\n");
+            return 0;
+        }
+
+        if (mode_verbose) {
+            printf("Mode verbose aktif!\n");
+        }
+
+        printf("Program berjalan normal.\n");
+        return 0;
+    }
+
+Perhatikan bahwa loop dimulai dari i = 1, bukan i = 0! Itu karena
+argv[0] adalah nama program, bukan argumen yang perlu diproses.
+
+
+B. OPSI DENGAN NILAI
+-----------------------------------------------------------------------
+
+Beberapa opsi memerlukan NILAI, misalnya "-o output.txt". Dalam hal
+ini, argumen SETELAH "-o" adalah nilai dari opsi tersebut. Cara
+menanganinya:
+
+    #include <stdio.h>
+    #include <string.h>
+
+    int main(int argc, char *argv[])
+    {
+        char *file_output = NULL;
+        int i;
+
+        for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "-o") == 0) {
+                /* Pastikan ada argumen berikutnya */
+                if (i + 1 < argc) {
+                    file_output = argv[i + 1];
+                    i++;  /* Lewati argumen nilai */
+                } else {
+                    printf("Error: opsi -o memerlukan nama file\n");
+                    return 1;
+                }
+            } else {
+                printf("Argumen tidak dikenal: %s\n", argv[i]);
+                return 1;
+            }
+        }
+
+        if (file_output != NULL) {
+            printf("File output: %s\n", file_output);
+        } else {
+            printf("Tidak ada file output yang ditentukan.\n");
+        }
+
+        return 0;
+    }
+
+PENTING: Saat opsi memerlukan nilai, kamu HARUS:
+  1. Memeriksa bahwa i + 1 < argc (ada argumen berikutnya)
+  2. Mengambil argv[i + 1] sebagai nilai
+  3. Menambah i++ agar loop melompati argumen nilai
+
+
+C. MEMBANGUN PARSER ARGUMEN YANG ROBUST
+-----------------------------------------------------------------------
+
+Sekarang mari kita bangun parser argumen yang LEBIH LENGKAP dan ROBUST
+(kuat/tangguh). Kita akan membuat program statistik file yang mendukung
+beberapa opsi:
+
+    stats -l file.txt    -> hitung jumlah baris
+    stats -w file.txt    -> hitung jumlah kata
+    stats -c file.txt    -> hitung jumlah karakter
+    stats -lwc file.txt  -> hitung semua (baris, kata, karakter)
+
+Berikut kode lengkapnya:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include <ctype.h>
+
+    void tampilkan_bantuan(const char *nama_program)
+    {
+        printf("Penggunaan: %s [OPSI] FILE\n", nama_program);
+        printf("Menampilkan statistik file.\n\n");
+        printf("Opsi:\n");
+        printf("  -l       Hitung jumlah baris\n");
+        printf("  -w       Hitung jumlah kata\n");
+        printf("  -c       Hitung jumlah karakter\n");
+        printf("  -lwc     Hitung semua statistik\n");
+        printf("  -h       Tampilkan bantuan ini\n");
+    }
+
+    int main(int argc, char *argv[])
+    {
+        int hitung_baris = 0;
+        int hitung_kata = 0;
+        int hitung_karakter = 0;
+        char *nama_file = NULL;
+        int i;
+        FILE *fp;
+        int ch;
+        int dalam_kata = 0;
+        long jml_baris = 0, jml_kata = 0, jml_karakter = 0;
+
+        /* Kalau tidak ada argumen sama sekali */
+        if (argc == 1) {
+            tampilkan_bantuan(argv[0]);
+            return 1;
+        }
+
+        /* Parse argumen */
+        for (i = 1; i < argc; i++) {
+            if (argv[i][0] == '-') {
+                /* Ini adalah opsi (dimulai dengan '-') */
+                int j;
+                for (j = 1; argv[i][j] != '\0'; j++) {
+                    switch (argv[i][j]) {
+                        case 'l':
+                            hitung_baris = 1;
+                            break;
+                        case 'w':
+                            hitung_kata = 1;
+                            break;
+                        case 'c':
+                            hitung_karakter = 1;
+                            break;
+                        case 'h':
+                            tampilkan_bantuan(argv[0]);
+                            return 0;
+                        default:
+                            fprintf(stderr, "Opsi tidak dikenal: -%c\n",
+                                    argv[i][j]);
+                            return 1;
+                    }
+                }
+            } else {
+                /* Ini adalah nama file (bukan opsi) */
+                if (nama_file == NULL) {
+                    nama_file = argv[i];
+                } else {
+                    fprintf(stderr, "Error: terlalu banyak argumen file\n");
+                    return 1;
+                }
+            }
+        }
+
+        /* Pastikan ada file yang ditentukan */
+        if (nama_file == NULL) {
+            fprintf(stderr, "Error: tidak ada file yang ditentukan\n");
+            tampilkan_bantuan(argv[0]);
+            return 1;
+        }
+
+        /* Kalau tidak ada opsi yang ditentukan, tampilkan semua */
+        if (!hitung_baris && !hitung_kata && !hitung_karakter) {
+            hitung_baris = 1;
+            hitung_kata = 1;
+            hitung_karakter = 1;
+        }
+
+        /* Buka file */
+        fp = fopen(nama_file, "r");
+        if (fp == NULL) {
+            perror(nama_file);
+            return 1;
+        }
+
+        /* Hitung statistik */
+        dalam_kata = 0;
+        while ((ch = fgetc(fp)) != EOF) {
+            jml_karakter++;
+            if (ch == '\n') {
+                jml_baris++;
+            }
+            if (isspace((unsigned char)ch)) {
+                dalam_kata = 0;
+            } else {
+                if (!dalam_kata) {
+                    jml_kata++;
+                    dalam_kata = 1;
+                }
+            }
+        }
+
+        fclose(fp);
+
+        /* Tampilkan hasil */
+        if (hitung_baris) {
+            printf("Baris    : %ld\n", jml_baris);
+        }
+        if (hitung_kata) {
+            printf("Kata     : %ld\n", jml_kata);
+        }
+        if (hitung_karakter) {
+            printf("Karakter : %ld\n", jml_karakter);
+        }
+
+        return 0;
+    }
+
+Perhatikan teknik PENTING yang digunakan di atas:
+
+1. Argumen yang dimulai dengan '-' dianggap OPSI
+2. Opsi bisa digabung: "-lwc" sama dengan "-l -w -c"
+3. Argumen tanpa '-' dianggap FILE
+4. Jika tidak ada opsi yang diberikan, semua statistik ditampilkan
+5. Pesan error ditulis ke stderr (bukan stdout)
+6. Program mengembalikan 1 jika ada error
+
+
+D. PENANGANAN ERROR UNTUK ARGUMEN TIDAK VALID
+-----------------------------------------------------------------------
+
+Ketika pengguna memberikan argumen yang salah, program yang BAIK harus:
+
+  1. Menampilkan pesan error yang JELAS
+  2. Menjelaskan penggunaan yang BENAR
+  3. Mengembalikan kode keluar BUKAN nol (biasanya 1)
+
+Contoh pesan error yang BURUK:
+
+    Error!
+
+Contoh pesan error yang BAIK:
+
+    Error: opsi -x tidak dikenal
+    Penggunaan: stats [-lwc] FILE
+    Ketik 'stats -h' untuk bantuan
+
+Prinsipnya: jangan biarkan pengguna bingung! Beri tahu mereka:
+  - APA yang salah
+  - BAGAIMANA cara memperbaikinya
+
+Berikut pola penanganan error yang bisa kamu gunakan:
+
+    /* Fungsi untuk menampilkan error dan bantuan */
+    void error_argumen(const char *prog, const char *pesan)
+    {
+        fprintf(stderr, "%s: error: %s\n", prog, pesan);
+        fprintf(stderr, "Ketik '%s -h' untuk bantuan.\n", prog);
+    }
+
+    /* Contoh penggunaan */
+    if (argc < 2) {
+        error_argumen(argv[0], "argumen kurang");
+        return 1;
+    }
+
+
+=======================================================================
+18.3  VARIABEL LINGKUNGAN (ENVIRONMENT VARIABLES)
+=======================================================================
+
+Selain argumen baris perintah, ada cara lain untuk memberikan informasi
+ke program: VARIABEL LINGKUNGAN (Environment Variables). Variabel
+lingkungan adalah pasangan NAMA= NILAI yang sudah tersedia di sistem
+operasi SEBELUM program kamu berjalan.
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Variabel lingkungan itu seperti PAPAN ATURAN yang ditempel   |
+|  di DINDING KELAS!                                            |
+|                                                               |
+|  Di kelas, guru menempel papan aturan di dinding:             |
+|  "JAM PELAJARAN: 07:00 - 13:00"                              |
+|  "RUANG KELAS: 5A"                                            |
+|  "NAMA GURU: Ibu Sari"                                        |
+|                                                               |
+|  Semua murid bisa MEMBACA aturan itu kapan saja. Murid        |
+|  tidak perlu bertanya — aturannya sudah TERSEBAR di dinding!  |
+|                                                               |
+|  Variabel lingkungan juga seperti itu. Sistem operasi sudah   |
+|  menyiapkan informasi seperti: PATH (di mana cari program),   |
+|  HOME (di mana folder rumahmu), USER (siapa namamu).          |
+|  Program kamu tinggal MEMBACA variabel-variabel itu!          |
++---------------------------------------------------------------+
+
+
+A. APA ITU VARIABEL LINGKUNGAN?
+-----------------------------------------------------------------------
+
+Variabel lingkungan adalah variabel yang disimpan oleh SHELL (terminal)
+dan DIAKSES oleh semua program yang berjalan di shell tersebut. Kamu
+bisa melihat semua variabel lingkungan di sistem Linux/Unix dengan
+perintah:
+
+    $ env
+
+Atau perintah:
+
+    $ printenv
+
+Beberapa variabel lingkungan yang umum:
+
+  Variabel    Isi (contoh)                    Kegunaan
+  ---------   -----------------------------   -----------------------
+  PATH        /usr/bin:/bin:/usr/local/bin    Daftar direktori program
+  HOME        /home/budi                      Direktori rumah pengguna
+  USER        budi                            Nama pengguna
+  SHELL       /bin/bash                       Shell yang digunakan
+  TERM        xterm-256color                  Jenis terminal
+  PWD         /home/budi/projects             Direktori saat ini
+  LANG        id_ID.UTF-8                     Bahasa dan locale
+  EDITOR      vim                             Editor teks default
+
+Kamu bisa membuat variabel lingkungan sendiri:
+
+    $ NAMAKU="Budi"
+    $ export NAMAKU
+
+Setelah itu, SEMUA program yang berjalan di shell tersebut bisa
+mengakses NAMAKU!
+
+
+B. PARAMETER KETIGA main(): envp
+-----------------------------------------------------------------------
+
+Selain argc dan argv, ada parameter KETIGA yang bisa diterima oleh
+main(): envp (environment pointer). Bentuknya:
+
+    int main(int argc, char *argv[], char *envp[])
+
+envp adalah array of pointers to char, sama seperti argv. Setiap
+elemen envp berisi string dalam format "NAMA=NILAI", dan elemen
+TERAKHIR selalu NULL.
+
+    #include <stdio.h>
+
+    int main(int argc, char *argv[], char *envp[])
+    {
+        int i;
+
+        printf("Variabel lingkungan:\n");
+        for (i = 0; envp[i] != NULL; i++) {
+            printf("  %s\n", envp[i]);
+        }
+
+        return 0;
+    }
+
+PERINGATAN: Penggunaan envp sebagai parameter ketiga main() BUKAN
+standar ANSI C89! Parameter ini adalah ekstensi yang didukung oleh
+banyak compiler, tapi tidak dijamin portabel. Untuk kode yang PORTABEL,
+gunakan getenv() yang akan kita bahas selanjutnya!
+
+
+C. getenv() DARI <stdlib.h>
+-----------------------------------------------------------------------
+
+Cara yang PORTABEL dan direkomendasikan untuk mengakses variabel
+lingkungan adalah menggunakan fungsi getenv() dari <stdlib.h>:
+
+    char *getenv(const char *name);
+
+getenv() menerima NAMA variabel lingkungan dan mengembalikan POINTER
+ke NILAINYA, atau NULL jika variabel tersebut tidak ada.
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    int main(void)
+    {
+        char *path = getenv("PATH");
+        char *home = getenv("HOME");
+        char *user = getenv("USER");
+        char *term = getenv("TERM");
+
+        printf("PATH  = %s\n", path  != NULL ? path  : "(tidak ada)");
+        printf("HOME  = %s\n", home  != NULL ? home  : "(tidak ada)");
+        printf("USER  = %s\n", user  != NULL ? user  : "(tidak ada)");
+        printf("TERM  = %s\n", term  != NULL ? term  : "(tidak ada)");
+
+        return 0;
+    }
+
+PENTING: JANGAN memodifikasi string yang dikembalikan oleh getenv()!
+String itu milik sistem, bukan milikmu. Kalau kamu perlu mengubahnya,
+salin dulu ke buffer sendiri:
+
+    char *home = getenv("HOME");
+    char salinan[256];
+
+    if (home != NULL) {
+        strncpy(salinan, home, sizeof(salinan) - 1);
+        salinan[sizeof(salinan) - 1] = '\0';
+        /* Sekarang salinan aman dimodifikasi */
+    }
+
+
+D. VARIABEL LINGKUNGAN YANG SERING DIGUNAKAN
+-----------------------------------------------------------------------
+
+Berikut tabel variabel lingkungan yang paling sering digunakan dalam
+pemrograman C:
+
+  Variabel   Kegunaan Umum                                Contoh Penggunaan
+  --------   ------------------------------------------   ------------------
+  PATH       Mencari lokasi program eksternal              Cari compiler/gcc
+  HOME       Menemukan direktori rumah pengguna            Buka file .config
+  USER       Mengetahui siapa yang menjalankan program     Logging/pencatatan
+  TERM       Menyesuaikan output dengan jenis terminal     Format tampilan
+  LANG       Menentukan bahasa dan format lokal            Pesan multi-bahasa
+  PWD        Mengetahui direktori kerja saat ini           Navigasi file
+  SHELL      Mengetahui shell yang digunakan               Menjalankan skrip
+  EDITOR     Editor teks pilihan pengguna                  Buka editor
+  TMPDIR     Direktori untuk file sementara                Buat file temp
+
+Contoh penggunaan praktis — program yang membuka file konfigurasi di
+direktori HOME pengguna:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    int main(void)
+    {
+        char *home = getenv("HOME");
+        char path_file[512];
+        FILE *fp;
+
+        if (home == NULL) {
+            fprintf(stderr, "Error: HOME tidak ditemukan\n");
+            return 1;
+        }
+
+        /* Bangun path: HOME/.konfigurasi */
+        strcpy(path_file, home);
+        strcat(path_file, "/.konfigurasi");
+
+        fp = fopen(path_file, "r");
+        if (fp == NULL) {
+            printf("File konfigurasi tidak ditemukan: %s\n", path_file);
+            printf("Membuat file konfigurasi baru...\n");
+
+            fp = fopen(path_file, "w");
+            if (fp != NULL) {
+                fprintf(fp, "# File konfigurasi\n");
+                fprintf(fp, "versi=1.0\n");
+                fclose(fp);
+                printf("File konfigurasi dibuat: %s\n", path_file);
+            }
+        } else {
+            char baris[256];
+            printf("Isi konfigurasi (%s):\n", path_file);
+            while (fgets(baris, sizeof(baris), fp) != NULL) {
+                printf("  %s", baris);
+            }
+            fclose(fp);
+        }
+
+        return 0;
+    }
+
+
+E. CONTOH LENGKAP: PROGRAM INFO LINGKUNGAN
+-----------------------------------------------------------------------
+
+Berikut program yang menampilkan informasi lingkungan secara lengkap
+dan rapi:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    /* Fungsi untuk menampilkan variabel lingkungan dengan format rapi */
+    void tampilkan_env(const char *nama, const char *label)
+    {
+        char *nilai = getenv(nama);
+        printf("  %-10s : ", label);
+        if (nilai != NULL) {
+            printf("%s\n", nilai);
+        } else {
+            printf("(tidak diset)\n");
+        }
+    }
+
+    int main(int argc, char *argv[])
+    {
+        int mode_lengkap = 0;
+        int i;
+
+        /* Periksa opsi */
+        for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "-a") == 0 || strcmp(argv[i], "--all") == 0) {
+                mode_lengkap = 1;
+            } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
+                printf("Penggunaan: %s [-a] [-h]\n", argv[0]);
+                printf("  -a, --all   Tampilkan SEMUA variabel lingkungan\n");
+                printf("  -h, --help  Tampilkan bantuan ini\n");
+                return 0;
+            }
+        }
+
+        printf("========================================\n");
+        printf("    INFORMASI LINGKUNGAN SISTEM\n");
+        printf("========================================\n\n");
+
+        /* Tampilkan variabel lingkungan utama */
+        tampilkan_env("USER", "Pengguna");
+        tampilkan_env("HOME", "Rumah");
+        tampilkan_env("SHELL", "Shell");
+        tampilkan_env("TERM", "Terminal");
+        tampilkan_env("LANG", "Bahasa");
+        tampilkan_env("PATH", "Path");
+        tampilkan_env("PWD", "Dir. kini");
+        tampilkan_env("EDITOR", "Editor");
+
+        /* Mode lengkap: tampilkan semua variabel */
+        if (mode_lengkap) {
+            extern char **environ;  /* Deklarasi extern */
+            int j;
+
+            printf("\n--- Semua Variabel Lingkungan ---\n");
+            for (j = 0; environ[j] != NULL; j++) {
+                printf("  %s\n", environ[j]);
+            }
+        }
+
+        return 0;
+    }
+
+Catatan: variabel "environ" (dengan deklarasi extern) adalah cara lain
+untuk mengakses semua variabel lingkungan. Ini didukung oleh standar
+POSIX, meskipun bukan bagian dari ANSI C89 secara ketat.
+
+
+=======================================================================
+18.4  POLA DESAIN PROGRAM DENGAN ARGUMEN
+=======================================================================
+
+Setelah kamu memahami argc, argv, dan variabel lingkungan, saatnya
+kita belajar POLA DESAIN (design pattern) untuk membuat program yang
+rapi dan profesional menggunakan argumen baris perintah.
+
+Pola desain yang paling umum adalah:
+
+  1. PARSE argumen terlebih dahulu
+  2. VALIDASI argumen
+  3. JALANKAN program sesuai argumen
+  4. KELUAR dengan kode yang sesuai
+
+Pola ini memastikan bahwa program TIDAK melakukan apa-apa sebelum
+semua argumen diperiksa dan disetujui. Ini seperti seorang pilot yang
+memeriksa semua instrumen pesawat SEBELUM lepas landas!
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Program dengan argumen itu seperti MESIN VENDING (mesin      |
+|  penjual minuman otomatis)!                                   |
+|                                                               |
+|  Kamu menekan tombol (memberikan argumen):                     |
+|  - Tekan "A1" = keluar Cola                                  |
+|  - Tekan "B3" = keluar Air Mineral                           |
+|  - Tekan "C2" = keluar Jus Jeruk                             |
+|                                                               |
+|  Tapi kalau kamu menekan tombol yang TIDAK ADA (misalnya     |
+|  "Z9"), mesin akan menampilkan pesan ERROR dan TIDAK         |
+|  mengeluarkan apa-apa.                                        |
+|                                                               |
+|  Begitu juga program:                                         |
+|  - Argumen yang BENAR = program berjalan dan memberi hasil   |
+|  - Argumen yang SALAH = program menampilkan error dan berhenti|
+|  - Tanpa argumen = program menampilkan bantuan               |
++---------------------------------------------------------------+
+
+
+A. POLA: PARSE DULU, BARU JALANKAN
+-----------------------------------------------------------------------
+
+Berikut adalah kerangka (template) program yang mengikuti pola desain
+ini:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    /* Struktur untuk menyimpan konfigurasi dari argumen */
+    typedef struct {
+        int flag_a;
+        int flag_b;
+        char *nilai_x;
+        char *file_input;
+    } Konfigurasi;
+
+    void tampilkan_bantuan(const char *prog)
+    {
+        fprintf(stderr, "Penggunaan: %s [OPSI] FILE\n", prog);
+        fprintf(stderr, "Opsi:\n");
+        fprintf(stderr, "  -a       Aktifkan fitur A\n");
+        fprintf(stderr, "  -b       Aktifkan fitur B\n");
+        fprintf(stderr, "  -x NILAI Set nilai X\n");
+        fprintf(stderr, "  -h       Tampilkan bantuan\n");
+    }
+
+    int parse_argumen(int argc, char *argv[], Konfigurasi *konf)
+    {
+        int i;
+
+        /* Inisialisasi default */
+        konf->flag_a = 0;
+        konf->flag_b = 0;
+        konf->nilai_x = NULL;
+        konf->file_input = NULL;
+
+        for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "-a") == 0) {
+                konf->flag_a = 1;
+            } else if (strcmp(argv[i], "-b") == 0) {
+                konf->flag_b = 1;
+            } else if (strcmp(argv[i], "-x") == 0) {
+                if (i + 1 >= argc) {
+                    fprintf(stderr, "Error: -x memerlukan nilai\n");
+                    return -1;
+                }
+                konf->nilai_x = argv[++i];
+            } else if (strcmp(argv[i], "-h") == 0) {
+                tampilkan_bantuan(argv[0]);
+                return 0;  /* Kode khusus: hanya tampilkan bantuan */
+            } else if (argv[i][0] == '-') {
+                fprintf(stderr, "Error: opsi tidak dikenal: %s\n", argv[i]);
+                return -1;
+            } else {
+                /* Argumen non-opsi = file input */
+                konf->file_input = argv[i];
+            }
+        }
+
+        return 1;  /* Sukses, lanjutkan program */
+    }
+
+    int main(int argc, char *argv[])
+    {
+        Konfigurasi konf;
+        int hasil_parse;
+
+        hasil_parse = parse_argumen(argc, argv, &konf);
+
+        if (hasil_parse == 0) {
+            /* Hanya bantuan yang diminta */
+            return EXIT_SUCCESS;
+        } else if (hasil_parse < 0) {
+            /* Ada error dalam parsing */
+            tampilkan_bantuan(argv[0]);
+            return EXIT_FAILURE;
+        }
+
+        /* Di sini, argumen sudah tervalidasi. Jalankan program! */
+        printf("Flag A: %s\n", konf.flag_a ? "aktif" : "nonaktif");
+        printf("Flag B: %s\n", konf.flag_b ? "aktif" : "nonaktif");
+        printf("Nilai X: %s\n", konf.nilai_x ? konf.nilai_x : "(default)");
+        printf("File: %s\n", konf.file_input ? konf.file_input : "(tidak ada)");
+
+        return EXIT_SUCCESS;
+    }
+
+Perhatikan keuntungan pola ini:
+
+1. Fungsi parse_argumen() TERPISAH dari logika program utama
+2. Konfigurasi disimpan dalam STRUCT, mudah diakses
+3. Error ditangani SEBELUM program mulai bekerja
+4. Kode keluar yang JELAS: EXIT_SUCCESS atau EXIT_FAILURE
+
+
+B. PESAN ERROR KE stderr, BUKAN stdout
+-----------------------------------------------------------------------
+
+Ini adalah aturan PENTING dalam pemrograman baris perintah:
+
+  - Pesan NORMAL -> stdout (gunakan printf)
+  - Pesan ERROR  -> stderr (gunakan fprintf(stderr, ...))
+
+Mengapa? Karena pengguna mungkin ingin MENGALIHKAN output normal ke
+file:
+
+    $ ./program input.txt > hasil.txt
+
+Kalau pesan error ditulis ke stdout, pesan error itu juga akan masuk
+ke hasil.txt! Itu TIDAK diinginkan. Dengan menulis pesan error ke
+stderr, pesan error tetap muncul di layar meskipun stdout dialihkan:
+
+    $ ./program input.txt > hasil.txt
+    Error: file tidak ditemukan   <-- ini tetap muncul di layar!
+
+Contoh yang BENAR:
+
+    if (fp == NULL) {
+        fprintf(stderr, "Error: tidak bisa membuka file %s\n", nama_file);
+        return EXIT_FAILURE;
+    }
+
+Contoh yang SALAH:
+
+    if (fp == NULL) {
+        printf("Error: tidak bisa membuka file %s\n", nama_file);  /* SALAH! */
+        return EXIT_FAILURE;
+    }
+
+
+C. KODE KELUAR: EXIT_SUCCESS DAN EXIT_FAILURE
+-----------------------------------------------------------------------
+
+Ketika program berakhir, dia memberikan KODE KELUAR (exit code) ke
+sistem operasi. Kode ini bisa dilihat di shell dengan variabel "$?":
+
+    $ ./program
+    $ echo $?
+    0    <-- kode keluar
+
+Konvensi yang BERLAKU UMUM:
+
+  Kode    Makna
+  -----   ----------------------------------------------------
+  0       SUKSES (EXIT_SUCCESS) — program berjalan tanpa error
+  1       GAGAL (EXIT_FAILURE) — ada error
+  2       Kesalahan penggunaan (argumen salah, dll.)
+
+Kamu bisa menggunakan angka lain (3, 4, 5, dst.) untuk kode error
+yang lebih spesifik, tapi jangan berlebihan. Dua atau tiga kode
+sudah cukup untuk kebanyakan program.
+
+PENTING: Gunakan makro EXIT_SUCCESS dan EXIT_FAILURE dari <stdlib.h>,
+BUKAN angka langsung! Ini membuat kodemu lebih PORTABEL dan lebih
+mudah dibaca:
+
+    /* BENAR */
+    return EXIT_SUCCESS;
+    return EXIT_FAILURE;
+
+    /* KURANG BAIK */
+    return 0;
+    return 1;
+
+
+D. CONTOH LENGKAP: PROGRAM KALKULATOR BARIS PERINTAH
+-----------------------------------------------------------------------
+
+Berikut contoh program kalkulator yang menggunakan pola desain di atas.
+Program ini menerima perintah sebagai argumen baris perintah:
+
+    calc add 5 3        -> 5 + 3 = 8
+    calc subtract 10 4   -> 10 - 4 = 6
+    calc multiply 4 7    -> 4 * 7 = 28
+    calc divide 20 5     -> 20 / 5 = 4
+    calc power 2 10      -> 2^10 = 1024
+    calc modulo 17 5     -> 17 % 5 = 2
+
+Kode lengkap:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    /* Versi program */
+    #define VERSI "1.0"
+
+    void tampilkan_bantuan(const char *prog)
+    {
+        printf("Kalkulator Baris Perintah v%s\n", VERSI);
+        printf("Penggunaan: %s <OPERASI> <A> <B>\n\n", prog);
+        printf("Operasi:\n");
+        printf("  add A B       Penjumlahan (A + B)\n");
+        printf("  subtract A B  Pengurangan (A - B)\n");
+        printf("  multiply A B  Perkalian (A * B)\n");
+        printf("  divide A B    Pembagian (A / B)\n");
+        printf("  power A B     Pangkat (A ^ B)\n");
+        printf("  modulo A B    Sisa bagi (A %% B)\n\n");
+        printf("Opsi:\n");
+        printf("  -h  Tampilkan bantuan ini\n");
+        printf("  -v  Tampilkan versi\n");
+    }
+
+    /* Fungsi pangkat untuk integer */
+    long int_pangkat(int basis, int eksponen)
+    {
+        long hasil = 1;
+        int i;
+        int negatif = 0;
+
+        if (eksponen < 0) {
+            negatif = 1;
+            eksponen = -eksponen;
+        }
+
+        for (i = 0; i < eksponen; i++) {
+            hasil *= basis;
+        }
+
+        return negatif ? 0 : hasil;
+    }
+
+    int main(int argc, char *argv[])
+    {
+        char *operasi;
+        int a, b;
+        long hasil;
+        int div_bukan_nol = 1;
+
+        /* Cek argumen minimum */
+        if (argc < 2) {
+            tampilkan_bantuan(argv[0]);
+            return EXIT_FAILURE;
+        }
+
+        /* Cek opsi khusus */
+        if (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0) {
+            tampilkan_bantuan(argv[0]);
+            return EXIT_SUCCESS;
+        }
+
+        if (strcmp(argv[1], "-v") == 0 || strcmp(argv[1], "--version") == 0) {
+            printf("Kalkulator Baris Perintah v%s\n", VERSI);
+            return EXIT_SUCCESS;
+        }
+
+        /* Pastikan ada 4 argumen: program operasi A B */
+        if (argc != 4) {
+            fprintf(stderr, "Error: jumlah argumen salah\n");
+            fprintf(stderr, "Penggunaan: %s <operasi> <A> <B>\n", argv[0]);
+            return EXIT_FAILURE;
+        }
+
+        operasi = argv[1];
+        a = atoi(argv[2]);
+        b = atoi(argv[3]);
+
+        /* Lakukan operasi */
+        if (strcmp(operasi, "add") == 0) {
+            hasil = (long)a + b;
+            printf("%d + %d = %ld\n", a, b, hasil);
+        } else if (strcmp(operasi, "subtract") == 0) {
+            hasil = (long)a - b;
+            printf("%d - %d = %ld\n", a, b, hasil);
+        } else if (strcmp(operasi, "multiply") == 0) {
+            hasil = (long)a * b;
+            printf("%d * %d = %ld\n", a, b, hasil);
+        } else if (strcmp(operasi, "divide") == 0) {
+            if (b == 0) {
+                fprintf(stderr, "Error: pembagi tidak boleh nol!\n");
+                return EXIT_FAILURE;
+            }
+            hasil = a / b;
+            printf("%d / %d = %ld\n", a, b, hasil);
+        } else if (strcmp(operasi, "power") == 0) {
+            if (b < 0) {
+                fprintf(stderr, "Error: eksponen negatif tidak didukung\n");
+                return EXIT_FAILURE;
+            }
+            hasil = int_pangkat(a, b);
+            printf("%d ^ %d = %ld\n", a, b, hasil);
+        } else if (strcmp(operasi, "modulo") == 0) {
+            if (b == 0) {
+                fprintf(stderr, "Error: modulo nol tidak terdefinisi!\n");
+                return EXIT_FAILURE;
+            }
+            hasil = a % b;
+            printf("%d %% %d = %ld\n", a, b, hasil);
+        } else {
+            fprintf(stderr, "Error: operasi tidak dikenal: %s\n", operasi);
+            fprintf(stderr, "Operasi yang tersedia: add, subtract, "
+                            "multiply, divide, power, modulo\n");
+            return EXIT_FAILURE;
+        }
+
+        return EXIT_SUCCESS;
+    }
+
+Output program:
+
+    $ ./calc add 5 3
+    5 + 3 = 8
+
+    $ ./calc power 2 10
+    2 ^ 10 = 1024
+
+    $ ./calc divide 10 0
+    Error: pembagi tidak boleh nol!
+
+    $ ./calc unknown 1 2
+    Error: operasi tidak dikenal: unknown
+
+Perhatikan bagaimana program ini mengikuti SEMUA pola desain yang
+kita bah:
+  1. Argumen di-parse dan divalidasi DULU
+  2. Error ditulis ke stderr
+  3. Program mengembalikan EXIT_SUCCESS atau EXIT_FAILURE
+  4. Pesan error JELAS dan INFORMATIF
+
+
+=======================================================================
+18.5  PROYEK TEXT EDITOR : EDITOR DENGAN ARGUMEN BARIS PERINTAH
+=======================================================================
+
+Selamat! Kamu sudah sampai di bagian yang paling seru — mengembangkan
+PROYEK TEXT EDITOR kita! Pada versi sebelumnya (v1.2 di Bab 16), editor
+kita sudah bisa membuka, menyimpan, dan mengedit file. Tapi setiap kali
+menjalankan editor, kita harus MEMILIH apakah mau membuat file baru atau
+membuka file yang sudah ada dari dalam program.
+
+Nah, sekarang dengan ARGUMEN BARIS PERINTAH, kita bisa langsung
+memberitahu editor file apa yang ingin dibuka! Ini seperti cara kerja
+editor-editor sungguhan:
+
+    vim file.txt        -> langsung buka file.txt
+    nano catatan.txt    -> langsung buka catatan.txt
+    code .              -> langsung buka VS Code di folder saat ini
+
+
+A. SPESIFIKASI EDITOR v1.3
+-----------------------------------------------------------------------
+
+Editor v1.3 akan mendukung argumen baris perintah berikut:
+
+  Perintah                    Kegunaan
+  -------------------------   ----------------------------------------
+  ./editor                    Buat file baru (mode normal)
+  ./editor namafile.txt       Buka file yang sudah ada
+  ./editor -h                 Tampilkan bantuan
+  ./editor -v                 Tampilkan versi program
+  ./editor -r namafile.txt    Buka file dalam mode READ-ONLY
+
+Mode READ-ONLY adalah fitur BARU! Dalam mode ini, pengguna bisa
+MEMBACA file tapi TIDAK bisa mengubahnya. Ini berguna ketika kamu
+hanya ingin melihat isi file tanpa risiko tidak sengaja mengubahnya.
+
+
+B. PERUBAHAN KUNCI DARI v1.2
+-----------------------------------------------------------------------
+
+Berikut perubahan utama yang perlu dilakukan dari v1.2 ke v1.3:
+
+1. Mengubah tanda tangan main():
+   DARI:  int main(void)
+   JADI:  int main(int argc, char *argv[])
+
+2. Menambahkan fungsi parse_argumen() untuk memproses argumen
+
+3. Menambahkan field mode_readonly pada struktur Editor
+
+4. Menambahkan fungsi tampilkan_bantuan() dan tampilkan_versi()
+
+5. Memodifikasi loop utama agar menonaktifkan penyimpanan
+   ketika mode_readonly aktif
+
+
+C. KODE KUNCI: FUNGSI parse_argumen()
+-----------------------------------------------------------------------
+
+Berikut kode untuk fungsi parse_argumen() yang menangani semua
+argumen baris perintah:
+
+    /* Konstanta untuk mode editor */
+    #define MODE_NORMAL   0
+    #define MODE_READONLY 1
+
+    /* Struktur argumen yang sudah diparse */
+    typedef struct {
+        int mode;           /* MODE_NORMAL atau MODE_READONLY */
+        char *nama_file;    /* Nama file yang akan dibuka, atau NULL */
+        int tampil_bantuan; /* 1 jika -h diberikan */
+        int tampil_versi;   /* 1 jika -v diberikan */
+    } ArgEditor;
+
+    /* Versi program */
+    #define EDITOR_VERSI "1.3"
+
+    void tampilkan_bantuan_editor(const char *prog)
+    {
+        printf("Editor Teks Sederhana v%s\n", EDITOR_VERSI);
+        printf("Penggunaan: %s [OPSI] [FILE]\n\n", prog);
+        printf("Opsi:\n");
+        printf("  -h  Tampilkan bantuan ini\n");
+        printf("  -v  Tampilkan versi program\n");
+        printf("  -r  Buka file dalam mode read-only\n\n");
+        printf("Jika FILE diberikan, file akan dibuka untuk diedit.\n");
+        printf("Jika FILE tidak diberikan, file baru akan dibuat.\n");
+    }
+
+    void tampilkan_versi_editor(void)
+    {
+        printf("Editor Teks Sederhana v%s\n", EDITOR_VERSI);
+        printf("Dibuat dengan bahasa C (ANSI C89)\n");
+    }
+
+    int parse_argumen_editor(int argc, char *argv[], ArgEditor *arg)
+    {
+        int i;
+
+        /* Inisialisasi default */
+        arg->mode = MODE_NORMAL;
+        arg->nama_file = NULL;
+        arg->tampil_bantuan = 0;
+        arg->tampil_versi = 0;
+
+        for (i = 1; i < argc; i++) {
+            if (strcmp(argv[i], "-h") == 0) {
+                arg->tampil_bantuan = 1;
+            } else if (strcmp(argv[i], "-v") == 0) {
+                arg->tampil_versi = 1;
+            } else if (strcmp(argv[i], "-r") == 0) {
+                arg->mode = MODE_READONLY;
+            } else if (argv[i][0] == '-') {
+                fprintf(stderr, "Opsi tidak dikenal: %s\n", argv[i]);
+                return -1;
+            } else {
+                /* Nama file */
+                if (arg->nama_file == NULL) {
+                    arg->nama_file = argv[i];
+                } else {
+                    fprintf(stderr, "Error: terlalu banyak argumen file\n");
+                    return -1;
+                }
+            }
+        }
+
+        /* Mode read-only hanya berlaku kalau ada file */
+        if (arg->mode == MODE_READONLY && arg->nama_file == NULL) {
+            fprintf(stderr, "Error: mode -r memerlukan nama file\n");
+            return -1;
+        }
+
+        return 0;
+    }
+
+
+D. KODE KUNCI: INTEGRASI KE main()
+-----------------------------------------------------------------------
+
+Berikut bagian awal main() yang sudah dimodifikasi untuk menggunakan
+argumen baris perintah:
+
+    int main(int argc, char *argv[])
+    {
+        Editor editor;
+        ArgEditor arg;
+        int selesai = 0;
+        char perintah[64];
+
+        /* Parse argumen baris perintah */
+        if (parse_argumen_editor(argc, argv, &arg) != 0) {
+            tampilkan_bantuan_editor(argv[0]);
+            return EXIT_FAILURE;
+        }
+
+        /* Tangani opsi khusus */
+        if (arg.tampil_bantuan) {
+            tampilkan_bantuan_editor(argv[0]);
+            return EXIT_SUCCESS;
+        }
+
+        if (arg.tampil_versi) {
+            tampilkan_versi_editor();
+            return EXIT_SUCCESS;
+        }
+
+        /* Inisialisasi editor */
+        init_editor(&editor);
+        editor.mode = arg.mode;
+
+        /* Buka file jika ada */
+        if (arg.nama_file != NULL) {
+            if (buka_file(&editor, arg.nama_file) != 0) {
+                fprintf(stderr, "Tidak bisa membuka file: %s\n",
+                        arg.nama_file);
+                return EXIT_FAILURE;
+            }
+            printf("File '%s' dibuka", arg.nama_file);
+            if (arg.mode == MODE_READONLY) {
+                printf(" (mode READ-ONLY)");
+            }
+            printf(".\n");
+        } else {
+            printf("File baru dibuat.\n");
+        }
+
+        /* Loop utama editor (sama seperti v1.2, dengan pengecekan
+           mode read-only untuk perintah yang mengubah isi) */
+        while (!selesai) {
+            printf("\n[%s] > ",
+                   arg.nama_file != NULL ? arg.nama_file : "baru");
+            scanf("%63s", perintah);
+
+            if (strcmp(perintah, "keluar") == 0) {
+                selesai = 1;
+            } else if (strcmp(perintah, "tampil") == 0) {
+                tampilkan_baris(&editor);
+            } else if (strcmp(perintah, "simpan") == 0) {
+                if (editor.mode == MODE_READONLY) {
+                    printf("Tidak bisa menyimpan: mode READ-ONLY!\n");
+                } else {
+                    simpan_file(&editor);
+                }
+            } else if (strcmp(perintah, "tulis") == 0) {
+                if (editor.mode == MODE_READONLY) {
+                    printf("Tidak bisa menulis: mode READ-ONLY!\n");
+                } else {
+                    tulis_baris(&editor);
+                }
+            } else if (strcmp(perintah, "bantuan") == 0) {
+                tampilkan_bantuan_editor(argv[0]);
+            } else {
+                printf("Perintah tidak dikenal: %s\n", perintah);
+            }
+        }
+
+        /* Bersihkan dan keluar */
+        bersihkan_editor(&editor);
+        return EXIT_SUCCESS;
+    }
+
+
+E. TABEL PROGRESSION VERSI EDITOR
+-----------------------------------------------------------------------
+
+Berikut ringkasan perkembangan proyek Text Editor dari awal:
+
+  Versi  Bab   Fitur Utama
+  -----  ----  -------------------------------------------------------
+  v1.0   14    Editor dasar: array string, baca/tulis baris, tampil
+  v1.1   15    Editor dengan file I/O: simpan ke file, buka dari file
+  v1.2   16    Editor dengan modul: kode terpisah dalam file .h/.c
+  v1.3   18    Editor dengan argumen: -h, -v, -r, nama file di CLI
+
+Setiap versi membangun di atas versi sebelumnya. Kamu TIDAK perlu
+menulis ulang semuanya — cukup TAMBAHKAN fitur baru dan MODIFIKASI
+bagian yang perlu berubah. Ini adalah prinsip PENGEMBANGAN BERKELANJUTAN
+(incremental development) yang sangat penting dalam pemrograman!
+
+
+F. CONTOH PENGGUNAAN EDITOR v1.3
+-----------------------------------------------------------------------
+
+    $ ./editor
+    File baru dibuat.
+
+    $ ./editor catatan.txt
+    File 'catatan.txt' dibuka.
+
+    $ ./editor -r catatan.txt
+    File 'catatan.txt' dibuka (mode READ-ONLY).
+
+    $ ./editor -h
+    Editor Teks Sederhana v1.3
+    Penggunaan: ./editor [OPSI] [FILE]
+
+    Opsi:
+      -h  Tampilkan bantuan ini
+      -v  Tampilkan versi program
+      -r  Buka file dalam mode read-only
+
+    $ ./editor -v
+    Editor Teks Sederhana v1.3
+    Dibuat dengan bahasa C (ANSI C89)
+
+    $ ./editor -x
+    Opsi tidak dikenal: -x
+
+    $ ./editor -r
+    Error: mode -r memerlukan nama file
+
+
+=======================================================================
+                        LATIHAN SOAL BAB 18
+=======================================================================
+
+Soal 1 (Mudah):
+Apa kepanjangan dari argc dan argv? Jelaskan perbedaan keduanya!
+
+Soal 2 (Mudah):
+Jika kamu menjalankan program dengan perintah: ./program alpha beta
+Berapakah nilai argc? Dan apa isi argv[0], argv[1], argv[2]?
+
+Soal 3 (Mudah):
+Mengapa loop untuk memproses argumen biasanya dimulai dari i = 1,
+bukan i = 0?
+
+Soal 4 (Sedang):
+Tulis program C yang menerima dua angka sebagai argumen baris perintah
+dan mencetak hasil penjumlahannya. Contoh: ./tambah 5 3 menghasilkan 8.
+
+Soal 5 (Sedang):
+Jika pengguna menjalankan: ./program "halo dunia" 42
+Berapakah argc dan apa isi argv[1]? Mengapa "halo dunia" tidak
+menjadi dua argumen terpisah?
+
+Soal 6 (Sedang):
+Apa perbedaan antara menulis pesan error ke stdout (printf) dan ke
+stderr (fprintf(stderr, ...))? Mengapa pesan error sebaiknya ditulis
+ke stderr?
+
+Soal 7 (Sedang):
+Apa fungsi getenv()? Tulis potongan kode yang membaca variabel
+lingkungan "HOME" dan mencetaknya. Apa yang terjadi jika variabel
+lingkungan tersebut tidak ada?
+
+Soal 8 (Sulit):
+Tulis program C lengkap yang menerima opsi -u (uppercase), -l
+(lowercase), dan sebuah string sebagai argumen. Program mengubah
+string sesuai opsi yang diberikan. Jika tidak ada opsi, cetak string
+apa adanya.
+
+Soal 9 (Sulit):
+Jelaskan apa yang salah dengan kode berikut dan perbaikilah:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    int main(int argc, char *argv[])
+    {
+        int angka = atoi(argv[1]);
+        printf("Angka: %d\n", angka);
+        return 0;
+    }
+
+Soal 10 (Sulit):
+Tulis program C yang berfungsi sebagai "pencari file". Program menerima
+argumen: ./pencari -n NAMA -e EKSTENSI -d DIREKTORI
+  - -n: cari file yang namanya mengandung NAMA
+  - -e: filter berdasarkan ekstensi (misalnya ".txt")
+  - -d: cari di direktori DIREKTORI
+Program harus menampilkan pesan bantuan jika argumen salah, dan
+menampilkan pesan error yang jelas jika opsi memerlukan nilai tapi
+nilainya tidak diberikan.
+
+
+=======================================================================
+                            AKHIR BAB 18
+=======================================================================
+
+  Kamu sudah menyelesaikan BAB 18! Selamat!
+
+  Di bab ini, kamu sudah belajar:
+
+  [✓] Apa itu argc dan argv — parameter fungsi main()
+  [✓] Cara memproses flag dan opsi baris perintah
+  [✓] Variabel lingkungan dan getenv()
+  [✓] Pola desain program dengan argumen baris perintah
+  [✓] Pesan error ke stderr dan kode keluar program
+  [✓] Memperbarui Proyek Text Editor ke versi 1.3
+
+  Dengan pengetahuan ini, kamu sekarang bisa membuat program yang
+  BENAR-BENAR terasa seperti program profesional! Program kamu bisa
+  menerima perintah dari baris perintah, menampilkan bantuan,
+  menangani error dengan elegan, dan berinteraksi dengan lingkungan
+  sistem operasi.
+
+  Ini adalah SKILL yang sangat penting karena HAMPIR SEMUA program
+  di dunia nyata menggunakan argumen baris perintah — dari compiler
+  (gcc) sampai web server (nginx), dari text editor (vim) sampai
+  sistem kontrol versi (git)!
+
+  Teruslah berlatih, dan sampai jumpa di bab berikutnya!
+
+========================================================================

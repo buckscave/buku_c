@@ -1,0 +1,3727 @@
+========================================================================
+           BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                            BAGIAN III
+========================================================================
+
+                               BAB 19
+                    KONSEP LANJUTAN
+
+========================================================================
+
+  "Konsep lanjutan itu seperti JURUS RAHASIA dalam bela diri —
+   butuh waktu untuk menguasainya, tapi begitu kamu bisa,
+   kamu akan merasa TIDAK TERKALAHKAN!
+   Jangan takut jika terasa sulit — pelajari SATU PER SATU,
+   dan kamu akan sampai ke puncaknya!"
+
+========================================================================
+
+
+PENGANTAR BAB 19
+-----------------------------------------------------------------------
+
+Selamat datang di bab yang paling MENANTANG sekaligus paling BERKUASA
+di seluruh buku ini! Pada Bab 18, kamu sudah belajar tentang ARGUMEN
+BARIS PERINTAH — cara program kamu berkomunikasi dengan dunia luar
+sebelum dia mulai berjalan. Kamu sudah tahu cara mem-parse flag dan
+opsi, membaca variabel lingkungan, dan membangun program baris perintah
+yang profesional.
+
+Sekarang, kita akan naik ke level BERIKUTNYA. Di bab ini, kamu akan
+mempelajari konsep-konsep yang benar-benar MAJU (advanced) dalam bahasa
+C. Konsep-konsep ini yang MEMBEDAKAN programmer pemula dari programmer
+yang sudah BERPENGALAMAN.
+
+Kita akan membahas:
+
+  1. FUNCTION POINTER — pointer yang menunjuk ke FUNGSI, bukan data!
+  2. CALLBACK FUNCTION — fungsi yang dipanggil "nanti" oleh fungsi lain
+  3. LINKED LIST — struktur data yang bisa TUMBUH dan MENYUSUT
+  4. STACK — tumpukan dengan aturan "yang terakhir masuk, pertama keluar"
+  5. QUEUE — antrian dengan aturan "yang pertama masuk, pertama keluar"
+  6. PROYEK TEXT EDITOR v1.4 — undo/redo menggunakan STACK!
+
+JANGAN KHAWATIR jika konsep-konsep ini terasa sulit pada awalnya!
+Itu SANGAT NORMAL. Bahkan programmer profesional pun butuh waktu untuk
+benar-benar memahami konsep-konsep ini. Ambil napas dalam, baca
+pelan-pelan, coba setiap contoh kode, dan kamu PASTI bisa!
+
+Mari kita mulai petualangan kita!
+
+
+=======================================================================
+19.1  FUNCTION POINTER (POINTER KE FUNGSI)
+=======================================================================
+
+Sejauh ini, kamu sudah mengenal POINTER sebagai variabel yang menyimpan
+ALAMAT MEMORY dari variabel lain. Pointer int *p menunjuk ke data
+bertipe int, pointer char *s menunjuk ke data bertipe char, dan
+seterusnya.
+
+Tahukah kamu bahwa FUNGSI juga punya ALAMAT di memory? Ya, kode mesin
+dari setiap fungsi yang kamu tulis disimpan di suatu lokasi di memory
+ketika program berjalan. Dan kalau ada alamat, berarti bisa ada POINTER
+yang menunjuk ke alamat tersebut!
+
+Inilah yang disebut FUNCTION POINTER — sebuah pointer yang menunjuk ke
+KODE FUNGSI, bukan ke DATA. Dengan function pointer, kamu bisa:
+
+  - Menyimpan alamat fungsi dalam variabel
+  - Meneruskan fungsi sebagai parameter ke fungsi lain
+  - Memanggil fungsi secara TIDAK LANGSUNG melalui pointer
+  - Membuat array dari function pointer
+  - Mengubah perilaku program saat RUNTIME (saat program berjalan)
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Function pointer itu seperti REMOTE CONTROL (remot TV)!      |
+|                                                               |
+|  Bayangkan kamu punya TV dengan banyak tombol di remot:        |
+|                                                               |
+|  - Tombol 1 = nyalakan TV                                    |
+|  - Tombol 2 = ganti channel                                  |
+|  - Tombol 3 = naikkan volume                                 |
+|                                                               |
+|  Setiap tombol di remot itu adalah FUNCTION POINTER!          |
+|  Tombol itu tidak melakukan apapun sendiri — tombol itu       |
+|  hanya MENUNJUK ke fungsi yang ada di dalam TV.               |
+|  Ketika kamu MENEKAN tombol (memanggil pointer), TV           |
+|  MENJALANKAN fungsi yang ditunjuk!                            |
+|                                                               |
+|  Yang KEREN nya: kamu bisa MEMROGRAM ulang remot! Kamu bisa   |
+|  mengubah tombol 1 dari "nyalakan TV" menjadi "matikan TV".   |
+|  Itulah kekuatan function pointer — kamu bisa mengubah        |
+|  fungsi yang dipanggil SAAT PROGRAM SEDANG BERJALAN!          |
++---------------------------------------------------------------+
+
+
+A. MENDAPATKAN ALAMAT FUNGSI
+-----------------------------------------------------------------------
+
+Setiap fungsi yang kamu definisikan punya alamat. Kamu bisa mendapatkan
+alamat fungsi hanya dengan menulis NAMA FUNGSINYA tanpa tanda kurung!
+
+    int tambah(int a, int b)
+    {
+        return a + b;
+    }
+
+    /* Alamat fungsi tambah adalah: tambah (tanpa kurung!) */
+    /* Perhatikan: tambah    = alamat fungsi   (pointer)    */
+    /*             tambah()  = MEMANGGIL fungsi (eksekusi)  */
+
+Ini mirip dengan array! Kalau kamu punya int arr[10], maka arr (tanpa
+indeks) memberikan alamat array. Sama halnya, nama fungsi tanpa kurung
+memberikan alamat fungsi.
+
+
+B. MENDEKLARASIKAN FUNCTION POINTER
+-----------------------------------------------------------------------
+
+Deklarasi function pointer terlihat agak MEMBUAT BINGUNG pada awalnya,
+tapi sebenarnya ada POLA yang jelas. Perhatikan:
+
+    /* Fungsi biasa: */
+    int tambah(int a, int b);
+
+    /* Function pointer ke fungsi yang sama: */
+    int (*fp)(int, int);
+
+Mari kita bedah deklarasi function pointer di atas:
+
+    int        --> tipe kembalian fungsi (return type)
+    (*fp)      --> fp adalah POINTER ke fungsi (tanda kurung WAJIB!)
+    (int, int) --> parameter yang diterima fungsi
+
+KENAPA tanda kurung di sekitar *fp WAJIB? Karena kalau tidak ada
+kurung, maknanya akan BERUBAH TOTAL:
+
+    int (*fp)(int, int);   /* fp adalah POINTER ke fungsi          */
+    int *fp(int, int);     /* fp adalah FUNGSI yang mengembalikan  */
+                           /* pointer ke int! (SANGAT BERBEDA!)    */
+
+Tanda kurung di sekitar *fp itu seperti PELINDUNG yang memberitahu
+compiler: "fp adalah POINTER, bukan fungsi!"
+
+Berikut beberapa contoh deklarasi function pointer lainnya:
+
+    void (*fp1)(void);              /* Pointer ke fungsi tanpa parameter */
+    double (*fp2)(double);          /* Pointer ke fungsi: double -> double */
+    char* (*fp3)(const char*, int); /* Pointer ke fungsi yang return char* */
+    void (*fp4)(int*, int);         /* Pointer ke fungsi dengan pointer parameter */
+
+
+C. MEMBERIKAN ALAMAT FUNGSI KE POINTER
+-----------------------------------------------------------------------
+
+Untuk memberikan alamat fungsi ke function pointer, kamu bisa melakukannya
+dengan DUA cara yang ekuivalen:
+
+    int tambah(int a, int b)
+    {
+        return a + b;
+    }
+
+    int (*fp)(int, int);
+
+    /* Cara 1: langsung dengan nama fungsi */
+    fp = tambah;
+
+    /* Cara 2: menggunakan operator & (lebih eksplisit) */
+    fp = &tambah;
+
+KEDUA cara di atas SAMA SAJA dalam standar C! Sebagian programmer lebih
+suka cara 1 (tanpa &), sebagian lagi lebih suka cara 2 (dengan &).
+Pilih mana yang menurutmu lebih jelas.
+
+PENTING: Tipe function pointer HARUS cocok dengan tipe fungsi yang
+ditunjuknya! Return type dan parameter HARUS sama persis:
+
+    int tambah(int, int);
+    double kali(double, double);
+
+    int (*fp1)(int, int) = tambah;     /* BENAR: tipe cocok */
+    int (*fp2)(int, int) = kali;       /* SALAH: tipe tidak cocok! */
+    double (*fp3)(double, double) = kali; /* BENAR: tipe cocok */
+
+
+D. MEMANGGIL FUNGSI MELALUI POINTER
+-----------------------------------------------------------------------
+
+Setelah function pointer menunjuk ke suatu fungsi, kamu bisa memanggil
+fungsi tersebut MELALUI pointer. Lagi-lagi, ada DUA cara:
+
+    int (*fp)(int, int) = tambah;
+    int hasil;
+
+    /* Cara 1: langsung dengan pointer (seperti fungsi biasa) */
+    hasil = fp(5, 3);
+
+    /* Cara 2: menggunakan operator * (lebih eksplisit) */
+    hasil = (*fp)(5, 3);
+
+KEDUA cara di atas juga SAMA SAJA! Cara 1 lebih ringkas, cara 2 lebih
+eksplisit menunjukkan bahwa kita memanggil melalui pointer. Banyak
+programmer C berpengalaman lebih suka cara 2 karena lebih JELAS bahwa
+pemanggilan terjadi melalui pointer, bukan fungsi langsung.
+
+Berikut contoh LENGKAP penggunaan function pointer:
+
+    #include <stdio.h>
+
+    /* Definisi beberapa fungsi */
+    int tambah(int a, int b)
+    {
+        return a + b;
+    }
+
+    int kurang(int a, int b)
+    {
+        return a - b;
+    }
+
+    int kali(int a, int b)
+    {
+        return a * b;
+    }
+
+    int main(void)
+    {
+        int (*fp)(int, int);  /* Deklarasi function pointer */
+        int hasil;
+
+        /* Arahkan ke fungsi tambah */
+        fp = tambah;
+        hasil = (*fp)(10, 5);
+        printf("10 + 5 = %d\n", hasil);
+
+        /* Arahkan ke fungsi kurang */
+        fp = kurang;
+        hasil = (*fp)(10, 5);
+        printf("10 - 5 = %d\n", hasil);
+
+        /* Arahkan ke fungsi kali */
+        fp = kali;
+        hasil = (*fp)(10, 5);
+        printf("10 * 5 = %d\n", hasil);
+
+        return 0;
+    }
+
+Output:
+
+    10 + 5 = 15
+    10 - 5 = 5
+    10 * 5 = 50
+
+Lihat bagaimana SATU variabel fp bisa memanggil TIGA fungsi berbeda?
+Itulah KEKUATAN function pointer — satu "remot" bisa mengontrol
+banyak "perangkat"!
+
+
+E. ARRAY OF FUNCTION POINTER
+-----------------------------------------------------------------------
+
+Salah satu penggunaan paling KUAT dari function pointer adalah membuat
+ARRAY darinya. Ini memungkinkan kamu memilih fungsi berdasarkan INDEKS,
+seperti memilih dari menu!
+
+    #include <stdio.h>
+
+    int tambah(int a, int b) { return a + b; }
+    int kurang(int a, int b) { return a - b; }
+    int kali(int a, int b)  { return a * b; }
+    int bagi(int a, int b)  { return b != 0 ? a / b : 0; }
+
+    int main(void)
+    {
+        /* Array of function pointer! */
+        int (*operasi[4])(int, int) = { tambah, kurang, kali, bagi };
+        char *nama_ops[] = { "Penjumlahan", "Pengurangan",
+                             "Perkalian",   "Pembagian" };
+        int pilihan, a, b;
+        int i;
+
+        printf("=== Kalkulator Function Pointer ===\n\n");
+        printf("Pilih operasi:\n");
+        for (i = 0; i < 4; i++) {
+            printf("  %d. %s\n", i, nama_ops[i]);
+        }
+        printf("\nPilihan: ");
+        scanf("%d", &pilihan);
+
+        if (pilihan < 0 || pilihan > 3) {
+            printf("Pilihan tidak valid!\n");
+            return 1;
+        }
+
+        printf("Masukkan dua angka: ");
+        scanf("%d %d", &a, &b);
+
+        /* Panggil fungsi melalui array! */
+        printf("Hasil %s: %d\n",
+               nama_ops[pilihan],
+               (*operasi[pilihan])(a, b));
+
+        return 0;
+    }
+
+Bandingkan kode di atas dengan pendekatan if-else atau switch-case
+biasa. Dengan function pointer array, kamu TIDAK perlu menulis
+switch-case yang panjang — cukup gunakan INDEKS untuk memilih fungsi!
+
+Tabel perbandingan:
+
+    Pendekatan switch-case:           Pendekatan function pointer:
+
+    switch(pilihan) {                 hasil = (*operasi[pilihan])(a, b);
+        case 0:                       /* Satu baris saja! */
+            hasil = tambah(a, b);
+            break;
+        case 1:
+            hasil = kurang(a, b);
+            break;
+        case 2:
+            hasil = kali(a, b);
+            break;
+        case 3:
+            hasil = bagi(a, b);
+            break;
+    }
+
+Function pointer array jauh lebih RINGKAS dan MUDAH DIPERLUAS!
+Kalau kamu ingin menambah operasi baru (misalnya modulo), kamu cukup
+menambahkan fungsi dan memperbesar array — tanpa mengubah logika utama.
+
+
+F. MENGGUNAKAN TYPEDEF UNTUK FUNCTION POINTER
+-----------------------------------------------------------------------
+
+Deklarasi function pointer bisa terlihat RUMIT dan SUSAH DIBACA.
+Untungnya, kita bisa menggunakan TYPEDEF untuk membuat NAMA BARU yang
+lebih sederhana:
+
+    /* Tanpa typedef — terlihat rumit */
+    int (*operasi[4])(int, int);
+
+    /* Dengan typedef — terlihat rapi! */
+    typedef int (*FungsiOp)(int, int);
+    FungsiOp operasi[4];
+
+Perhatikan perbedaannya! Dengan typedef, deklarasi menjadi SANGAT
+mudah dibaca. Kita akan menggunakan typedef secara LUAS di bab ini.
+
+Berikut contoh lengkap kalkulator dengan typedef:
+
+    #include <stdio.h>
+
+    /* Buat tipe baru untuk function pointer */
+    typedef int (*FungsiOp)(int, int);
+
+    int tambah(int a, int b) { return a + b; }
+    int kurang(int a, int b) { return a - b; }
+    int kali(int a, int b)  { return a * b; }
+    int bagi(int a, int b)  { return b != 0 ? a / b : 0; }
+    int modulo(int a, int b) { return b != 0 ? a % b : 0; }
+    int pangkat(int a, int b)
+    {
+        int hasil = 1, i;
+        for (i = 0; i < b; i++) {
+            hasil *= a;
+        }
+        return hasil;
+    }
+
+    int main(void)
+    {
+        /* Array of function pointer — sekarang mudah dibaca! */
+        FungsiOp ops[] = { tambah, kurang, kali, bagi, modulo, pangkat };
+        char *nama[] = { "Tambah(+)", "Kurang(-)", "Kali(*)",
+                         "Bagi(/)", "Modulo(%)", "Pangkat(^)" };
+        int jumlah_ops = sizeof(ops) / sizeof(ops[0]);
+        int pilihan, a, b;
+        int i;
+
+        printf("========================================\n");
+        printf("  KALKULATOR FUNCTION POINTER v2.0\n");
+        printf("========================================\n\n");
+
+        for (i = 0; i < jumlah_ops; i++) {
+            printf("  %d. %s\n", i, nama[i]);
+        }
+        printf("\n");
+
+        printf("Pilih operasi (0-%d): ", jumlah_ops - 1);
+        scanf("%d", &pilihan);
+
+        if (pilihan < 0 || pilihan >= jumlah_ops) {
+            printf("Pilihan tidak valid!\n");
+            return 1;
+        }
+
+        printf("Masukkan dua angka: ");
+        scanf("%d %d", &a, &b);
+
+        printf("\nHasil %s dari %d dan %d = %d\n",
+               nama[pilihan], a, b, ops[pilihan](a, b));
+
+        return 0;
+    }
+
+
+G. DISPATCH TABLE
+-----------------------------------------------------------------------
+
+Array of function pointer sering disebut DISPATCH TABLE. Ini adalah
+teknik yang sangat populer dalam pemrograman profesional. Dispatch
+table memetakan INDEKS (atau kunci) ke FUNGSI yang sesuai.
+
+Keuntungan dispatch table:
+
+  1. MUDAH DIPERLUAS — tambah fungsi baru, tinggal tambah di array
+  2. TIDAK PERLU switch-case panjang
+  3. BISA diubah saat RUNTIME
+  4. KODE lebih RINGKAS dan ELEGAN
+
+Contoh dispatch table untuk menu program:
+
+    #include <stdio.h>
+
+    /* Tipe function pointer untuk perintah */
+    typedef void (*PerintahFn)(void);
+
+    /* Fungsi-fungsi perintah */
+    void cmd_bantuan(void)
+    {
+        printf("Perintah yang tersedia:\n");
+        printf("  0 - Bantuan\n");
+        printf("  1 - Tampilkan waktu\n");
+        printf("  2 - Tampilkan versi\n");
+        printf("  3 - Keluar\n");
+    }
+
+    void cmd_waktu(void)
+    {
+        /* Catatan: time() akan dibahas lebih detail di bab lain */
+        printf("Waktu sekarang: (fungsi waktu)\n");
+    }
+
+    void cmd_versi(void)
+    {
+        printf("Program v1.0 - Demo Dispatch Table\n");
+    }
+
+    void cmd_keluar(void)
+    {
+        printf("Terima kasih! Sampai jumpa!\n");
+    }
+
+    int main(void)
+    {
+        /* Dispatch table! */
+        PerintahFn perintah[] = {
+            cmd_bantuan,
+            cmd_waktu,
+            cmd_versi,
+            cmd_keluar
+        };
+        int jumlah_perintah = sizeof(perintah) / sizeof(perintah[0]);
+        int pilihan;
+
+        printf("=== Menu Program (Dispatch Table) ===\n\n");
+        cmd_bantuan();
+
+        do {
+            printf("\nMasukkan perintah (0-3): ");
+            scanf("%d", &pilihan);
+
+            if (pilihan >= 0 && pilihan < jumlah_perintah) {
+                /* Panggil fungsi melalui dispatch table! */
+                (*perintah[pilihan])();
+            } else {
+                printf("Perintah tidak dikenal!\n");
+            }
+        } while (pilihan != 3);
+
+        return 0;
+    }
+
+
+=======================================================================
+19.2  CALLBACK FUNCTION
+=======================================================================
+
+Sekarang kamu sudah tahu apa itu function pointer. Saatnya kita
+mempelajari salah satu penggunaan PALING PENTING dari function pointer:
+CALLBACK FUNCTION.
+
+Apa itu callback? CALLBACK adalah fungsi yang kamu BERIKAN ke fungsi
+lain, dengan harapan bahwa fungsi lain itu akan MEMANGGIL fungsi kamu
+nanti (="call back"). Istilah "callback" berasal dari bahasa Inggris
+yang berarti "memanggil kembali".
+
+Bayangkan kamu pergi ke restoran yang penuh. Kamu memberikan NOMOR
+TELEPON kamu ke pelayan, dan pelayan akan MENELPON kamu ketika meja
+sudah tersedia. Nomor telepon kamu itulah "callback" — kamu MEMBERIKAN
+cara untuk menghubungi kamu, dan restoran akan MENGHUBUNGI kamu
+ketika saatnya tiba!
+
+Dalam pemrograman, callback sangat berguna untuk:
+
+  - SORTING dengan kriteria kustom (seperti qsort dari stdlib)
+  - EVENT HANDLING (menangani kejadian seperti klik, tekan tombol)
+  - STRATEGY PATTERN (mengubah algoritma tanpa mengubah kode utama)
+  - NOTIFICATION (memberitahu ketika sesuatu terjadi)
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Callback itu seperti meninggalkan NOMOR TELEPON di           |
+|  restoran!                                                    |
+|                                                               |
+|  Kamu datang ke restoran, tapi meja penuh. Kamu TIDAK bisa    |
+|  berdiri menunggu di depan pintu — itu mengganggu! Jadi,      |
+|  kamu memberikan NOMOR TELEPON kamu ke pelayan.               |
+|                                                               |
+|  "Kalau meja sudah siap, TELPON saya ya!" kata kamu.         |
+|                                                               |
+|  Nomor telepon = CALLBACK FUNCTION                            |
+|  Pelayan = FUNGSI YANG MENERIMA CALLBACK                      |
+|  "Meja siap" = KEJADIAN (event) yang memicu callback         |
+|  "Pelayan menelpon kamu" = FUNGSI MEMANGGIL CALLBACK          |
+|                                                               |
+|  Yang PENTING: kamu TIDAK tahu KAPAN pelayan akan menelpon.   |
+|  Kamu hanya tahu BAHWA pelayan AKAN menelpon ketika saatnya   |
+|  tiba. Begitu juga callback — kamu TIDAK tahu kapan dipanggil,|
+|  tapi kamu TAHU bahwa ia AKAN dipanggil ketika diperlukan!    |
++---------------------------------------------------------------+
+
+
+A. BAGAIMANA CALLBACK BEKERJA
+-----------------------------------------------------------------------
+
+Mekanisme callback terdiri dari TIGA bagian:
+
+  1. FUNGSI CALLBACK — fungsi yang akan dipanggil "nanti"
+  2. FUNGSI PEMANGGIL — fungsi yang MENERIMA callback dan
+     MEMANGGILnya di saat yang tepat
+  3. PENGGUNA — kode yang MENYAMBUNGkan callback ke pemanggil
+
+Dalam kode, polanya terlihat seperti ini:
+
+    /* 1. Definisikan fungsi callback */
+    void callback_ku(int data)
+    {
+        printf("Callback dipanggil dengan data: %d\n", data);
+    }
+
+    /* 2. Definisikan fungsi pemanggil yang menerima callback */
+    void fungsi_pemanggil(void (*cb)(int), int nilai)
+    {
+        /* ... melakukan sesuatu ... */
+        /* ... dan di saat yang tepat, panggil callback ... */
+        (*cb)(nilai);   /* Ini dia! Memanggil callback */
+    }
+
+    /* 3. Gunakan: sambungkan callback ke pemanggil */
+    int main(void)
+    {
+        fungsi_pemanggil(callback_ku, 42);
+        return 0;
+    }
+
+Output:
+
+    Callback dipanggil dengan data: 42
+
+Perhatikan alurnya:
+  - main() memanggil fungsi_pemanggil(), memberikan callback_ku sebagai argumen
+  - fungsi_pemanggil() melakukan pekerjaannya, lalu memanggil callback_ku()
+  - callback_ku() dieksekusi, mencetak pesan
+
+Ini seperti kamu memberikan nomor telepon (callback) ke restoran
+(fungsi pemanggil), dan restoran menelpon kamu (memanggil callback)
+ketika saatnya tiba!
+
+
+B. CONTOH LENGKAP: SORTING DENGAN CALLBACK (SEPERTI qsort)
+-----------------------------------------------------------------------
+
+Salah satu penggunaan callback yang PALING TERKENAL dalam bahasa C
+adalah fungsi qsort() dari <stdlib.h>. Fungsi qsort() mengurutkan
+array, tapi dia TIDAK tahu bagaimana membandingkan elemen-elemen
+array — kamu harus MEMBERIKAN fungsi perbandingan sebagai callback!
+
+    void qsort(void *base, size_t nmemb, size_t size,
+               int (*compar)(const void *, const void *));
+
+Parameter keempat adalah FUNCTION POINTER ke fungsi perbandingan!
+Fungsi perbandingan harus:
+
+  - Mengembalikan NEGATIF jika elemen pertama < elemen kedua
+  - Mengembalikan NOL jika elemen pertama == elemen kedua
+  - Mengembalikan POSITIF jika elemen pertama > elemen kedua
+
+Berikut contoh lengkap sorting dengan callback:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    /* ====== Sorting array of int ====== */
+
+    /* Callback: perbandingan menaik (ascending) */
+    int banding_int_menaik(const void *a, const void *b)
+    {
+        int ia = *(const int *)a;
+        int ib = *(const int *)b;
+
+        if (ia < ib) return -1;
+        if (ia > ib) return 1;
+        return 0;
+    }
+
+    /* Callback: perbandingan menurun (descending) */
+    int banding_int_menurun(const void *a, const void *b)
+    {
+        int ia = *(const int *)a;
+        int ib = *(const int *)b;
+
+        if (ia > ib) return -1;   /* Dibalik! */
+        if (ia < ib) return 1;
+        return 0;
+    }
+
+    /* Fungsi bantu: cetak array int */
+    void cetak_int(int arr[], int n, const char *judul)
+    {
+        int i;
+        printf("%s: ", judul);
+        for (i = 0; i < n; i++) {
+            printf("%d ", arr[i]);
+        }
+        printf("\n");
+    }
+
+    /* ====== Sorting array of string ====== */
+
+    /* Callback: perbandingan string alfabetis */
+    int banding_string(const void *a, const void *b)
+    {
+        /* Cast ke pointer to pointer to char, lalu dereference */
+        const char *sa = *(const char *const *)a;
+        const char *sb = *(const char *const *)b;
+        return strcmp(sa, sb);
+    }
+
+    int main(void)
+    {
+        /* --- Demo sorting integer --- */
+        int angka[] = { 42, 17, 8, 95, 3, 61, 29, 54 };
+        int n_angka = sizeof(angka) / sizeof(angka[0]);
+
+        cetak_int(angka, n_angka, "Asli");
+
+        /* Sort menaik — gunakan callback banding_int_menaik */
+        qsort(angka, n_angka, sizeof(int), banding_int_menaik);
+        cetak_int(angka, n_angka, "Menaik");
+
+        /* Sort menurun — gunakan callback banding_int_menurun */
+        qsort(angka, n_angka, sizeof(int), banding_int_menurun);
+        cetak_int(angka, n_angka, "Menurun");
+
+        printf("\n");
+
+        /* --- Demo sorting string --- */
+        char *buah[] = {
+            "Mangga", "Apel", "Jeruk", "Pisang",
+            "Durian", "Anggur", "Cermai"
+        };
+        int n_buah = sizeof(buah) / sizeof(buah[0]);
+        int i;
+
+        printf("Buah asli: ");
+        for (i = 0; i < n_buah; i++) {
+            printf("%s ", buah[i]);
+        }
+        printf("\n");
+
+        qsort(buah, n_buah, sizeof(char *), banding_string);
+
+        printf("Buah terurut: ");
+        for (i = 0; i < n_buah; i++) {
+            printf("%s ", buah[i]);
+        }
+        printf("\n");
+
+        return 0;
+    }
+
+Output:
+
+    Asli: 42 17 8 95 3 61 29 54
+    Menaik: 3 8 17 29 42 54 61 95
+    Menurun: 95 61 54 42 29 17 8 3
+
+    Buah asli: Mangga Apel Jeruk Pisang Durian Anggur Cermai
+    Buah terurut: Anggur Apel Cermai Durian Jeruk Mangga Pisang
+
+Perhatikan yang LUAR BIASA di sini: fungsi qsort() TIDAK PERNAH
+berubah — satu fungsi yang SAMA bisa mengurutkan secara menaik ATAU
+menurun, tergantung CALLBACK yang kamu berikan! Ini contoh nyata
+dari STRATEGY PATTERN — mengubah perilaku tanpa mengubah kode utama.
+
+
+C. CONTOH LENGKAP: SISTEM MENU DENGAN CALLBACK
+-----------------------------------------------------------------------
+
+Berikut contoh yang lebih PRAKTIS — sistem menu yang menggunakan
+callback untuk setiap pilihan menu. Ini adalah pola yang SANGAT umum
+dalam pemrograman nyata:
+
+    #include <stdio.h>
+    #include <string.h>
+
+    /* Tipe untuk callback perintah */
+    typedef void (*PerintahCb)(void);
+
+    /* Struktur untuk item menu */
+    typedef struct {
+        char perintah[16];   /* Perintah yang diketik pengguna */
+        char deskripsi[64];  /* Deskripsi singkat */
+        PerintahCb callback; /* Fungsi yang dipanggil */
+    } MenuItem;
+
+    /* ----- Fungsi-fungsi callback ----- */
+
+    void cb_bantuan(void)
+    {
+        printf("\n=== BANTUAN ===\n");
+        printf("Ketik perintah berikut:\n");
+        printf("  halo    - Sapa program\n");
+        printf("  waktu   - Tampilkan info\n");
+        printf("  hitung  - Hitung sesuatu\n");
+        printf("  bantuan - Tampilkan bantuan ini\n");
+        printf("  keluar  - Keluar dari program\n");
+    }
+
+    void cb_halo(void)
+    {
+        printf("\nHalo! Saya adalah program demo callback.\n");
+        printf("Senang bertemu dengan kamu! :-)\n");
+    }
+
+    void cb_waktu(void)
+    {
+        printf("\nInfo Program:\n");
+        printf("  Versi  : 1.0\n");
+        printf("  Bahasa : ANSI C89\n");
+        printf("  Fitur  : Sistem menu dengan callback\n");
+    }
+
+    void cb_hitung(void)
+    {
+        int i, total = 0;
+        printf("\nMenghitung jumlah 1+2+3+...+10 = ");
+        for (i = 1; i <= 10; i++) {
+            total += i;
+        }
+        printf("%d\n", total);
+    }
+
+    void cb_keluar(void)
+    {
+        printf("\nSampai jumpa! Terima kasih!\n");
+    }
+
+    void cb_tidak_dikenal(void)
+    {
+        printf("\nPerintah tidak dikenal! Ketik 'bantuan' untuk bantuan.\n");
+    }
+
+    /* ----- Program utama ----- */
+
+    int main(void)
+    {
+        /* Definisi menu — setiap item punya callback! */
+        MenuItem menu[] = {
+            { "bantuan", "Tampilkan bantuan",    cb_bantuan },
+            { "halo",    "Sapa program",          cb_halo },
+            { "waktu",   "Tampilkan info",        cb_waktu },
+            { "hitung",  "Hitung sesuatu",        cb_hitung },
+            { "keluar",  "Keluar dari program",   cb_keluar }
+        };
+        int jumlah_menu = sizeof(menu) / sizeof(menu[0]);
+
+        char input[64];
+        int selesai = 0;
+
+        printf("============================================\n");
+        printf("  SISTEM MENU DENGAN CALLBACK\n");
+        printf("============================================\n");
+        printf("Ketik 'bantuan' untuk melihat perintah.\n\n");
+
+        while (!selesai) {
+            printf("> ");
+            scanf("%s", input);
+
+            if (strcmp(input, "keluar") == 0) {
+                cb_keluar();
+                selesai = 1;
+            } else {
+                /* Cari perintah yang cocok */
+                int ditemukan = 0;
+                int i;
+                for (i = 0; i < jumlah_menu; i++) {
+                    if (strcmp(input, menu[i].perintah) == 0) {
+                        /* Panggil callback! */
+                        (*menu[i].callback)();
+                        ditemukan = 1;
+                        break;
+                    }
+                }
+                if (!ditemukan) {
+                    cb_tidak_dikenal();
+                }
+            }
+        }
+
+        return 0;
+    }
+
+Perhatikan betapa RAPI kode ini! Setiap perintah menu memiliki:
+  - Nama perintah (string untuk pencocokan)
+  - Deskripsi (untuk bantuan)
+  - Callback (fungsi yang dipanggil)
+
+Kalau kamu ingin MENAMBAH perintah baru, kamu cukup:
+  1. Menulis fungsi callback baru
+  2. Menambah satu baris di array menu
+
+Itu saja! TIDAK perlu mengubah logika utama program. Inilah kekuatan
+dari arsitektur berbasis callback!
+
+
+D. CALLBACK UNTUK NOTIFIKASI
+-----------------------------------------------------------------------
+
+Callback juga sangat berguna untuk NOTIFIKASI — memberitahu kode
+eksternal ketika sesuatu terjadi di dalam fungsi kamu. Berikut contoh:
+
+    #include <stdio.h>
+
+    /* Tipe callback untuk progress */
+    typedef void (*ProgressCb)(int persen);
+
+    /* Fungsi yang melakukan "pekerjaan berat" */
+    void kerja_berat(ProgressCb on_progress)
+    {
+        int i;
+        for (i = 0; i <= 100; i += 10) {
+            /* Simulasi pekerjaan */
+            /* ... */
+
+            /* Beritahu progress melalui callback! */
+            if (on_progress != NULL) {
+                (*on_progress)(i);
+            }
+        }
+    }
+
+    /* Callback: tampilkan progress bar */
+    void tampilkan_progress(int persen)
+    {
+        int i;
+        printf("[");
+        for (i = 0; i < 50; i++) {
+            if (i < persen / 2) {
+                printf("=");
+            } else {
+                printf(" ");
+            }
+        }
+        printf("] %3d%%\r", persen);
+        fflush(stdout);
+    }
+
+    int main(void)
+    {
+        printf("Memulai pekerjaan berat...\n\n");
+        kerja_berat(tampilkan_progress);
+        printf("\n\nSelesai!\n");
+        return 0;
+    }
+
+Dengan callback, fungsi kerja_berat() TIDAK PERLU TAHU bagaimana
+progress ditampilkan! Dia hanya memanggil callback dan BIARKAN kode
+eksternal yang memutuskan apa yang harus dilakukan. Ini membuat kode
+menjadi SANGAT FLEKSIBEL dan DAPAT DIGUNAKAN KEMBALI (reusable).
+
+
+=======================================================================
+19.3  LINKED LIST SEDERHANA
+=======================================================================
+
+Selama ini, kamu sudah terbiasa menggunakan ARRAY untuk menyimpan
+kumpulan data. Array memang MUDAH digunakan, tapi punya beberapa
+KELEMAHAN yang serius:
+
+  1. UKURAN TETAP — array tidak bisa tumbuh atau menyusut
+  2. INSERTION/DELETION LAMBAT — menyisipkan atau menghapus elemen
+     di tengah array memerlukan penggeseran semua elemen setelahnya
+  3. MEMORY TIDAK EFISIEN — harus mengalokasikan ukuran maksimum
+     sejak awal, meskipun belum semua dipakai
+
+LINKED LIST (daftar berantai) adalah struktur data yang MENYELESAIKAN
+masalah-masalah ini! Linked list bisa TUMBUH dan MENYUSUT sesuai
+kebutuhan, dan operasi penyisipan/penghapusan di tengah jauh LEBIH
+CEPAT daripada array.
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Linked list itu seperti PERMAINAN PETUALANGAN HARTA           |
+|  (Treasure Hunt)!                                             |
+|                                                               |
+|  Bayangkan kamu bermain treasure hunt:                        |
+|                                                               |
+|  1. Kamu mendapat KERTAS PERTAMA yang bertuliskan:            |
+|     "Harta ada di bawah pohon mangga. Petunjuk selanjutnya    |
+|      ada di balik batu besar."                                |
+|                                                               |
+|  2. Kamu pergi ke batu besar dan menemukan KERTAS KEDUA:      |
+|     "Harta ada di dalam gua. Petunjuk selanjutnya             |
+|      ada di tepi danau."                                      |
+|                                                               |
+|  3. Kamu pergi ke tepi danau dan menemukan KERTAS KETIGA:     |
+|     "Selamat! Harta ada di sini! Tidak ada petunjuk           |
+|      selanjutnya." (ini node terakhir / NULL)                 |
+|                                                               |
+|  Setiap kertas berisi:                                        |
+|  - DATA (informasi tentang harta)                             |
+|  - PETUNJUK SELANJUTNYA (pointer ke node berikutnya)          |
+|                                                               |
+|  Kamu TIDAK perlu tahu dimana SEMUA kertas berada — kamu      |
+|  hanya perlu tahu kertas PERTAMA, dan setiap kertas akan      |
+|  membawamu ke kertas berikutnya!                              |
+|                                                               |
+|  Itulah linked list: setiap NODE berisi DATA dan POINTER      |
+|  ke node selanjutnya. Kamu hanya perlu tahu node PERTAMA      |
+|  (head), dan sisanya bisa kamu jelajahi satu per satu!        |
++---------------------------------------------------------------+
+
+
+A. STRUKTUR NODE LINKED LIST
+-----------------------------------------------------------------------
+
+Setiap elemen dalam linked list disebut NODE. Sebuah node berisi:
+
+  1. DATA — informasi yang ingin kita simpan
+  2. NEXT — pointer ke node SELANJUTNYA (atau NULL jika ini node terakhir)
+
+Dalam bahasa C, kita mendefinisikan node menggunakan STRUCT:
+
+    typedef struct Node {
+        int data;           /* Data yang disimpan */
+        struct Node *next;  /* Pointer ke node berikutnya */
+    } Node;
+
+PERHATIKAN: kenapa kita menulis "struct Node *next" dan bukan
+"Node *next"? Karena pada saat compiler membaca baris kedua, nama
+"Node" (dari typedef) BELUM terdefinisi! Compiler membaca dari atas
+ke bawah, jadi kita harus menggunakan "struct Node" yang sudah
+dikenal pada saat itu.
+
+Struktur linked list secara visual:
+
+    head
+      |
+      v
+    +------+-----+    +------+-----+    +------+------+
+    | data | next | -> | data | next | -> | data | NULL |
+    +------+-----+    +------+-----+    +------+------+
+    |  10  |   --+--->|  20  |   --+--->|  30  | NULL |
+    +------+-----+    +------+-----+    +------+------+
+
+Node pertama (head) berisi data 10 dan pointer ke node kedua.
+Node kedua berisi data 20 dan pointer ke node ketiga.
+Node ketiga berisi data 30 dan pointer NULL (tidak ada node lagi).
+
+
+B. MEMBUAT NODE BARU
+-----------------------------------------------------------------------
+
+Untuk membuat node baru, kita menggunakan MALLOC untuk mengalokasikan
+memory secara DINAMIS:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    typedef struct Node {
+        int data;
+        struct Node *next;
+    } Node;
+
+    /* Fungsi untuk membuat node baru */
+    Node *buat_node(int data)
+    {
+        Node *node_baru = (Node *)malloc(sizeof(Node));
+        if (node_baru == NULL) {
+            fprintf(stderr, "Error: malloc gagal!\n");
+            exit(EXIT_FAILURE);
+        }
+        node_baru->data = data;
+        node_baru->next = NULL;
+        return node_baru;
+    }
+
+PERHATIKAN:
+  1. malloc() mengembalikan void*, jadi kita CAST ke Node*
+  2. SELALU periksa apakah malloc() mengembalikan NULL!
+  3. Set next ke NULL secara default
+  4. Jangan lupa free() setelah selesai menggunakan node!
+
+
+C. MENYISIPKAN DI AWAL (HEAD)
+-----------------------------------------------------------------------
+
+Menyisipkan node di AWAL linked list adalah operasi yang PALING CEPAT —
+kompleksitasnya O(1), artinya TIDAK tergantung pada jumlah elemen!
+
+    /* Sisipkan di awal linked list */
+    Node *sisip_awal(Node *head, int data)
+    {
+        Node *node_baru = buat_node(data);
+        node_baru->next = head;  /* Node baru menunjuk ke head lama */
+        return node_baru;        /* Node baru menjadi head baru */
+    }
+
+Visualisasi:
+
+    SEBELUM:  head -> [10] -> [20] -> [30] -> NULL
+
+    sisip_awal(head, 5):
+
+    node_baru = [5]
+    node_baru->next = head   -->  [5] -> [10] -> [20] -> [30] -> NULL
+    return node_baru         -->  head baru = [5]
+
+    SESUDAH:  head -> [5] -> [10] -> [20] -> [30] -> NULL
+
+
+D. MENYISIPKAN DI AKHIR (TAIL)
+-----------------------------------------------------------------------
+
+Menyisipkan di AKHIR sedikit lebih kompleks karena kita harus
+menemukan node terakhir terlebih dahulu:
+
+    /* Sisipkan di akhir linked list */
+    Node *sisip_akhir(Node *head, int data)
+    {
+        Node *node_baru = buat_node(data);
+
+        /* Kasus khusus: list kosong */
+        if (head == NULL) {
+            return node_baru;
+        }
+
+        /* Cari node terakhir */
+        Node *current = head;
+        while (current->next != NULL) {
+            current = current->next;
+        }
+
+        /* Sambungkan node baru di akhir */
+        current->next = node_baru;
+        return head;
+    }
+
+Kompleksitas: O(n) karena harus melintasi seluruh list.
+
+
+E. MENYISIPKAN DI TENGAH
+-----------------------------------------------------------------------
+
+Kadang-kadang kita ingin menyisipkan node SETELAH node tertentu:
+
+    /* Sisipkan setelah node tertentu */
+    void sisip_setelah(Node *node_sebelum, int data)
+    {
+        if (node_sebelum == NULL) {
+            printf("Error: node sebelum tidak boleh NULL!\n");
+            return;
+        }
+
+        Node *node_baru = buat_node(data);
+        node_baru->next = node_sebelum->next;
+        node_sebelum->next = node_baru;
+    }
+
+Visualisasi:
+
+    SEBELUM:  [10] -> [20] -> [30] -> NULL
+              sisip_setelah(node_20, 25)
+
+    node_baru = [25]
+    node_baru->next = node_20->next   --> [25]->[30]
+    node_20->next = node_baru          --> [20]->[25]
+
+    SESUDAH:  [10] -> [20] -> [25] -> [30] -> NULL
+
+
+F. MENGHAPUS NODE
+-----------------------------------------------------------------------
+
+Menghapus node ada beberapa kasus:
+
+    /* Hapus node pertama */
+    Node *hapus_awal(Node *head)
+    {
+        if (head == NULL) {
+            return NULL;  /* List sudah kosong */
+        }
+
+        Node *temp = head;
+        head = head->next;  /* Head baru = node kedua */
+        free(temp);         /* Bebaskan memory node lama */
+        return head;
+    }
+
+    /* Hapus node dengan nilai tertentu */
+    Node *hapus_nilai(Node *head, int nilai)
+    {
+        Node *current = head;
+        Node *prev = NULL;
+
+        /* Cari node yang akan dihapus */
+        while (current != NULL && current->data != nilai) {
+            prev = current;
+            current = current->next;
+        }
+
+        /* Node tidak ditemukan */
+        if (current == NULL) {
+            printf("Nilai %d tidak ditemukan!\n", nilai);
+            return head;
+        }
+
+        /* Node ditemukan — hapus! */
+        if (prev == NULL) {
+            /* Node pertama yang dihapus */
+            head = current->next;
+        } else {
+            /* Node di tengah atau akhir */
+            prev->next = current->next;
+        }
+
+        free(current);
+        printf("Nilai %d berhasil dihapus!\n", nilai);
+        return head;
+    }
+
+PENTING: Jangan lupa free() setelah menghapus node! Kalau tidak,
+memory akan TERBUANG (memory leak)!
+
+
+G. MELINTASI (TRAVERSE) LINKED LIST
+-----------------------------------------------------------------------
+
+Melintasi linked list berarti mengunjungi SETIAP node dari awal
+sampai akhir:
+
+    /* Cetak semua elemen linked list */
+    void cetak_list(Node *head)
+    {
+        Node *current = head;
+
+        printf("List: ");
+        while (current != NULL) {
+            printf("%d", current->data);
+            if (current->next != NULL) {
+                printf(" -> ");
+            }
+            current = current->next;
+        }
+        printf(" -> NULL\n");
+    }
+
+
+H. MENCARI DALAM LINKED LIST
+-----------------------------------------------------------------------
+
+    /* Cari nilai dalam linked list */
+    Node *cari(Node *head, int nilai)
+    {
+        Node *current = head;
+
+        while (current != NULL) {
+            if (current->data == nilai) {
+                return current;  /* Ditemukan! */
+            }
+            current = current->next;
+        }
+
+        return NULL;  /* Tidak ditemukan */
+    }
+
+
+I. PROGRAM LINKED LIST LENGKAP
+-----------------------------------------------------------------------
+
+Berikut adalah program linked list LENGKAP dengan semua operasi:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    /* ====== Definisi Node ====== */
+    typedef struct Node {
+        int data;
+        struct Node *next;
+    } Node;
+
+    /* ====== Fungsi-fungsi ====== */
+
+    /* Buat node baru */
+    Node *buat_node(int data)
+    {
+        Node *node_baru = (Node *)malloc(sizeof(Node));
+        if (node_baru == NULL) {
+            fprintf(stderr, "Error: alokasi memory gagal!\n");
+            exit(EXIT_FAILURE);
+        }
+        node_baru->data = data;
+        node_baru->next = NULL;
+        return node_baru;
+    }
+
+    /* Sisipkan di awal */
+    Node *sisip_awal(Node *head, int data)
+    {
+        Node *node_baru = buat_node(data);
+        node_baru->next = head;
+        return node_baru;
+    }
+
+    /* Sisipkan di akhir */
+    Node *sisip_akhir(Node *head, int data)
+    {
+        Node *node_baru = buat_node(data);
+
+        if (head == NULL) {
+            return node_baru;
+        }
+
+        Node *current = head;
+        while (current->next != NULL) {
+            current = current->next;
+        }
+        current->next = node_baru;
+        return head;
+    }
+
+    /* Sisipkan setelah nilai tertentu */
+    Node *sisip_setelah(Node *head, int setelah, int data)
+    {
+        Node *current = head;
+
+        /* Cari node dengan nilai "setelah" */
+        while (current != NULL && current->data != setelah) {
+            current = current->next;
+        }
+
+        if (current == NULL) {
+            printf("Nilai %d tidak ditemukan! Sisipkan gagal.\n", setelah);
+            return head;
+        }
+
+        Node *node_baru = buat_node(data);
+        node_baru->next = current->next;
+        current->next = node_baru;
+        return head;
+    }
+
+    /* Hapus node pertama */
+    Node *hapus_awal(Node *head)
+    {
+        if (head == NULL) {
+            printf("List kosong! Tidak ada yang dihapus.\n");
+            return NULL;
+        }
+
+        Node *temp = head;
+        head = head->next;
+        free(temp);
+        return head;
+    }
+
+    /* Hapus node terakhir */
+    Node *hapus_akhir(Node *head)
+    {
+        if (head == NULL) {
+            printf("List kosong! Tidak ada yang dihapus.\n");
+            return NULL;
+        }
+
+        if (head->next == NULL) {
+            /* Hanya satu node */
+            free(head);
+            return NULL;
+        }
+
+        Node *current = head;
+        while (current->next->next != NULL) {
+            current = current->next;
+        }
+        free(current->next);
+        current->next = NULL;
+        return head;
+    }
+
+    /* Hapus node dengan nilai tertentu */
+    Node *hapus_nilai(Node *head, int nilai)
+    {
+        Node *current = head;
+        Node *prev = NULL;
+
+        while (current != NULL && current->data != nilai) {
+            prev = current;
+            current = current->next;
+        }
+
+        if (current == NULL) {
+            printf("Nilai %d tidak ditemukan!\n", nilai);
+            return head;
+        }
+
+        if (prev == NULL) {
+            head = current->next;
+        } else {
+            prev->next = current->next;
+        }
+
+        free(current);
+        printf("Nilai %d berhasil dihapus.\n", nilai);
+        return head;
+    }
+
+    /* Cari nilai */
+    void cari_nilai(Node *head, int nilai)
+    {
+        Node *current = head;
+        int posisi = 0;
+
+        while (current != NULL) {
+            if (current->data == nilai) {
+                printf("Nilai %d ditemukan di posisi %d\n", nilai, posisi);
+                return;
+            }
+            current = current->next;
+            posisi++;
+        }
+
+        printf("Nilai %d tidak ditemukan.\n", nilai);
+    }
+
+    /* Cetak linked list */
+    void cetak_list(Node *head)
+    {
+        Node *current = head;
+
+        if (head == NULL) {
+            printf("List: (kosong)\n");
+            return;
+        }
+
+        printf("List: ");
+        while (current != NULL) {
+            printf("%d", current->data);
+            if (current->next != NULL) {
+                printf(" -> ");
+            }
+            current = current->next;
+        }
+        printf(" -> NULL\n");
+    }
+
+    /* Hitung jumlah node */
+    int hitung_node(Node *head)
+    {
+        int count = 0;
+        Node *current = head;
+        while (current != NULL) {
+            count++;
+            current = current->next;
+        }
+        return count;
+    }
+
+    /* Bebaskan semua node */
+    Node *bebaskan_semua(Node *head)
+    {
+        Node *current = head;
+        Node *temp;
+
+        while (current != NULL) {
+            temp = current;
+            current = current->next;
+            free(temp);
+        }
+
+        return NULL;
+    }
+
+    /* ====== Program Utama ====== */
+
+    int main(void)
+    {
+        Node *head = NULL;
+        int pilihan, nilai, setelah;
+
+        printf("========================================\n");
+        printf("  LINKED LIST SEDERHANA\n");
+        printf("========================================\n");
+
+        while (1) {
+            printf("\n--- Menu ---\n");
+            printf("1. Sisip di awal\n");
+            printf("2. Sisip di akhir\n");
+            printf("3. Sisip setelah nilai\n");
+            printf("4. Hapus awal\n");
+            printf("5. Hapus akhir\n");
+            printf("6. Hapus nilai tertentu\n");
+            printf("7. Cari nilai\n");
+            printf("8. Tampilkan list\n");
+            printf("9. Hitung jumlah node\n");
+            printf("0. Keluar\n");
+            printf("Pilihan: ");
+            scanf("%d", &pilihan);
+
+            switch (pilihan) {
+                case 1:
+                    printf("Masukkan nilai: ");
+                    scanf("%d", &nilai);
+                    head = sisip_awal(head, nilai);
+                    cetak_list(head);
+                    break;
+                case 2:
+                    printf("Masukkan nilai: ");
+                    scanf("%d", &nilai);
+                    head = sisip_akhir(head, nilai);
+                    cetak_list(head);
+                    break;
+                case 3:
+                    printf("Sisipkan setelah nilai: ");
+                    scanf("%d", &setelah);
+                    printf("Masukkan nilai baru: ");
+                    scanf("%d", &nilai);
+                    head = sisip_setelah(head, setelah, nilai);
+                    cetak_list(head);
+                    break;
+                case 4:
+                    head = hapus_awal(head);
+                    cetak_list(head);
+                    break;
+                case 5:
+                    head = hapus_akhir(head);
+                    cetak_list(head);
+                    break;
+                case 6:
+                    printf("Masukkan nilai yang dihapus: ");
+                    scanf("%d", &nilai);
+                    head = hapus_nilai(head, nilai);
+                    cetak_list(head);
+                    break;
+                case 7:
+                    printf("Masukkan nilai yang dicari: ");
+                    scanf("%d", &nilai);
+                    cari_nilai(head, nilai);
+                    break;
+                case 8:
+                    cetak_list(head);
+                    break;
+                case 9:
+                    printf("Jumlah node: %d\n", hitung_node(head));
+                    break;
+                case 0:
+                    head = bebaskan_semua(head);
+                    printf("Semua memory dibebaskan. Sampai jumpa!\n");
+                    return 0;
+                default:
+                    printf("Pilihan tidak valid!\n");
+            }
+        }
+
+        return 0;
+    }
+
+Program ini adalah LINKED LIST LENGKAP yang bisa:
+  - Menyisipkan di awal, akhir, dan setelah node tertentu
+  - Menghapus di awal, akhir, dan berdasarkan nilai
+  - Mencari nilai
+  - Mencetak seluruh list
+  - Menghitung jumlah node
+  - Membebaskan semua memory sebelum keluar
+
+Ini adalah FONDASI yang kuat untuk memahami struktur data yang lebih
+kompleks seperti stack, queue, tree, dan graph!
+
+
+=======================================================================
+19.4  STACK MENGGUNAKAN C
+=======================================================================
+
+STACK (tumpukan) adalah salah satu struktur data yang PALING FUNDAMENTAL
+dalam ilmu komputer. Stack mengikuti prinsip LIFO — Last In, First Out
+(Yang Terakhir Masuk, Pertama Keluar).
+
+Bayangkan tumpukan piring di dapur. Kamu bisa:
+  - Menaruh piring BARU di ATAS tumpukan (PUSH)
+  - Mengambil piring dari ATAS tumpukan (POP)
+  - Melihat piring di ATAS tanpa mengambilnya (PEEK)
+
+Yang TIDAK bisa kamu lakukan:
+  - Mengambil piring dari TENGAH tumpukan
+  - Mengambil piring dari BAWAH tumpukan
+  - (Kalau kamu coba, tumpukannya JATUH!)
+
+Itulah prinsip LIFO — kamu hanya bisa berinteraksi dengan ELEMEN
+TERATAS dari stack!
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Stack itu seperti TUMPUKAN PIRING di kantin sekolah!         |
+|                                                               |
+|  Bayangkan kamu di kantin. Piring-piring ditumpuk TINGGI:     |
+|                                                               |
+|       [Piring 5]  <-- ATAS (TOP)                              |
+|       [Piring 4]                                              |
+|       [Piring 3]                                              |
+|       [Piring 2]                                              |
+|       [Piring 1]  <-- BAWAH (BOTTOM)                          |
+|                                                               |
+|  Kalau kamu mau makan, kamu AMBIL piring paling ATAS          |
+|  (Piring 5). Kamu TIDAK bisa ambil Piring 2 tanpa            |
+|  mengeluarkan Piring 5, 4, dan 3 dulu!                       |
+|                                                               |
+|  Kalau petugas mencuci piring dan menaruhnya kembali,         |
+|  dia TARUH piring di ATAS tumpukan (menjadi Piring 6).       |
+|                                                               |
+|  Piring yang TERAKHIR ditumpuk = Piring yang PERTAMA diambil  |
+|  Itulah LIFO: Last In, First Out!                             |
+|                                                               |
+|  Contoh lain: tumpukan buku, tumpukan koin, tabungan bambu!   |
++---------------------------------------------------------------+
+
+
+A. OPERASI-OPERASI STACK
+-----------------------------------------------------------------------
+
+Stack memiliki operasi-operasi standar:
+
+  Operasi      Deskripsi                           Kompleksitas
+  ---------    ---------------------------------   ------------
+  push(x)      Menambah elemen x ke ATAS stack     O(1)
+  pop()        Menghapus elemen dari ATAS stack     O(1)
+  peek()       Melihat elemen ATAS tanpa menghapus  O(1)
+  isEmpty()    Memeriksa apakah stack kosong         O(1)
+  isFull()     Memeriksa apakah stack penuh (array)  O(1)
+
+Perhatikan bahwa SEMUA operasi stack memiliki kompleksitas O(1) —
+CONSTANT TIME! Ini berarti operasi stack SELALU CEPAT, tidak peduli
+berapa banyak elemen di dalamnya.
+
+
+B. IMPLEMENTASI STACK DENGAN ARRAY
+-----------------------------------------------------------------------
+
+Cara paling SEDERHANA untuk mengimplementasikan stack adalah menggunakan
+array. Kita menyimpan elemen-elemen stack dalam array, dan menggunakan
+variabel "top" untuk melacak indeks elemen teratas.
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    #define MAKS_STACK 100
+
+    typedef struct {
+        int data[MAKS_STACK];
+        int top;
+    } StackArray;
+
+    /* Inisialisasi stack */
+    void stack_init(StackArray *s)
+    {
+        s->top = -1;  /* -1 berarti stack kosong */
+    }
+
+    /* Periksa apakah stack kosong */
+    int stack_kosong(StackArray *s)
+    {
+        return s->top == -1;
+    }
+
+    /* Periksa apakah stack penuh */
+    int stack_penuh(StackArray *s)
+    {
+        return s->top == MAKS_STACK - 1;
+    }
+
+    /* Push: tambah elemen ke atas stack */
+    void stack_push(StackArray *s, int nilai)
+    {
+        if (stack_penuh(s)) {
+            printf("Error: Stack penuh! Tidak bisa push %d\n", nilai);
+            return;
+        }
+        s->top++;
+        s->data[s->top] = nilai;
+    }
+
+    /* Pop: hapus dan kembalikan elemen teratas */
+    int stack_pop(StackArray *s)
+    {
+        if (stack_kosong(s)) {
+            printf("Error: Stack kosong! Tidak bisa pop\n");
+            return -1;  /* Nilai error */
+        }
+        int nilai = s->data[s->top];
+        s->top--;
+        return nilai;
+    }
+
+    /* Peek: lihat elemen teratas tanpa menghapus */
+    int stack_peek(StackArray *s)
+    {
+        if (stack_kosong(s)) {
+            printf("Error: Stack kosong!\n");
+            return -1;
+        }
+        return s->data[s->top];
+    }
+
+    /* Cetak isi stack */
+    void stack_cetak(StackArray *s)
+    {
+        int i;
+
+        if (stack_kosong(s)) {
+            printf("Stack: (kosong)\n");
+            return;
+        }
+
+        printf("Stack (bawah -> atas): ");
+        for (i = 0; i <= s->top; i++) {
+            printf("%d ", s->data[i]);
+        }
+        printf("\n          TOP = %d\n", s->data[s->top]);
+    }
+
+    int main(void)
+    {
+        StackArray s;
+        int i;
+
+        stack_init(&s);
+
+        printf("=== Demo Stack dengan Array ===\n\n");
+
+        /* Push beberapa elemen */
+        printf("Push: 10, 20, 30, 40, 50\n");
+        stack_push(&s, 10);
+        stack_push(&s, 20);
+        stack_push(&s, 30);
+        stack_push(&s, 40);
+        stack_push(&s, 50);
+        stack_cetak(&s);
+
+        /* Pop dua elemen */
+        printf("\nPop: %d\n", stack_pop(&s));
+        printf("Pop: %d\n", stack_pop(&s));
+        stack_cetak(&s);
+
+        /* Peek */
+        printf("\nPeek: %d (elemen masih ada)\n", stack_peek(&s));
+        stack_cetak(&s);
+
+        return 0;
+    }
+
+Output:
+
+    === Demo Stack dengan Array ===
+
+    Push: 10, 20, 30, 40, 50
+    Stack (bawah -> atas): 10 20 30 40 50
+              TOP = 50
+
+    Pop: 50
+    Pop: 40
+    Stack (bawah -> atas): 10 20 30
+              TOP = 30
+
+    Peek: 30 (elemen masih ada)
+    Stack (bawah -> atas): 10 20 30
+              TOP = 30
+
+
+C. IMPLEMENTASI STACK DENGAN LINKED LIST
+-----------------------------------------------------------------------
+
+Stack dengan array punya batasan: ukurannya TETAP. Kalau kita ingin
+stack yang bisa TUMBUH tanpa batas (terbatas hanya oleh memory komputer),
+kita bisa menggunakan LINKED LIST!
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    typedef struct StackNode {
+        int data;
+        struct StackNode *next;
+    } StackNode;
+
+    typedef struct {
+        StackNode *top;
+        int ukuran;
+    } StackList;
+
+    /* Inisialisasi */
+    void stack_init(StackList *s)
+    {
+        s->top = NULL;
+        s->ukuran = 0;
+    }
+
+    /* Apakah kosong? */
+    int stack_kosong(StackList *s)
+    {
+        return s->top == NULL;
+    }
+
+    /* Push */
+    void stack_push(StackList *s, int nilai)
+    {
+        StackNode *node_baru = (StackNode *)malloc(sizeof(StackNode));
+        if (node_baru == NULL) {
+            fprintf(stderr, "Error: malloc gagal!\n");
+            return;
+        }
+        node_baru->data = nilai;
+        node_baru->next = s->top;  /* Sambung ke top lama */
+        s->top = node_baru;        /* Node baru jadi top */
+        s->ukuran++;
+    }
+
+    /* Pop */
+    int stack_pop(StackList *s)
+    {
+        StackNode *temp;
+        int nilai;
+
+        if (stack_kosong(s)) {
+            printf("Error: Stack kosong!\n");
+            return -1;
+        }
+
+        temp = s->top;
+        nilai = temp->data;
+        s->top = s->top->next;  /* Top baru = node di bawahnya */
+        free(temp);
+        s->ukuran--;
+        return nilai;
+    }
+
+    /* Peek */
+    int stack_peek(StackList *s)
+    {
+        if (stack_kosong(s)) {
+            printf("Error: Stack kosong!\n");
+            return -1;
+        }
+        return s->top->data;
+    }
+
+    /* Cetak */
+    void stack_cetak(StackList *s)
+    {
+        StackNode *current;
+
+        if (stack_kosong(s)) {
+            printf("Stack: (kosong)\n");
+            return;
+        }
+
+        printf("Stack (bawah -> atas): ");
+        /* Karena linked list, kita cetak dari bawah ke atas */
+        /* Cara sederhana: gunakan array sementara untuk reverse */
+        /* Atau cetak dari atas ke bawah */
+        current = s->top;
+        printf("(top) ");
+        while (current != NULL) {
+            printf("%d ", current->data);
+            current = current->next;
+        }
+        printf("(bawah)\n");
+    }
+
+    /* Bebaskan semua */
+    void stack_bebaskan(StackList *s)
+    {
+        while (!stack_kosong(s)) {
+            stack_pop(s);
+        }
+    }
+
+    int main(void)
+    {
+        StackList s;
+        stack_init(&s);
+
+        printf("=== Demo Stack dengan Linked List ===\n\n");
+
+        stack_push(&s, 100);
+        stack_push(&s, 200);
+        stack_push(&s, 300);
+        stack_cetak(&s);
+
+        printf("Pop: %d\n", stack_pop(&s));
+        printf("Pop: %d\n", stack_pop(&s));
+        stack_cetak(&s);
+
+        stack_bebaskan(&s);
+        return 0;
+    }
+
+KEUNTUNGAN stack berbasis linked list:
+  - Tidak ada batasan ukuran (sebatas memory komputer)
+  - Tidak ada memory yang terbuang karena ukuran tetap
+  - Operasi push/pop tetap O(1)
+
+
+D. APLIKASI: PENCOCOKAN TANDA KURUNG
+-----------------------------------------------------------------------
+
+Salah satu aplikasi PALING KLASIK dari stack adalah pencocokan tanda
+kurung (parenthesis matching). Dalam ekspresi matematika atau kode
+program, setiap tanda kurung buka "(" HARUS punya pasangan ")".
+Stack bisa digunakan untuk MEMERIKSA apakah tanda kurung sudah benar!
+
+    #include <stdio.h>
+    #include <string.h>
+
+    #define MAKS 256
+
+    typedef struct {
+        char data[MAKS];
+        int top;
+    } StackChar;
+
+    void sc_init(StackChar *s) { s->top = -1; }
+    int sc_kosong(StackChar *s) { return s->top == -1; }
+    void sc_push(StackChar *s, char c) { s->data[++(s->top)] = c; }
+    char sc_pop(StackChar *s) { return s->data[(s->top)--]; }
+    char sc_peek(StackChar *s) { return s->data[s->top]; }
+
+    /* Fungsi pencocokan tanda kurung */
+    int cek_kurung(const char *ekspresi)
+    {
+        StackChar s;
+        int i;
+        int panjang = strlen(ekspresi);
+        char pasangan;
+
+        sc_init(&s);
+
+        for (i = 0; i < panjang; i++) {
+            char c = ekspresi[i];
+
+            /* Jika kurung buka, push ke stack */
+            if (c == '(' || c == '[' || c == '{') {
+                sc_push(&s, c);
+            }
+            /* Jika kurung tutup, periksa pasangannya */
+            else if (c == ')' || c == ']' || c == '}') {
+                if (sc_kosong(&s)) {
+                    printf("Error: Kurung tutup '%c' di posisi %d "
+                           "tanpa pasangan buka!\n", c, i);
+                    return 0;
+                }
+
+                pasangan = sc_pop(&s);
+
+                /* Periksa apakah kurung tutup cocok dengan buka */
+                if ((c == ')' && pasangan != '(') ||
+                    (c == ']' && pasangan != '[') ||
+                    (c == '}' && pasangan != '{')) {
+                    printf("Error: Kurung tidak cocok! "
+                           "'%c' dengan '%c' di posisi %d\n",
+                           pasangan, c, i);
+                    return 0;
+                }
+            }
+        }
+
+        /* Periksa apakah masih ada kurung buka yang tidak ditutup */
+        if (!sc_kosong(&s)) {
+            printf("Error: Kurung buka '%c' tidak ditutup!\n",
+                   sc_peek(&s));
+            return 0;
+        }
+
+        return 1;  /* Semua kurung cocok! */
+    }
+
+    int main(void)
+    {
+        char ekspresi[256];
+        int i;
+
+        printf("=== Pencocokan Tanda Kurung ===\n\n");
+
+        /* Contoh pengujian */
+        char *tes[] = {
+            "(a + b) * (c - d)",
+            "((a + b) * c)",
+            "(a + b] * c",
+            "((a + b) * c",
+            "a + b) * c",
+            "{[()]}",
+            "{[(])}"
+        };
+
+        for (i = 0; i < 7; i++) {
+            printf("Ekspresi: %s\n", tes[i]);
+            if (cek_kurung(tes[i])) {
+                printf("  -> VALID (semua kurung cocok)\n\n");
+            } else {
+                printf("  -> TIDAK VALID\n\n");
+            }
+        }
+
+        return 0;
+    }
+
+Output:
+
+    === Pencocokan Tanda Kurung ===
+
+    Ekspresi: (a + b) * (c - d)
+      -> VALID (semua kurung cocok)
+
+    Ekspresi: ((a + b) * c)
+      -> VALID (semua kurung cocok)
+
+    Ekspresi: (a + b] * c
+      -> Error: Kurung tidak cocok! '(' dengan ']' di posisi 5
+      -> TIDAK VALID
+
+    Ekspresi: ((a + b) * c
+      -> Error: Kurung buka '(' tidak ditutup!
+      -> TIDAK VALID
+
+    Ekspresi: a + b) * c
+      -> Error: Kurung tutup ')' di posisi 5 tanpa pasangan buka!
+      -> TIDAK VALID
+
+    Ekspresi: {[()]}
+      -> VALID (semua kurung cocok)
+
+    Ekspresi: {[(])}
+      -> Error: Kurung tidak cocok! '(' dengan ']' di posisi 2
+      -> TIDAK VALID
+
+Prinsip kerjanya SEDERHANA tapi CERDAS:
+  1. Setiap kali menemukan kurung BUKA -> PUSH ke stack
+  2. Setiap kali menemukan kurung TUTUP -> POP dan periksa kecocokan
+  3. Di akhir, stack HARUS kosong (semua kurung sudah ditutup)
+
+
+E. APLIKASI: KONVERSI DESIMAL KE BINER
+-----------------------------------------------------------------------
+
+Konversi desimal ke biner menggunakan stack adalah contoh KLASIK lain.
+Metodenya: bagi angka dengan 2 berulang kali, simpan sisa baginya
+di stack, lalu POP semua untuk mendapatkan hasil!
+
+    #include <stdio.h>
+
+    #define MAKS 64
+
+    typedef struct {
+        int data[MAKS];
+        int top;
+    } StackInt;
+
+    void si_init(StackInt *s) { s->top = -1; }
+    int si_kosong(StackInt *s) { return s->top == -1; }
+    void si_push(StackInt *s, int val) { s->data[++(s->top)] = val; }
+    int si_pop(StackInt *s) { return s->data[(s->top)--]; }
+
+    /* Konversi desimal ke biner menggunakan stack */
+    void desimal_ke_biner(int desimal)
+    {
+        StackInt s;
+        si_init(&s);
+
+        if (desimal == 0) {
+            printf("0\n");
+            return;
+        }
+
+        /* Bagi terus dengan 2, simpan sisa di stack */
+        while (desimal > 0) {
+            si_push(&s, desimal % 2);
+            desimal = desimal / 2;
+        }
+
+        /* Pop semua untuk mendapatkan biner (urutan benar) */
+        printf("Biner: ");
+        while (!si_kosong(&s)) {
+            printf("%d", si_pop(&s));
+        }
+        printf("\n");
+    }
+
+    /* Konversi desimal ke basis apapun (2, 8, 16) */
+    void desimal_ke_basis(int desimal, int basis)
+    {
+        StackInt s;
+        char digit[] = "0123456789ABCDEF";
+
+        si_init(&s);
+
+        if (desimal == 0) {
+            printf("0\n");
+            return;
+        }
+
+        while (desimal > 0) {
+            si_push(&s, desimal % basis);
+            desimal = desimal / basis;
+        }
+
+        printf("Basis %d: ", basis);
+        while (!si_kosong(&s)) {
+            printf("%c", digit[si_pop(&s)]);
+        }
+        printf("\n");
+    }
+
+    int main(void)
+    {
+        int angka;
+
+        printf("=== Konversi Desimal ke Biner ===\n\n");
+
+        printf("Masukkan angka desimal: ");
+        scanf("%d", &angka);
+
+        printf("\nAngka: %d\n", angka);
+        desimal_ke_biner(angka);
+        desimal_ke_basis(angka, 2);
+        desimal_ke_basis(angka, 8);
+        desimal_ke_basis(angka, 16);
+
+        printf("\n--- Tabel Konversi ---\n");
+        {
+            int i;
+            for (i = 1; i <= 16; i++) {
+                printf("%3d = ", i);
+                desimal_ke_basis(i, 2);
+            }
+        }
+
+        return 0;
+    }
+
+Kenapa STACK digunakan di sini? Karena sisa bagi pertama yang kita
+dapatkan adalah digit PALING KANAN (least significant), tapi kita
+perlu mencetak digit PALING KIRI (most significant) dulu. Dengan
+menyimpan di stack, kita bisa MENGALIKAN urutan — yang masuk pertama
+keluar terakhir, yang masuk terakhir keluar pertama!
+
+
+F. APLIKASI LAIN STACK
+-----------------------------------------------------------------------
+
+Stack digunakan di BANYAK tempat dalam komputasi:
+
+  1. UNDO/REDO — setiap aksi disimpan di stack, undo = pop
+  2. PEMANGGILAN FUNGSI — call stack menyimpan variabel lokal
+  3. EVALUASI EKSPRESI — menghitung "3 + 4 * 2" dengan benar
+  4. NAVIGASI BROWSER — tombol "Back" menggunakan stack
+  5. COMPILER — parsing kode program
+  6. BACKTRACKING — algoritma maze, Sudoku solver
+  7. RECURSION — setiap pemanggilan rekursif menggunakan stack
+
+
+=======================================================================
+19.5  QUEUE MENGGUNAKAN C
+=======================================================================
+
+Jika stack itu seperti TUMPUKAN PIRING (LIFO), maka QUEUE itu seperti
+ANTRIAN di kantin (FIFO — First In, First Out). Elemen yang PERTAMA
+masuk ke queue akan PERTAMA pula keluar!
+
+Dalam kehidupan sehari-hari, queue ada di mana-mana:
+  - Antrian di kasir supermarket
+  - Antrian di loket tiket
+  - Antrian cetak (print queue) di printer
+  - Antrian pesan (message queue) di aplikasi chat
+
+
++---------------------------------------------------------------+
+|  ANALOGI UNTUK ANAK SD:                                       |
+|                                                               |
+|  Queue itu seperti ANTRIAN DI KANTIN SEKOLAH!                 |
+|                                                               |
+|  Bayangkan kamu antri di kantin:                              |
+|                                                               |
+|  [Depan] Budi -> Siti -> Andi -> Dewi [Belakang]             |
+|                                                               |
+|  - Budi datang PERTAMA, jadi Budi dilayani PERTAMA           |
+|  - Dewi datang TERAKHIR, jadi Dewi dilayani TERAKHIR         |
+|  - Kalau ada murid baru (Eko), dia antri di BELAKANG         |
+|  - Yang dilayani selalu yang di DEPAN                         |
+|                                                               |
+|  Aturannya SEDERHANA:                                         |
+|  - ENQUEUE (masuk antrian) = gabung di BELAKANG              |
+|  - DEQUEUE (keluar antrian) = dilayani dari DEPAN            |
+|                                                               |
+|  Yang PERTAMA masuk = Yang PERTAMA keluar                     |
+|  Itulah FIFO: First In, First Out!                            |
+|                                                               |
+|  Kalau stack itu ANAK NAKAL (yang terakhir datang,            |
+|  dilayani duluan), queue itu ANAK BAIK (yang pertama          |
+|  datang, dilayani duluan)! ;-)                                |
++---------------------------------------------------------------+
+
+
+A. OPERASI-OPERASI QUEUE
+-----------------------------------------------------------------------
+
+  Operasi       Deskripsi                             Kompleksitas
+  ----------    -----------------------------------   ------------
+  enqueue(x)    Menambah elemen x di BELAKANG queue    O(1)
+  dequeue()     Menghapus elemen dari DEPAN queue      O(1)
+  peek()        Melihat elemen DEPAN tanpa menghapus   O(1)
+  isEmpty()     Memeriksa apakah queue kosong           O(1)
+
+
+B. IMPLEMENTASI QUEUE DENGAN ARRAY SEDERHANA
+-----------------------------------------------------------------------
+
+Implementasi paling sederhana menggunakan array dengan dua indeks:
+front (depan) dan rear (belakang).
+
+    #include <stdio.h>
+
+    #define MAKS_QUEUE 100
+
+    typedef struct {
+        int data[MAKS_QUEUE];
+        int front;    /* Indeks elemen depan */
+        int rear;     /* Indeks elemen belakang */
+        int jumlah;   /* Jumlah elemen saat ini */
+    } QueueArray;
+
+    /* Inisialisasi */
+    void queue_init(QueueArray *q)
+    {
+        q->front = 0;
+        q->rear = -1;
+        q->jumlah = 0;
+    }
+
+    /* Apakah kosong? */
+    int queue_kosong(QueueArray *q)
+    {
+        return q->jumlah == 0;
+    }
+
+    /* Apakah penuh? */
+    int queue_penuh(QueueArray *q)
+    {
+        return q->jumlah == MAKS_QUEUE;
+    }
+
+    /* Enqueue: tambah elemen di belakang */
+    void queue_enqueue(QueueArray *q, int nilai)
+    {
+        if (queue_penuh(q)) {
+            printf("Error: Queue penuh! Tidak bisa enqueue %d\n", nilai);
+            return;
+        }
+        q->rear = (q->rear + 1) % MAKS_QUEUE;  /* Circular! */
+        q->data[q->rear] = nilai;
+        q->jumlah++;
+    }
+
+    /* Dequeue: hapus elemen dari depan */
+    int queue_dequeue(QueueArray *q)
+    {
+        int nilai;
+
+        if (queue_kosong(q)) {
+            printf("Error: Queue kosong! Tidak bisa dequeue\n");
+            return -1;
+        }
+        nilai = q->data[q->front];
+        q->front = (q->front + 1) % MAKS_QUEUE;  /* Circular! */
+        q->jumlah--;
+        return nilai;
+    }
+
+    /* Peek: lihat elemen depan */
+    int queue_peek(QueueArray *q)
+    {
+        if (queue_kosong(q)) {
+            printf("Error: Queue kosong!\n");
+            return -1;
+        }
+        return q->data[q->front];
+    }
+
+    /* Cetak isi queue */
+    void queue_cetak(QueueArray *q)
+    {
+        int i, idx;
+
+        if (queue_kosong(q)) {
+            printf("Queue: (kosong)\n");
+            return;
+        }
+
+        printf("Queue (depan -> belakang): ");
+        for (i = 0; i < q->jumlah; i++) {
+            idx = (q->front + i) % MAKS_QUEUE;
+            printf("%d ", q->data[idx]);
+        }
+        printf("\n");
+    }
+
+    int main(void)
+    {
+        QueueArray q;
+        queue_init(&q);
+
+        printf("=== Demo Queue dengan Array ===\n\n");
+
+        queue_enqueue(&q, 10);
+        queue_enqueue(&q, 20);
+        queue_enqueue(&q, 30);
+        queue_enqueue(&q, 40);
+        queue_enqueue(&q, 50);
+        queue_cetak(&q);
+
+        printf("\nDequeue: %d\n", queue_dequeue(&q));
+        printf("Dequeue: %d\n", queue_dequeue(&q));
+        queue_cetak(&q);
+
+        printf("\nEnqueue 60, 70:\n");
+        queue_enqueue(&q, 60);
+        queue_enqueue(&q, 70);
+        queue_cetak(&q);
+
+        printf("\nPeek (depan): %d\n", queue_peek(&q));
+
+        return 0;
+    }
+
+Output:
+
+    === Demo Queue dengan Array ===
+
+    Queue (depan -> belakang): 10 20 30 40 50
+
+    Dequeue: 10
+    Dequeue: 20
+    Queue (depan -> belakang): 30 40 50
+
+    Enqueue 60, 70:
+    Queue (depan -> belakang): 30 40 50 60 70
+
+    Peek (depan): 30
+
+
+C. ARRAY SIRKULAR (CIRCULAR ARRAY)
+-----------------------------------------------------------------------
+
+Perhatikan di kode di atas, kita menggunakan operasi MODULO (%):
+
+    q->rear = (q->rear + 1) % MAKS_QUEUE;
+    q->front = (q->front + 1) % MAKS_QUEUE;
+
+Ini membuat array berperilaku seperti CINCIN (circular)! Ketika
+indeks mencapai akhir array, dia kembali ke awal secara OTOMATIS.
+
+Tanpa circular array, ada masalah serius: setelah banyak enqueue dan
+dequeue, ruang di awal array SIA-SIA meskipun sudah dikosongkan!
+
+    Tanpa circular:
+    [__][__][__][30][40][50]  <- posisi 0,1,2 sudah kosong tapi
+                                  tidak bisa dipakai lagi!
+
+    Dengan circular:
+    [60][70][__][30][40][50]  <- posisi 0,1 digunakan kembali!
+        ^          ^
+      rear       front
+
+Dengan circular array, kita memanfaatkan SEMUA ruang array secara
+EFISIEN!
+
+
+D. IMPLEMENTASI QUEUE DENGAN LINKED LIST
+-----------------------------------------------------------------------
+
+Sama seperti stack, queue juga bisa diimplementasikan dengan linked
+list untuk mendapatkan ukuran yang DINAMIS:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    typedef struct QNode {
+        int data;
+        struct QNode *next;
+    } QNode;
+
+    typedef struct {
+        QNode *front;    /* Pointer ke node depan */
+        QNode *rear;     /* Pointer ke node belakang */
+        int jumlah;
+    } QueueList;
+
+    /* Inisialisasi */
+    void ql_init(QueueList *q)
+    {
+        q->front = NULL;
+        q->rear = NULL;
+        q->jumlah = 0;
+    }
+
+    /* Apakah kosong? */
+    int ql_kosong(QueueList *q)
+    {
+        return q->front == NULL;
+    }
+
+    /* Enqueue */
+    void ql_enqueue(QueueList *q, int nilai)
+    {
+        QNode *node_baru = (QNode *)malloc(sizeof(QNode));
+        if (node_baru == NULL) {
+            fprintf(stderr, "Error: malloc gagal!\n");
+            return;
+        }
+        node_baru->data = nilai;
+        node_baru->next = NULL;
+
+        if (ql_kosong(q)) {
+            /* Queue kosong — node baru jadi front DAN rear */
+            q->front = node_baru;
+            q->rear = node_baru;
+        } else {
+            /* Tambahkan di belakang */
+            q->rear->next = node_baru;
+            q->rear = node_baru;
+        }
+        q->jumlah++;
+    }
+
+    /* Dequeue */
+    int ql_dequeue(QueueList *q)
+    {
+        QNode *temp;
+        int nilai;
+
+        if (ql_kosong(q)) {
+            printf("Error: Queue kosong!\n");
+            return -1;
+        }
+
+        temp = q->front;
+        nilai = temp->data;
+        q->front = q->front->next;
+
+        /* Jika queue menjadi kosong setelah dequeue */
+        if (q->front == NULL) {
+            q->rear = NULL;
+        }
+
+        free(temp);
+        q->jumlah--;
+        return nilai;
+    }
+
+    /* Peek */
+    int ql_peek(QueueList *q)
+    {
+        if (ql_kosong(q)) {
+            printf("Error: Queue kosong!\n");
+            return -1;
+        }
+        return q->front->data;
+    }
+
+    /* Cetak */
+    void ql_cetak(QueueList *q)
+    {
+        QNode *current;
+
+        if (ql_kosong(q)) {
+            printf("Queue: (kosong)\n");
+            return;
+        }
+
+        printf("Queue (depan -> belakang): ");
+        current = q->front;
+        while (current != NULL) {
+            printf("%d", current->data);
+            if (current->next != NULL) {
+                printf(" -> ");
+            }
+            current = current->next;
+        }
+        printf("\n  Jumlah: %d\n", q->jumlah);
+    }
+
+    /* Bebaskan semua */
+    void ql_bebaskan(QueueList *q)
+    {
+        while (!ql_kosong(q)) {
+            ql_dequeue(q);
+        }
+    }
+
+    int main(void)
+    {
+        QueueList q;
+        ql_init(&q);
+
+        printf("=== Demo Queue dengan Linked List ===\n\n");
+
+        ql_enqueue(&q, 100);
+        ql_enqueue(&q, 200);
+        ql_enqueue(&q, 300);
+        ql_cetak(&q);
+
+        printf("\nDequeue: %d\n", ql_dequeue(&q));
+        ql_cetak(&q);
+
+        printf("\nEnqueue 400:\n");
+        ql_enqueue(&q, 400);
+        ql_cetak(&q);
+
+        ql_bebaskan(&q);
+        return 0;
+    }
+
+KEUNTUNGAN queue berbasis linked list:
+  - Ukuran TIDAK terbatas (sebatas memory)
+  - Operasi enqueue dan dequeue tetap O(1)
+  - Tidak ada ruang yang terbuang
+
+
+E. APLIKASI: ANTRIAN TUGAS SEDERHANA
+-----------------------------------------------------------------------
+
+Berikut contoh PRAKTIS queue — antrian tugas (task queue). Ini
+mirip dengan antrian cetak di printer: tugas-tugas datang dan
+diproses secara berurutan.
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    #define MAKS_NAMA 64
+
+    typedef struct Tugas {
+        int id;
+        char nama[MAKS_NAMA];
+        int prioritas;   /* 1=rendah, 2=sedang, 3=tinggi */
+        struct Tugas *next;
+    } Tugas;
+
+    typedef struct {
+        Tugas *front;
+        Tugas *rear;
+        int jumlah;
+        int id_berikutnya;
+    } AntrianTugas;
+
+    /* Inisialisasi */
+    void at_init(AntrianTugas *at)
+    {
+        at->front = NULL;
+        at->rear = NULL;
+        at->jumlah = 0;
+        at->id_berikutnya = 1;
+    }
+
+    /* Apakah kosong? */
+    int at_kosong(AntrianTugas *at)
+    {
+        return at->front == NULL;
+    }
+
+    /* Tambah tugas ke antrian */
+    void at_tambah(AntrianTugas *at, const char *nama, int prioritas)
+    {
+        Tugas *t = (Tugas *)malloc(sizeof(Tugas));
+        if (t == NULL) {
+            fprintf(stderr, "Error: malloc gagal!\n");
+            return;
+        }
+
+        t->id = at->id_berikutnya++;
+        strncpy(t->nama, nama, MAKS_NAMA - 1);
+        t->nama[MAKS_NAMA - 1] = '\0';
+        t->prioritas = prioritas;
+        t->next = NULL;
+
+        if (at_kosong(at)) {
+            at->front = t;
+            at->rear = t;
+        } else {
+            at->rear->next = t;
+            at->rear = t;
+        }
+        at->jumlah++;
+
+        printf("[ENQUEUE] Tugas #%d: \"%s\" (prioritas: %d)\n",
+               t->id, t->nama, t->prioritas);
+    }
+
+    /* Proses tugas dari antrian */
+    void at_proses(AntrianTugas *at)
+    {
+        Tugas *t;
+        char *pr_str;
+
+        if (at_kosong(at)) {
+            printf("Tidak ada tugas dalam antrian.\n");
+            return;
+        }
+
+        t = at->front;
+        at->front = at->front->next;
+        if (at->front == NULL) {
+            at->rear = NULL;
+        }
+        at->jumlah--;
+
+        switch (t->prioritas) {
+            case 1:  pr_str = "Rendah";  break;
+            case 2:  pr_str = "Sedang";  break;
+            case 3:  pr_str = "Tinggi";  break;
+            default: pr_str = "???";     break;
+        }
+
+        printf("[DEQUEUE] Memproses Tugas #%d: \"%s\" "
+               "(prioritas: %s)\n",
+               t->id, t->nama, pr_str);
+        free(t);
+    }
+
+    /* Tampilkan antrian */
+    void at_tampilkan(AntrianTugas *at)
+    {
+        Tugas *current;
+        char *pr_str;
+
+        if (at_kosong(at)) {
+            printf("\nAntrian kosong.\n");
+            return;
+        }
+
+        printf("\n+------+---------------------------+------------+\n");
+        printf("|  ID  | Nama Tugas                | Prioritas  |\n");
+        printf("+------+---------------------------+------------+\n");
+
+        current = at->front;
+        while (current != NULL) {
+            switch (current->prioritas) {
+                case 1:  pr_str = "Rendah";  break;
+                case 2:  pr_str = "Sedang";  break;
+                case 3:  pr_str = "Tinggi";  break;
+                default: pr_str = "???";     break;
+            }
+            printf("| %4d | %-25s | %-10s |\n",
+                   current->id, current->nama, pr_str);
+            current = current->next;
+        }
+
+        printf("+------+---------------------------+------------+\n");
+        printf("Total tugas dalam antrian: %d\n", at->jumlah);
+    }
+
+    /* Bebaskan semua */
+    void at_bebaskan(AntrianTugas *at)
+    {
+        while (!at_kosong(at)) {
+            at_proses(at);
+        }
+    }
+
+    int main(void)
+    {
+        AntrianTugas at;
+        at_init(&at);
+
+        printf("============================================\n");
+        printf("  SISTEM ANTRIAN TUGAS (Task Queue)\n");
+        printf("============================================\n\n");
+
+        /* Tambah beberapa tugas */
+        at_tambah(&at, "Cetak laporan keuangan", 2);
+        at_tambah(&at, "Backup database", 3);
+        at_tambah(&at, "Kirim email notifikasi", 1);
+        at_tambah(&at, "Update sistem keamanan", 3);
+        at_tambah(&at, "Bersihkan file temporary", 1);
+
+        /* Tampilkan antrian */
+        at_tampilkan(&at);
+
+        /* Proses beberapa tugas */
+        printf("\n--- Memproses Tugas ---\n");
+        at_proses(&at);
+        at_proses(&at);
+        at_proses(&at);
+
+        /* Tampilkan sisa antrian */
+        at_tampilkan(&at);
+
+        /* Selesai */
+        printf("\n--- Memproses Sisa Tugas ---\n");
+        at_bebaskan(&at);
+
+        printf("\nSemua tugas selesai!\n");
+        return 0;
+    }
+
+Output:
+
+    ============================================
+      SISTEM ANTRIAN TUGAS (Task Queue)
+    ============================================
+
+    [ENQUEUE] Tugas #1: "Cetak laporan keuangan" (prioritas: 2)
+    [ENQUEUE] Tugas #2: "Backup database" (prioritas: 3)
+    [ENQUEUE] Tugas #3: "Kirim email notifikasi" (prioritas: 1)
+    [ENQUEUE] Tugas #4: "Update sistem keamanan" (prioritas: 3)
+    [ENQUEUE] Tugas #5: "Bersihkan file temporary" (prioritas: 1)
+
+    +------+---------------------------+------------+
+    |  ID  | Nama Tugas                | Prioritas  |
+    +------+---------------------------+------------+
+    |    1 | Cetak laporan keuangan    | Sedang     |
+    |    2 | Backup database           | Tinggi     |
+    |    3 | Kirim email notifikasi    | Rendah     |
+    |    4 | Update sistem keamanan    | Tinggi     |
+    |    5 | Bersihkan file temporary  | Rendah     |
+    +------+---------------------------+------------+
+    Total tugas dalam antrian: 5
+
+    --- Memproses Tugas ---
+    [DEQUEUE] Memproses Tugas #1: "Cetak laporan keuangan" (prioritas: Sedang)
+    [DEQUEUE] Memproses Tugas #2: "Backup database" (prioritas: Tinggi)
+    [DEQUEUE] Memproses Tugas #3: "Kirim email notifikasi" (prioritas: Rendah)
+
+    +------+---------------------------+------------+
+    |  ID  | Nama Tugas                | Prioritas  |
+    +------+---------------------------+------------+
+    |    4 | Update sistem keamanan    | Tinggi     |
+    |    5 | Bersihkan file temporary  | Rendah     |
+    +------+---------------------------+------------+
+    Total tugas dalam antrian: 2
+
+    --- Memproses Sisa Tugas ---
+    [DEQUEUE] Memproses Tugas #4: "Update sistem keamanan" (prioritas: Tinggi)
+    [DEQUEUE] Memproses Tugas #5: "Bersihkan file temporary" (prioritas: Rendah)
+
+    Semua tugas selesai!
+
+
+F. PERBANDINGAN STACK VS QUEUE
+-----------------------------------------------------------------------
+
+    Aspek            Stack                    Queue
+    -------------    ---------------------    --------------------
+    Prinsip          LIFO (Last In, First Out) FIFO (First In, First Out)
+    Tambah           Push (di ATAS)           Enqueue (di BELAKANG)
+    Hapus            Pop (dari ATAS)          Dequeue (dari DEPAN)
+    Lihat            Peek (ATAS)              Peek (DEPAN)
+    Contoh nyata     Tumpukan piring          Antrian di kantin
+    Aplikasi         Undo, Back, Recursion    Print queue, BFS, Scheduler
+    Implementasi     Array / Linked List      Circular Array / Linked List
+
+
+=======================================================================
+19.6  PROYEK TEXT EDITOR: UNDO/REDO DENGAN STACK
+=======================================================================
+
+Selamat! Kamu sudah sampai di bagian paling SERU dari bab ini —
+kita akan MENINGKATKAN Proyek Text Editor kita dari versi 1.3
+menjadi versi 1.4 dengan fitur UNDO/REDO menggunakan STACK!
+
+Pada versi 1.3 (Bab 18), editor kita sudah bisa:
+  - Membuka dan menyimpan file
+  - Menampilkan teks dengan nomor baris
+  - Menyisipkan dan menghapus baris
+  - Mencari teks
+  - Menjalankan dengan argumen baris perintah
+
+Sekarang, kita akan menambahkan:
+  - UNDO — membatalkan operasi terakhir
+  - REDO — mengulang operasi yang dibatalkan
+
+Bagaimana caranya? Dengan MENYIMPAN STATE editor sebelum setiap
+operasi ke dalam stack! Ketika user melakukan undo, kita POP
+state terbaru dari undo stack dan PUSH state saat ini ke redo
+stack. Begitu juga sebaliknya untuk redo.
+
+
+A. KONSEP UNDO/REDO DENGAN STACK
+-----------------------------------------------------------------------
+
+Visualisasi cara kerja undo/redo:
+
+    1. State awal: ["Halo"]
+       Undo Stack: (kosong)
+       Redo Stack: (kosong)
+
+    2. User sisipkan baris "Dunia":
+       Undo Stack: [["Halo"]]
+       Redo Stack: (kosong)
+       State sekarang: ["Halo", "Dunia"]
+
+    3. User sisipkan baris "!":
+       Undo Stack: [["Halo"], ["Halo", "Dunia"]]
+       Redo Stack: (kosong)
+       State sekarang: ["Halo", "Dunia", "!"]
+
+    4. User UNDO:
+       Undo Stack: [["Halo"]]
+       Redo Stack: [["Halo", "Dunia", "!"]]
+       State sekarang: ["Halo", "Dunia"]
+
+    5. User REDO:
+       Undo Stack: [["Halo"], ["Halo", "Dunia"]]
+       Redo Stack: (kosong)
+       State sekarang: ["Halo", "Dunia", "!"]
+
+Prinsipnya: SEBELUM setiap operasi yang mengubah teks, PUSH state
+saat ini ke undo stack dan KOSONGKAN redo stack!
+
+
+B. STRUKTUR DATA UNDO/REDO
+-----------------------------------------------------------------------
+
+    #define MAKS_BARIS 1000
+    #define MAKS_PANJANG_BARIS 256
+    #define MAKS_UNDO 50     /* Maksimal 50 langkah undo */
+
+    /* Struktur untuk menyimpan snapshot state editor */
+    typedef struct {
+        char teks[MAKS_BARIS][MAKS_PANJANG_BARIS];
+        int jumlah_baris;
+    } EditorState;
+
+    /* Stack untuk menyimpan history */
+    typedef struct {
+        EditorState data[MAKS_UNDO];
+        int top;
+    } HistoryStack;
+
+    /* Inisialisasi history stack */
+    void history_init(HistoryStack *hs)
+    {
+        hs->top = -1;
+    }
+
+    /* Apakah stack kosong? */
+    int history_kosong(HistoryStack *hs)
+    {
+        return hs->top == -1;
+    }
+
+    /* Apakah stack penuh? */
+    int history_penuh(HistoryStack *hs)
+    {
+        return hs->top == MAKS_UNDO - 1;
+    }
+
+    /* Push state ke stack */
+    void history_push(HistoryStack *hs, EditorState *state)
+    {
+        if (history_penuh(hs)) {
+            /* Geser semua ke bawah (buang yang paling lama) */
+            int i;
+            for (i = 0; i < MAKS_UNDO - 1; i++) {
+                hs->data[i] = hs->data[i + 1];
+            }
+            hs->top--;
+        }
+        hs->top++;
+        hs->data[hs->top] = *state;
+    }
+
+    /* Pop state dari stack */
+    int history_pop(HistoryStack *hs, EditorState *state)
+    {
+        if (history_kosong(hs)) {
+            return 0;  /* Gagal - stack kosong */
+        }
+        *state = hs->data[hs->top];
+        hs->top--;
+        return 1;  /* Sukses */
+    }
+
+
+C. INTEGRASI KE EDITOR
+-----------------------------------------------------------------------
+
+Berikut kode TAMBAHAN yang perlu dimasukkan ke editor kita. Kita
+mulai dari struktur Editor utama yang DIMODIFIKASI:
+
+    /* Struktur utama editor */
+    typedef struct {
+        char baris[MAKS_BARIS][MAKS_PANJANG_BARIS];
+        int jumlah_baris;
+        char nama_file[256];
+        int tersimpan;           /* Apakah perubahan sudah disimpan? */
+        HistoryStack undo_stack; /* Stack untuk undo */
+        HistoryStack redo_stack; /* Stack untuk redo */
+    } Editor;
+
+    /* Fungsi untuk menyimpan snapshot state saat ini */
+    EditorState buat_snapshot(Editor *ed)
+    {
+        EditorState state;
+        int i;
+
+        state.jumlah_baris = ed->jumlah_baris;
+        for (i = 0; i < ed->jumlah_baris; i++) {
+            strcpy(state.teks[i], ed->baris[i]);
+        }
+
+        return state;
+    }
+
+    /* Fungsi untuk mengembalikan editor ke state tertentu */
+    void kembalikan_state(Editor *ed, EditorState *state)
+    {
+        int i;
+
+        ed->jumlah_baris = state->jumlah_baris;
+        for (i = 0; i < state->jumlah_baris; i++) {
+            strcpy(ed->baris[i], state->teks[i]);
+        }
+        ed->tersimpan = 0;
+    }
+
+    /* Fungsi yang dipanggil SEBELUM setiap operasi pengubahan */
+    void simpan_sebelum_ubah(Editor *ed)
+    {
+        EditorState snapshot = buat_snapshot(ed);
+        history_push(&ed->undo_stack, &snapshot);
+
+        /* Kosongkan redo stack — operasi baru menghapus redo history */
+        history_init(&ed->redo_stack);
+    }
+
+    /* Perintah UNDO */
+    void cmd_undo(Editor *ed)
+    {
+        EditorState snapshot_sekarang, snapshot_undo;
+
+        if (history_kosong(&ed->undo_stack)) {
+            printf("Tidak bisa undo! (tidak ada history)\n");
+            return;
+        }
+
+        /* Simpan state saat ini ke redo stack */
+        snapshot_sekarang = buat_snapshot(ed);
+        history_push(&ed->redo_stack, &snapshot_sekarang);
+
+        /* Pop state dari undo stack dan kembalikan */
+        history_pop(&ed->undo_stack, &snapshot_undo);
+        kembalikan_state(ed, &snapshot_undo);
+
+        printf("Undo berhasil! (%d langkah undo tersisa)\n",
+               ed->undo_stack.top + 1);
+    }
+
+    /* Perintah REDO */
+    void cmd_redo(Editor *ed)
+    {
+        EditorState snapshot_sekarang, snapshot_redo;
+
+        if (history_kosong(&ed->redo_stack)) {
+            printf("Tidak bisa redo! (tidak ada operasi yang dibatalkan)\n");
+            return;
+        }
+
+        /* Simpan state saat ini ke undo stack */
+        snapshot_sekarang = buat_snapshot(ed);
+        history_push(&ed->undo_stack, &snapshot_sekarang);
+
+        /* Pop state dari redo stack dan kembalikan */
+        history_pop(&ed->redo_stack, &snapshot_redo);
+        kembalikan_state(ed, &snapshot_redo);
+
+        printf("Redo berhasil! (%d langkah redo tersisa)\n",
+               ed->redo_stack.top + 1);
+    }
+
+
+D. MODIFIKASI OPERASI EDITOR
+-----------------------------------------------------------------------
+
+Setiap operasi yang MENGUBAH teks harus memanggil
+simpan_sebelum_ubah() SEBELUM melakukan perubahan:
+
+    /* Contoh: perintah sisipkan baris (DIMODIFIKASI) */
+    void cmd_sisip(Editor *ed, int posisi, const char *teks)
+    {
+        int i;
+
+        /* SIMPAN STATE SEBELUM MENGUBAH! */
+        simpan_sebelum_ubah(ed);
+
+        /* Geser baris ke bawah */
+        for (i = ed->jumlah_baris; i > posisi; i--) {
+            strcpy(ed->baris[i], ed->baris[i - 1]);
+        }
+
+        /* Sisipkan baris baru */
+        strcpy(ed->baris[posisi], teks);
+        ed->jumlah_baris++;
+        ed->tersimpan = 0;
+
+        printf("Baris %d disisipkan. (undo untuk membatalkan)\n",
+               posisi + 1);
+    }
+
+    /* Contoh: perintah hapus baris (DIMODIFIKASI) */
+    void cmd_hapus(Editor *ed, int posisi)
+    {
+        int i;
+
+        if (posisi < 0 || posisi >= ed->jumlah_baris) {
+            printf("Nomor baris tidak valid!\n");
+            return;
+        }
+
+        /* SIMPAN STATE SEBELUM MENGUBAH! */
+        simpan_sebelum_ubah(ed);
+
+        /* Geser baris ke atas */
+        for (i = posisi; i < ed->jumlah_baris - 1; i++) {
+            strcpy(ed->baris[i], ed->baris[i + 1]);
+        }
+
+        ed->jumlah_baris--;
+        ed->tersimpan = 0;
+
+        printf("Baris %d dihapus. (undo untuk membatalkan)\n",
+               posisi + 1);
+    }
+
+
+E. MENU EDITOR v1.4
+-----------------------------------------------------------------------
+
+Berikut adalah menu editor yang DIPERBARUI untuk versi 1.4:
+
+    void tampilkan_menu(void)
+    {
+        printf("\n========================================\n");
+        printf("  TEXT EDITOR v1.4 - Undo/Redo Edition\n");
+        printf("========================================\n");
+        printf("  perintah:\n");
+        printf("  buka <file>     - Buka file\n");
+        printf("  simpan          - Simpan file\n");
+        printf("  simpan <file>   - Simpan sebagai\n");
+        printf("  tampil          - Tampilkan teks\n");
+        printf("  sisip <n> <t>   - Sisipkan teks di baris n\n");
+        printf("  edit <n> <t>    - Edit baris n\n");
+        printf("  hapus <n>       - Hapus baris n\n");
+        printf("  cari <t>        - Cari teks\n");
+        printf("  undo            - Batalkan operasi terakhir\n");
+        printf("  redo            - Ulangi operasi yang dibatalkan\n");
+        printf("  info            - Info editor\n");
+        printf("  bantuan         - Tampilkan menu ini\n");
+        printf("  keluar          - Keluar dari editor\n");
+        printf("========================================\n");
+    }
+
+
+F. PROGRAM EDITOR v1.4 LENGKAP
+-----------------------------------------------------------------------
+
+Berikut kode LENGKAP editor v1.4 dengan fitur undo/redo:
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    #define MAKS_BARIS 1000
+    #define MAKS_PANJANG 256
+    #define MAKS_UNDO 50
+    #define VERSI "1.4"
+
+    /* ====== Struktur Data ====== */
+
+    typedef struct {
+        char teks[MAKS_BARIS][MAKS_PANJANG];
+        int jumlah_baris;
+    } EditorState;
+
+    typedef struct {
+        EditorState data[MAKS_UNDO];
+        int top;
+    } HistoryStack;
+
+    typedef struct {
+        char baris[MAKS_BARIS][MAKS_PANJANG];
+        int jumlah_baris;
+        char nama_file[256];
+        int tersimpan;
+        HistoryStack undo_stack;
+        HistoryStack redo_stack;
+    } Editor;
+
+    /* ====== History Stack Operations ====== */
+
+    void history_init(HistoryStack *hs)
+    {
+        hs->top = -1;
+    }
+
+    int history_kosong(HistoryStack *hs)
+    {
+        return hs->top == -1;
+    }
+
+    int history_penuh(HistoryStack *hs)
+    {
+        return hs->top == MAKS_UNDO - 1;
+    }
+
+    void history_push(HistoryStack *hs, EditorState *state)
+    {
+        int i;
+        if (history_penuh(hs)) {
+            for (i = 0; i < MAKS_UNDO - 1; i++) {
+                hs->data[i] = hs->data[i + 1];
+            }
+            hs->top--;
+        }
+        hs->top++;
+        hs->data[hs->top] = *state;
+    }
+
+    int history_pop(HistoryStack *hs, EditorState *state)
+    {
+        if (history_kosong(hs)) {
+            return 0;
+        }
+        *state = hs->data[hs->top];
+        hs->top--;
+        return 1;
+    }
+
+    /* ====== Editor Operations ====== */
+
+    void editor_init(Editor *ed)
+    {
+        ed->jumlah_baris = 0;
+        ed->nama_file[0] = '\0';
+        ed->tersimpan = 1;
+        history_init(&ed->undo_stack);
+        history_init(&ed->redo_stack);
+    }
+
+    EditorState buat_snapshot(Editor *ed)
+    {
+        EditorState state;
+        int i;
+        state.jumlah_baris = ed->jumlah_baris;
+        for (i = 0; i < ed->jumlah_baris; i++) {
+            strcpy(state.teks[i], ed->baris[i]);
+        }
+        return state;
+    }
+
+    void kembalikan_state(Editor *ed, EditorState *state)
+    {
+        int i;
+        ed->jumlah_baris = state->jumlah_baris;
+        for (i = 0; i < state->jumlah_baris; i++) {
+            strcpy(ed->baris[i], state->teks[i]);
+        }
+        ed->tersimpan = 0;
+    }
+
+    void simpan_sebelum_ubah(Editor *ed)
+    {
+        EditorState snapshot = buat_snapshot(ed);
+        history_push(&ed->undo_stack, &snapshot);
+        history_init(&ed->redo_stack);
+    }
+
+    /* Buka file */
+    int cmd_buka(Editor *ed, const char *nama_file)
+    {
+        FILE *fp;
+        char buffer[MAKS_PANJANG];
+
+        fp = fopen(nama_file, "r");
+        if (fp == NULL) {
+            printf("File \"%s\" tidak ditemukan. File baru dibuat.\n",
+                   nama_file);
+            editor_init(ed);
+            strcpy(ed->nama_file, nama_file);
+            return 1;
+        }
+
+        editor_init(ed);
+        strcpy(ed->nama_file, nama_file);
+
+        while (fgets(buffer, sizeof(buffer), fp) != NULL) {
+            /* Hapus newline di akhir */
+            int len = strlen(buffer);
+            if (len > 0 && buffer[len - 1] == '\n') {
+                buffer[len - 1] = '\0';
+            }
+            if (ed->jumlah_baris < MAKS_BARIS) {
+                strcpy(ed->baris[ed->jumlah_baris], buffer);
+                ed->jumlah_baris++;
+            }
+        }
+
+        fclose(fp);
+        ed->tersimpan = 1;
+        printf("File \"%s\" dibuka (%d baris).\n",
+               nama_file, ed->jumlah_baris);
+        return 1;
+    }
+
+    /* Simpan file */
+    void cmd_simpan(Editor *ed)
+    {
+        FILE *fp;
+        int i;
+
+        if (ed->nama_file[0] == '\0') {
+            printf("Belum ada nama file! Gunakan: simpan <nama_file>\n");
+            return;
+        }
+
+        fp = fopen(ed->nama_file, "w");
+        if (fp == NULL) {
+            printf("Error: tidak bisa menyimpan ke \"%s\"!\n",
+                   ed->nama_file);
+            return;
+        }
+
+        for (i = 0; i < ed->jumlah_baris; i++) {
+            fprintf(fp, "%s\n", ed->baris[i]);
+        }
+
+        fclose(fp);
+        ed->tersimpan = 1;
+        printf("File \"%s\" disimpan (%d baris).\n",
+               ed->nama_file, ed->jumlah_baris);
+    }
+
+    /* Simpan sebagai */
+    void cmd_simpan_sebagai(Editor *ed, const char *nama_file)
+    {
+        strcpy(ed->nama_file, nama_file);
+        cmd_simpan(ed);
+    }
+
+    /* Tampilkan teks */
+    void cmd_tampil(Editor *ed)
+    {
+        int i;
+
+        if (ed->jumlah_baris == 0) {
+            printf("(File kosong)\n");
+            return;
+        }
+
+        for (i = 0; i < ed->jumlah_baris; i++) {
+            printf("%4d | %s\n", i + 1, ed->baris[i]);
+        }
+    }
+
+    /* Sisipkan baris */
+    void cmd_sisip(Editor *ed, int posisi, const char *teks)
+    {
+        int i;
+
+        if (posisi < 1 || posisi > ed->jumlah_baris + 1) {
+            printf("Nomor baris tidak valid!\n");
+            return;
+        }
+
+        simpan_sebelum_ubah(ed);
+
+        for (i = ed->jumlah_baris; i >= posisi; i--) {
+            strcpy(ed->baris[i], ed->baris[i - 1]);
+        }
+
+        strcpy(ed->baris[posisi - 1], teks);
+        ed->jumlah_baris++;
+        ed->tersimpan = 0;
+
+        printf("Baris %d disisipkan. [undo untuk membatalkan]\n", posisi);
+    }
+
+    /* Edit baris */
+    void cmd_edit(Editor *ed, int posisi, const char *teks)
+    {
+        if (posisi < 1 || posisi > ed->jumlah_baris) {
+            printf("Nomor baris tidak valid!\n");
+            return;
+        }
+
+        simpan_sebelum_ubah(ed);
+
+        strcpy(ed->baris[posisi - 1], teks);
+        ed->tersimpan = 0;
+
+        printf("Baris %d diedit. [undo untuk membatalkan]\n", posisi);
+    }
+
+    /* Hapus baris */
+    void cmd_hapus(Editor *ed, int posisi)
+    {
+        int i;
+
+        if (posisi < 1 || posisi > ed->jumlah_baris) {
+            printf("Nomor baris tidak valid!\n");
+            return;
+        }
+
+        simpan_sebelum_ubah(ed);
+
+        for (i = posisi - 1; i < ed->jumlah_baris - 1; i++) {
+            strcpy(ed->baris[i], ed->baris[i + 1]);
+        }
+
+        ed->jumlah_baris--;
+        ed->tersimpan = 0;
+
+        printf("Baris %d dihapus. [undo untuk membatalkan]\n", posisi);
+    }
+
+    /* Cari teks */
+    void cmd_cari(Editor *ed, const char *teks)
+    {
+        int i;
+        int ditemukan = 0;
+
+        for (i = 0; i < ed->jumlah_baris; i++) {
+            if (strstr(ed->baris[i], teks) != NULL) {
+                printf("  Baris %d: %s\n", i + 1, ed->baris[i]);
+                ditemukan++;
+            }
+        }
+
+        if (!ditemukan) {
+            printf("Teks \"%s\" tidak ditemukan.\n", teks);
+        } else {
+            printf("Ditemukan di %d baris.\n", ditemukan);
+        }
+    }
+
+    /* Undo */
+    void cmd_undo(Editor *ed)
+    {
+        EditorState sekarang, undo_state;
+
+        if (history_kosong(&ed->undo_stack)) {
+            printf("Tidak bisa undo! (tidak ada history)\n");
+            return;
+        }
+
+        sekarang = buat_snapshot(ed);
+        history_push(&ed->redo_stack, &sekarang);
+
+        history_pop(&ed->undo_stack, &undo_state);
+        kembalikan_state(ed, &undo_state);
+
+        printf("Undo berhasil! (%d undo, %d redo tersisa)\n",
+               ed->undo_stack.top + 1,
+               ed->redo_stack.top + 1);
+    }
+
+    /* Redo */
+    void cmd_redo(Editor *ed)
+    {
+        EditorState sekarang, redo_state;
+
+        if (history_kosong(&ed->redo_stack)) {
+            printf("Tidak bisa redo! (tidak ada operasi yang dibatalkan)\n");
+            return;
+        }
+
+        sekarang = buat_snapshot(ed);
+        history_push(&ed->undo_stack, &sekarang);
+
+        history_pop(&ed->redo_stack, &redo_state);
+        kembalikan_state(ed, &redo_state);
+
+        printf("Redo berhasil! (%d undo, %d redo tersisa)\n",
+               ed->undo_stack.top + 1,
+               ed->redo_stack.top + 1);
+    }
+
+    /* Info editor */
+    void cmd_info(Editor *ed)
+    {
+        printf("\n=== Info Editor ===\n");
+        printf("Versi      : %s\n", VERSI);
+        printf("File       : %s\n",
+               ed->nama_file[0] ? ed->nama_file : "(belum ada)");
+        printf("Baris      : %d\n", ed->jumlah_baris);
+        printf("Tersimpan  : %s\n", ed->tersimpan ? "Ya" : "Tidak");
+        printf("Undo tersisa: %d\n", ed->undo_stack.top + 1);
+        printf("Redo tersisa: %d\n", ed->redo_stack.top + 1);
+    }
+
+    /* Menu bantuan */
+    void cmd_bantuan(void)
+    {
+        printf("\n========================================\n");
+        printf("  TEXT EDITOR v%s - Undo/Redo Edition\n", VERSI);
+        printf("========================================\n");
+        printf("  perintah:\n");
+        printf("  buka <file>     - Buka file\n");
+        printf("  simpan          - Simpan file\n");
+        printf("  simpan <file>   - Simpan sebagai\n");
+        printf("  tampil          - Tampilkan teks\n");
+        printf("  sisip <n> <t>   - Sisipkan teks di baris n\n");
+        printf("  edit <n> <t>    - Edit baris n\n");
+        printf("  hapus <n>       - Hapus baris n\n");
+        printf("  cari <t>        - Cari teks\n");
+        printf("  undo            - Batalkan operasi terakhir\n");
+        printf("  redo            - Ulangi operasi yang dibatalkan\n");
+        printf("  info            - Info editor\n");
+        printf("  bantuan         - Tampilkan menu ini\n");
+        printf("  keluar          - Keluar dari editor\n");
+        printf("========================================\n");
+    }
+
+    /* ====== Program Utama ====== */
+
+    int main(int argc, char *argv[])
+    {
+        Editor ed;
+        char perintah[MAKS_PANJANG];
+        char arg1[MAKS_PANJANG];
+        char arg2[MAKS_PANJANG];
+        int nomor;
+
+        editor_init(&ed);
+
+        printf("========================================\n");
+        printf("  TEXT EDITOR v%s\n", VERSI);
+        printf("  Fitur: Undo/Redo dengan Stack!\n");
+        printf("========================================\n");
+
+        /* Buka file dari argumen baris perintah (jika ada) */
+        if (argc > 1) {
+            cmd_buka(&ed, argv[1]);
+        }
+
+        cmd_bantuan();
+
+        /* Loop utama editor */
+        while (1) {
+            printf("\n[%s]%s> ",
+                   ed.nama_file[0] ? ed.nama_file : "tanpa nama",
+                   ed.tersimpan ? "" : "*");
+            fflush(stdout);
+
+            if (fgets(perintah, sizeof(perintah), stdin) == NULL) {
+                break;
+            }
+
+            /* Hapus newline */
+            perintah[strlen(perintah) - 1] = '\0';
+
+            if (strlen(perintah) == 0) {
+                continue;
+            }
+
+            /* Parse perintah sederhana */
+            if (strcmp(perintah, "keluar") == 0) {
+                if (!ed.tersimpan) {
+                    printf("File belum disimpan! Ketik 'keluar' lagi "
+                           "untuk konfirmasi.\n");
+                    /* Di versi nyata, ini perlu state flag */
+                }
+                printf("Sampai jumpa!\n");
+                break;
+            }
+            else if (strcmp(perintah, "tampil") == 0) {
+                cmd_tampil(&ed);
+            }
+            else if (strcmp(perintah, "simpan") == 0) {
+                cmd_simpan(&ed);
+            }
+            else if (strcmp(perintah, "undo") == 0) {
+                cmd_undo(&ed);
+            }
+            else if (strcmp(perintah, "redo") == 0) {
+                cmd_redo(&ed);
+            }
+            else if (strcmp(perintah, "info") == 0) {
+                cmd_info(&ed);
+            }
+            else if (strcmp(perintah, "bantuan") == 0) {
+                cmd_bantuan();
+            }
+            else if (sscanf(perintah, "buka %s", arg1) == 1) {
+                cmd_buka(&ed, arg1);
+            }
+            else if (sscanf(perintah, "simpan %s", arg1) == 1) {
+                cmd_simpan_sebagai(&ed, arg1);
+            }
+            else if (sscanf(perintah, "hapus %d", &nomor) == 1) {
+                cmd_hapus(&ed, nomor);
+            }
+            else if (sscanf(perintah, "cari %s", arg1) == 1) {
+                cmd_cari(&ed, arg1);
+            }
+            else if (strncmp(perintah, "sisip ", 6) == 0) {
+                /* Parse: sisip <nomor> <teks> */
+                char *sisa = perintah + 6;
+                if (sscanf(sisa, "%d", &nomor) == 1) {
+                    /* Cari awal teks setelah nomor */
+                    char *p = sisa;
+                    /* Lewati spasi */
+                    while (*p == ' ') p++;
+                    /* Lewati angka */
+                    while (*p && *p != ' ') p++;
+                    /* Lewati spasi lagi */
+                    while (*p == ' ') p++;
+                    cmd_sisip(&ed, nomor, p);
+                }
+            }
+            else if (strncmp(perintah, "edit ", 5) == 0) {
+                /* Parse: edit <nomor> <teks> */
+                char *sisa = perintah + 5;
+                if (sscanf(sisa, "%d", &nomor) == 1) {
+                    char *p = sisa;
+                    while (*p == ' ') p++;
+                    while (*p && *p != ' ') p++;
+                    while (*p == ' ') p++;
+                    cmd_edit(&ed, nomor, p);
+                }
+            }
+            else {
+                printf("Perintah tidak dikenal! Ketik 'bantuan' "
+                       "untuk daftar perintah.\n");
+            }
+        }
+
+        return 0;
+    }
+
+
+G. PROGRESS VERSI EDITOR
+-----------------------------------------------------------------------
+
+Mari kita lihat perkembangan editor kita dari awal sampai sekarang:
+
+    Versi  | Fitur Utama                           | Teknologi Kunci
+    -------|---------------------------------------|------------------
+    v1.0   | Buka, simpan, tampilkan file          | File I/O dasar
+    v1.1   | Sisip, edit, hapus baris              | Array, string
+    v1.2   | Pencarian teks                        | strstr(), loop
+    v1.3   | Argumen baris perintah                | argc, argv
+    v1.4   | Undo/Redo                             | STACK!
+
+Setiap versi MENAMBAH fitur tanpa MENGHAPUS fitur sebelumnya. Itulah
+prinsip pengembangan perangkat lunak yang BAIK — INKREMENTAL
+(sedikit demi sedikit) dan KOMPATIBEL (tidak merusak yang sudah ada).
+
+
+H. CONTOH PENGGUNAAN EDITOR v1.4
+-----------------------------------------------------------------------
+
+    ========================================
+      TEXT EDITOR v1.4
+      Fitur: Undo/Redo dengan Stack!
+    ========================================
+    [tanpa nama]> sisip 1 Halo Dunia
+    Baris 1 disisipkan. [undo untuk membatalkan]
+    [tanpa nama]*> sisip 2 Selamat Datang
+    Baris 2 disisipkan. [undo untuk membatalkan]
+    [tanpa nama]*> tampil
+       1 | Halo Dunia
+       2 | Selamat Datang
+    [tanpa nama]*> undo
+    Undo berhasil! (1 undo, 1 redo tersisa)
+    [tanpa nama]*> tampil
+       1 | Halo Dunia
+    [tanau nama]*> redo
+    Redo berhasil! (2 undo, 0 redo tersisa)
+    [tanpa nama]*> tampil
+       1 | Halo Dunia
+       2 | Selamat Datang
+    [tanpa nama]*> simpan test.txt
+    File "test.txt" disimpan (2 baris).
+    [test.txt]> keluar
+    Sampai jumpa!
+
+Lihat bagaimana UNDO dan REDO bekerja dengan SEMPURNA! Kamu bisa
+mencoba operasi apa pun dan selalu bisa MENGEMBALIKAN ke state
+sebelumnya. Ini adalah fitur yang ADA di setiap editor teks modern
+— dan sekarang kamu tahu CARANYA bekerja di balik layar!
+
+
+=======================================================================
+                           RINGKASAN BAB 19
+=======================================================================
+
+Di bab ini, kamu telah mempelajari KONSEP-KONSEP LANJUTAN yang
+benar-benar MENGANGKAT kemampuan pemrograman C kamu ke level
+berikutnya:
+
+1. FUNCTION POINTER — pointer yang menunjuk ke KODE FUNGSI
+   - Deklarasi: int (*fp)(int, int)
+   - Penggunaan: callback, dispatch table, strategy pattern
+   - Array of function pointer untuk menggantikan switch-case
+   - Typedef untuk mempermudah deklarasi
+
+2. CALLBACK FUNCTION — fungsi yang diteruskan dan dipanggil nanti
+   - Digunakan oleh qsort() dari stdlib
+   - Memungkinkan fleksibilitas tanpa mengubah kode utama
+   - Pola: strategy, notification, event handling
+
+3. LINKED LIST — struktur data dinamis
+   - Node: data + pointer ke next
+   - Operasi: sisip awal, sisip akhir, sisip tengah
+   - Operasi: hapus awal, hapus akhir, hapus nilai
+   - Traverse, cari, bebaskan memory
+
+4. STACK — struktur data LIFO
+   - Operasi: push, pop, peek, isEmpty
+   - Implementasi: array dan linked list
+   - Aplikasi: parenthesis matching, konversi bilangan, undo/redo
+
+5. QUEUE — struktur data FIFO
+   - Operasi: enqueue, dequeue, peek, isEmpty
+   - Circular array untuk efisiensi memory
+   - Aplikasi: antrian tugas, print queue, scheduler
+
+6. PROYEK TEXT EDITOR v1.4 — undo/redo dengan stack
+   - HistoryStack untuk menyimpan snapshot
+   - Undo: pop dari undo stack, push ke redo stack
+   - Redo: pop dari redo stack, push ke undo stack
+   - Setiap operasi perubahan menyimpan state dulu
+
+Konsep-konsep ini adalah FONDASI untuk memahami struktur data dan
+algoritma yang lebih kompleks. Kalau kamu bisa menguasai linked list,
+stack, dan queue, kamu bisa mempelajari tree, graph, hash table,
+dan banyak lagi!
+
+
+=======================================================================
+                        LATIHAN SOAL BAB 19
+=======================================================================
+
+SOAL 1 (Function Pointer)
+-----------------------------------------------------------------------
+Tulis deklarasi function pointer yang benar untuk fungsi berikut:
+
+    double hitung_rata(int *arr, int n);
+
+Jelaskan setiap bagian dari deklarasi function pointer tersebut!
+
+
+SOAL 2 (Function Pointer — Array)
+-----------------------------------------------------------------------
+Buatlah program yang menggunakan ARRAY OF FUNCTION POINTER untuk
+menghitung luas dari 4 bangun datar:
+  - Persegi (sisi * sisi)
+  - Persegi panjang (panjang * lebar)
+  - Segitiga (0.5 * alas * tinggi)
+  - Lingkaran (3.14 * r * r)
+
+User memilih bangun datar, lalu program memanggil fungsi yang sesuai
+melalui array of function pointer.
+
+
+SOAL 3 (Callback — qsort)
+-----------------------------------------------------------------------
+Buatlah struct Mahasiswa yang berisi nama (string) dan nilai (int).
+Buatlah array dari struct Mahasiswa, lalu urutkan menggunakan qsort()
+dengan DUA callback berbeda:
+  a) Urutkan berdasarkan nama (alfabetis)
+  b) Urutkan berdasarkan nilai (dari tertinggi)
+
+
+SOAL 4 (Callback — Custom)
+-----------------------------------------------------------------------
+Buatlah fungsi proses_array() yang menerima:
+  - Array integer
+  - Jumlah elemen
+  - Callback function yang dipanggil untuk setiap elemen
+
+Buatlah TIGA callback berbeda:
+  a) cetak_elemen() — mencetak setiap elemen
+  b) cetak_genap() — mencetak hanya elemen genap
+  c) jumlah_total() — menjumlahkan semua elemen
+
+
+SOAL 5 (Linked List — Operasi Dasar)
+-----------------------------------------------------------------------
+Buatlah linked list yang menyimpan data berikut secara berurutan:
+10, 20, 30, 40, 50
+
+Kemudian lakukan operasi berikut dan gambarkan linked list setelah
+setiap operasi:
+  a) Sisipkan 5 di awal
+  b) Sisipkan 60 di akhir
+  c) Sisipkan 25 setelah 20
+  d) Hapus elemen pertama
+  e) Hapus elemen dengan nilai 30
+
+
+SOAL 6 (Linked List — Program)
+-----------------------------------------------------------------------
+Buatlah program linked list yang menyimpan NAMA MAHASISWA (string)
+bukan integer. Program harus bisa:
+  a) Menambah nama di akhir list
+  b) Menghapus nama tertentu
+  c) Mencari nama
+  d) Mencetak semua nama
+
+Gunakan strdup() atau strcpy() untuk menangani string!
+
+
+SOAL 7 (Stack — Pencocokan Kurung)
+-----------------------------------------------------------------------
+Periksa apakah ekspresi berikut valid (semua kurung cocok):
+  a) {[(a+b)] * (c-d)}
+  b) ((a+b] * c)
+  c) (a + (b * c) - {d / e})
+  d) {[()]}
+
+Tulis langkah-langkah STACK untuk setiap ekspresi, tunjukkan
+isi stack setiap kali ada kurung buka atau tutup!
+
+
+SOAL 8 (Stack — Konversi Basis)
+-----------------------------------------------------------------------
+Konversikan angka desimal 255 ke:
+  a) Biner (basis 2)
+  b) Oktal (basis 8)
+  c) Heksadesimal (basis 16)
+
+Tunjukkan isi STACK setiap langkah pembagian!
+
+
+SOAL 9 (Queue — Implementasi)
+-----------------------------------------------------------------------
+Implementasikan queue menggunakan CIRCULAR ARRAY yang bisa menampung
+maksimal 5 elemen. Simulasikan operasi berikut dan tunjukkan isi
+queue setelah setiap operasi:
+
+  enqueue(10), enqueue(20), enqueue(30),
+  dequeue(), enqueue(40), dequeue(), enqueue(50),
+  dequeue(), enqueue(60), enqueue(70)
+
+Tunjukkan posisi front dan rear setiap saat!
+
+
+SOAL 10 (Proyek — Undo/Redo)
+-----------------------------------------------------------------------
+Perhatikan editor v1.4 yang kita buat. Modifikasilah editor tersebut
+agar:
+  a) Menampilkan pesan yang lebih detail saat undo/redo
+     (misalnya: "Undo: menghapus baris 3")
+  b) Membatasi undo hanya 20 langkah (bukan 50)
+  c) Menambahkan perintah "history" yang menampilkan berapa banyak
+     operasi yang bisa di-undo dan di-redo
+
+Tulis kode untuk ketiga modifikasi tersebut!
+
+
+=======================================================================
+                          AKHIR BAB 19
+=======================================================================
+
+Kamu telah menyelesaikan bab PALING MENANTANG dalam buku ini!
+Konsep-konsep yang kamu pelajari di bab ini — function pointer,
+callback, linked list, stack, dan queue — adalah PONDASI dari
+hampir semua struktur data dan algoritma yang ada di dunia
+komputer.
+
+Ingat: TIDAK ADA yang bisa menguasai konsep-konsep ini hanya dengan
+membaca sekali. Kamu perlu MENCOBA, BERLATIH, dan MENCOBA LAGI.
+Buatlah program kecil yang menggunakan konsep-konsep ini. Kalau ada
+yang error, itu BAIK — error adalah guru terbaik!
+
+Seperti kata pepatah:
+
+  "Seorang ahli adalah seseorang yang telah melakukan
+   semua kesalahan yang bisa dilakukan di bidangnya."
+                                     — Niels Bohr
+
+Teruslah berlatih, dan kamu akan menjadi PROGRAMMER yang HEBAT!
+
+=======================================================================

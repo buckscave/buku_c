@@ -1,0 +1,1812 @@
+================================================================================
+BAB 2: KOMPONEN-KOMPONEN KOMPUTER DAN JALUR DATA
+================================================================================
+
+    "Bayangkan komputer sebagai sebuah kota raya. CPU adalah balai kota
+     yang mengambil semua keputusan, RAM adalah perkantoran yang sibuk
+     dengan meja-meja kerja, HDD/SSD adalah gudang besar di pinggiran
+     kota, VGA adalah studio seni yang menggambar tampilan, dan BUS
+     adalah jalan raya yang menghubungkan semuanya. Tapi ada satu hal
+     yang sering terlupakan: CHIPSET adalah persimpangan jalan —
+     petugas lalu lintas yang mengatur ke mana data harus berbelok.
+     Tanpa persimpangan ini, gedung-gedung di kota hanya berdiri
+     sendiri tanpa bisa berkomunikasi."
+
+--------------------------------------------------------------------------------
+
+Di Bab 1, kita sudah tahu bahwa data adalah pola listrik 0 dan 1. Nama "ADI"
+disimpan sebagai 01000001 01000100 01001001 di alamat memori tertentu. Huruf
+'A' menjadi 01000001, huruf 'D' menjadi 01000100, huruf 'I' menjadi 01001001.
+Kita sudah tahu BAGAIMANA data direpresentasikan. Tapi sekarang muncul
+pertanyaan yang jauh lebih penting: SIAPA yang menaruh data itu ke memori?
+SIAPA yang membacanya? MELALUI JALAN APA data itu berpindah dari satu tempat
+ke tempat lain?
+
+Bayangkan nama "ADI" adalah surat yang harus dikirim. Surat itu ditulis oleh
+seseorang (keyboard), disortir oleh kantor pos (chipset), disimpan sementara
+di meja kerja (RAM), dibaca oleh pejabat (CPU), lalu ditampilkan di papan
+pengumuman (monitor via VGA). Setiap langkah melalui JALAN tertentu — dan
+jalan-jalan itu tidak semuanya sama. Ada jalan tol cepat, ada jalan kecil
+yang lambat, dan ada persimpangan yang mengatur kemana-mana.
+
+Jawaban atas pertanyaan-pertanyaan ini ada pada KOMPONEN-KOMPONEN KOMPUTER dan
+JALUR DATA yang menghubungkannya. Di bab ini, kita tidak hanya mengenal setiap
+komponen, tapi juga memahami BAGAIMANA mereka bekerja SAMA sebagai satu
+kesatuan sistem — dan bagaimana data "ADI" berjalan menembus seluruh sistem
+komputer, dari ujung jari kamu di keyboard sampai muncul di layar monitor.
+
+
+2.1 CPU (PROSESOR): OTAK KOMPUTER
+-----------------------------------
+
+CPU (Central Processing Unit) adalah "otak" komputer. Semua perhitungan dan
+pengambilan keputusan dilakukan oleh CPU. Tanpa CPU, komputer hanyalah
+sekumpulan logam dan plastik tanpa fungsi. CPU adalah satu-satunya komponen
+yang benar-benar "berpikir" — yang lain hanyalah pendukung yang menyediakan
+data, menyimpan hasil, atau menampilkan keluaran.
+
+Tapi CPU bukan satu benda monolitik. Di dalamnya ada beberapa BAGIAN yang
+masing-masing punya tugas spesifik, mirip seperti bagian-bagian otak manusia
+yang punya fungsi berbeda-beda.
+
+
+ALU (ARITHMETIC LOGIC UNIT) — "KALKULATOR SUPER CEPAT"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+ALU adalah bagian CPU yang bertugas melakukan operasi aritmatika (tambah,
+kurang, kali, bagi) dan operasi logika (AND, OR, NOT, XOR). ALU tidak
+mengambil keputusan — ia hanya menghitung dan melaporkan hasilnya. Tapi
+tanpa ALU, CPU tidak bisa melakukan apa pun yang berkaitan dengan angka
+atau perbandingan.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan ALU seperti seorang akuntan yang sangat │
+  │  cepat. Kamu berikan angka-angka kepadanya, dan dia langsung│
+  │  menghitung hasilnya. Tugasnya hanya dua:                   │
+  │  1. Hitung matematika (tambah, kurang, kali, bagi)          │
+  │  2. Bandingkan nilai (lebih besar, lebih kecil, sama)       │
+  │                                                              │
+  │  Itu saja! Dia tidak mengambil keputusan — dia hanya        │
+  │  menghitung dan melaporkan hasilnya. Keputusan diambil oleh │
+  │  bagian lain (CU), bukan ALU.                               │
+  └──────────────────────────────────────────────────────────────┘
+
+
+PIPELINE: MASALAH -> ALGORITMA -> IMPLEMENTASI DI ALU
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Komputer perlu menjumlahkan dua angka, misalnya 5 + 3.
+
+ALGORITMA MATEMATIS (PENJUMLAHAN BINER):
+Langkah 1: Konversi ke biner: 5 = 0101, 3 = 0011
+Langkah 2: Jumlahkan bit per bit dari kanan ke kiri:
+           - Kolom 0 (paling kanan): 1 + 1 = 10, tulis 0, carry 1
+           - Kolom 1: 0 + 1 + carry 1 = 10, tulis 0, carry 1
+           - Kolom 2: 1 + 0 + carry 1 = 10, tulis 0, carry 1
+           - Kolom 3: 0 + 0 + carry 1 = 1, tulis 1
+Langkah 3: Hasil = 1000 biner = 8 desimal
+
+IMPLEMENTASI DI ALU:
+ALU melakukan ini menggunakan RANGKAIAN LOGIKA (logic gates) — rangkaian
+elektronik yang terdiri dari transistor-transistor yang disusun sedemikian
+rupa sehingga secara otomatis menghasilkan output yang benar untuk setiap
+kombinasi input.
+
+Rangkaian dasar untuk penjumlahan disebut FULL ADDER:
+  Input:  A (1 bit), B (1 bit), Carry-in (1 bit)
+  Output: Sum (1 bit), Carry-out (1 bit)
+
+Untuk menjumlahkan dua angka 4-bit, diperlukan 4 buah full adder yang
+dirangkai berantai (carry-out adder ke-1 = carry-in adder ke-2, dst.).
+
+Jadi ketika kamu menulis 5 + 3 dalam program, yang terjadi di dalam CPU
+adalah: sinyal listrik mengalir melalui 4 buah full adder, dan dalam
+hitungan PIKODETIK (sepertriliun detik), hasilnya muncul di output.
+
+
+CU (CONTROL UNIT) — "DIRIGEN ORKESTRA"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Control Unit adalah bagian CPU yang MENGATUR dan MENGENDALIKAN seluruh
+operasi di dalam komputer. CU tidak menghitung — tugasnya adalah MEMBUAT
+SEMUA BAGIAN BEKERJA SESUAI URUTAN YANG BENAR. CU membaca instruksi dari
+memori, mengartikannya, dan mengirimkan sinyal kontrol ke komponen lain
+untuk mengeksekusi instruksi tersebut.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan CU sebagai dirigen orkestra. Dirigen     │
+  │  tidak memainkan alat musik, tapi dia mengatur siapa yang   │
+  │  harus main kapan, seberapa keras, dan seberapa cepat.      │
+  │  Tanpa dirigen, semua pemain musik akan bermain sendiri-    │
+  │  sendiri dan hasilnya chaos.                                │
+  │                                                              │
+  │  CU melakukan hal yang sama untuk komponen komputer:        │
+  │  - "Sekarang baca data dari alamat memori X"                │
+  │  - "Sekarang kirim data itu ke ALU"                        │
+  │  - "Sekarang simpan hasilnya di register Y"                 │
+  │                                                              │
+  │  CU adalah PETUGAS LALU LINTAS di dalam CPU. Ia mengarahkan│
+  │  data ke tempat yang benar, pada waktu yang benar.          │
+  └──────────────────────────────────────────────────────────────┘
+
+
+REGISTER — "MEJA KERJA SUPER CEPAT"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Register adalah memori super kecil tapi SUPER CEPAT yang berada langsung
+di dalam CPU. Register digunakan untuk menyimpan data yang SEDANG AKTIF
+DIPROSES. Kenapa perlu register? Karena RAM, meskipun cepat, masih terlalu
+lambat untuk CPU. CPU butuh data yang benar-benar "di tangannya" saat ini
+juga, tanpa harus pergi ke RAM. Jika CPU harus ke RAM setiap kali butuh
+data, ia akan menghabiskan sebagian besar waktunya hanya untuk MENUNGGU.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI HIERARKI KECEPATAN:                                │
+  │  - Register = buku yang sedang kamu BACA sekarang (di tangan│
+  │    kamu, bisa langsung lihat)                               │
+  │  - Cache L1 = buku di ATAS MEJA (jangkauan tangan)          │
+  │  - Cache L2 = buku di LACI MEJA (perlu membuka laci)        │
+  │  - Cache L3 = buku di RAK BUKU KAMAR (perlu berdiri)        │
+  │  - RAM = buku di PERPUSTAKAAN (perlu keluar kamar!)         │
+  │                                                              │
+  │  Semakin dekat ke tangan kamu, semakin cepat diambil.       │
+  │  Tapi semakin dekat, semakin sedikit yang muat!             │
+  └──────────────────────────────────────────────────────────────┘
+
+
+BAGAIMANA REGISTER BEKERJA — CONTOH KONKRET DENGAN "ADI"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Mari kita lihat bagaimana register bekerja saat CPU memproses nama "ADI".
+Kita akan menggunakan register EAX (Extended Accumulator Register) yang ada
+di prosesor x86 sebagai contoh.
+
+Saat CPU ingin memproses huruf 'A' dari nama "ADI":
+
+1. CU mengirim ALAMAT MEMORI huruf 'A' ke RAM
+   Misalnya, alamat 0x0100 (hexadesimal) menunjuk ke huruf 'A'
+   CU menulis alamat ini ke register MAR (Memory Address Register)
+
+2. RAM menerima alamat, mencari sel memori di alamat 0x0100,
+   lalu mengirimkan data 01000001 (yaitu angka 65, huruf 'A') kembali
+   ke CPU melalui data bus
+
+3. Data 01000001 tiba di CPU dan disimpan di register MDR
+   (Memory Data Register), lalu dipindahkan ke register EAX
+
+4. Sekarang register EAX berisi nilai 65 (desimal) = 01000001 (biner)
+   Ini adalah huruf 'A'! CPU "memegang" huruf A di tangannya sekarang.
+
+5. ALU bisa membandingkan: apakah 'A' > 'B'?
+   ALU membandingkan 65 > 66 → hasilnya SALAH (0)
+   Karena 65 lebih kecil dari 66, huruf 'A' memang bukan lebih besar
+   dari huruf 'B'. Perbandingan ini disimpan di register EFLAGS
+   sebagai flag "not greater than".
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ISI REGISTER SAAT MEMPROSES "A" (HURUF A):                │
+  │                                                              │
+  │  Register EAX:  [01000001] = 65 desimal = huruf 'A'        │
+  │  Register MAR:  [0000000100000000] = alamat 0x0100         │
+  │  Register MDR:  [01000001] = data yang baru dibaca         │
+  │  Register PC:   [0000000100000100] = instruksi berikutnya   │
+  │  Register EFLAGS: [Z=0, C=0, S=0, ...] = status perbandingan│
+  │                                                              │
+  │  Bayangkan register seperti LACI MEJA yang sangat kecil.    │
+  │  Setiap laci hanya muat satu angka saja. Tapi karena laci   │
+  │  itu ada langsung di meja kerja CPU, ia bisa dibuka dan    │
+  │  ditutup dalam hitungan PIKODETIK — jutaan kali lebih cepat │
+  │  daripada harus pergi ke lemari arsip (RAM).               │
+  └──────────────────────────────────────────────────────────────┘
+
+
+Register-register penting dalam CPU:
+  - Program Counter (PC): menyimpan ALAMAT instruksi berikutnya yang
+    harus dijalankan. Seperti penanda halaman buku — "nanti lanjut dari
+    sini". Setelah CPU mengambil satu instruksi, PC ditambah agar menunjuk
+    ke instruksi setelahnya.
+  - Instruction Register (IR): menyimpan INSTRUKSI yang sedang diproses.
+    Seperti buku yang sedang dibaca sekarang. Instruksi ini akan diterjemah-
+    kan oleh CU sebelum dieksekusi.
+  - Memory Address Register (MAR): menyimpan ALAMAT MEMORI yang akan
+    diakses (dibaca atau ditulis). Ini seperti nomor rumah yang sedang
+    kamu tuju.
+  - Memory Data Register (MDR): menyimpan DATA yang baru saja dibaca
+    dari memori atau data yang akan ditulis ke memori. Ini seperti
+    kantong tempat kamu menyimpan surat yang baru diambil dari kotak pos.
+  - Accumulator (AX/EAX): menyimpan HASIL operasi ALU. Seperti kertas
+    coret untuk menulis hasil hitungan sementara. Register ini paling
+    sering digunakan karena hampir semua operasi aritmatika dan logika
+    menyimpan hasilnya di sini.
+  - General Purpose Registers: register serbaguna (EAX, EBX, ECX, EDX)
+    untuk menyimpan data apa saja yang sedang diproses. Program bisa
+    menggunakan register ini untuk menyimpan variabel, alamat, counter
+    perulangan, dan banyak lagi.
+
+
+SIKLUS FETCH-DECODE-EXECUTE: JANTUNG KERJA CPU
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+CPU bekerja dalam siklus berulang yang disebut Fetch-Decode-Execute.
+Ini adalah JANTUNG dari seluruh operasi komputer. Setiap program, sebesar
+apa pun, pada akhirnya dijalankan sebagai jutaan atau milyaran siklus
+Fetch-Decode-Execute. Program yang rumit sekalipun — game, browser web,
+editor gambar — semuanya pada akhirnya hanyalah jutaan siklus ini yang
+berjalan dengan cepat.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                     │
+  │                                                              │
+  │  Bayangkan kamu adalah seorang koki yang sedang mengikuti    │
+  │  resep masakan. Setiap langkah resep adalah satu instruksi. │
+  │                                                              │
+  │  FETCH:   Baca langkah resep berikutnya dari buku.          │
+  │           (CPU mengambil instruksi dari memori)              │
+  │                                                              │
+  │  DECODE:  Pahami apa yang diminta langkah itu.              │
+  │           "Oh, ini menyuruh saya memotong bawang"           │
+  │           (CPU menerjemahkan instruksi)                      │
+  │                                                              │
+  │  EXECUTE: Lakukan perintah itu — potong bawang!             │
+  │           (CPU menjalankan instruksi)                        │
+  │                                                              │
+  │  STORE:   Taruh hasilnya di piring.                         │
+  │           (CPU menyimpan hasil ke memori/register)           │
+  │                                                              │
+  │  Lalu ulangi: ambil langkah berikutnya, pahami, lakukan,    │
+  │  simpan... dan seterusnya sampai resep selesai.             │
+  │                                                              │
+  │  Koki yang cepat bisa menyelesaikan satu langkah dalam      │
+  │  sepermilyar detik. CPU yang berfrekuensi 3 GHz bisa        │
+  │  melakukan 3 milyar langkah per detik!                      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+BENANG MERAH: SIKLUS FETCH-DECODE-EXECUTE UNTUK MEMPROSES "ADI"
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Mari kita telusuri apa yang terjadi saat CPU memproses nama "ADI" yang
+disimpan di RAM di alamat 0x0100-0x0102. Misalkan program meminta CPU
+untuk membandingkan apakah huruf pertama dari nama itu adalah 'A'.
+
+1. FETCH:
+   - CU membaca alamat dari Program Counter (PC), misalnya PC = 0x2000
+   - CU mengirim alamat 0x2000 ke RAM melalui address bus
+   - RAM mengirim isi memori di alamat 0x2000 ke CPU melalui data bus
+   - Isinya adalah instruksi: "Baca data dari alamat 0x0100, bandingkan
+     dengan nilai 65 ('A')"
+   - Instruksi ini disimpan di Instruction Register (IR)
+   - PC ditambah agar menunjuk ke instruksi berikutnya
+
+2. DECODE:
+   - CU menganalisis instruksi di IR
+   - CU memahami: "Oh, ini menyuruh saya membaca data dari alamat 0x0100
+     di RAM, lalu membandingkannya dengan angka 65"
+   - CU mengirim sinyal kontrol ke komponen yang relevan
+
+3. EXECUTE:
+   - CU mengirim alamat 0x0100 ke RAM (alamat huruf 'A')
+   - RAM mengirim 01000001 (65, huruf 'A') ke CPU
+   - CPU menyimpan data ini di register EAX: EAX = 65
+   - ALU membandingkan: EAX (65) == 65? YA! Flag Z (zero) di-set ke 1
+     di register EFLAGS, artinya perbandingan ini BENAR
+
+4. STORE:
+   - Hasil perbandingan (flag Z = 1) disimpan di register EFLAGS
+   - Program sekarang tahu bahwa huruf pertama dari nama "ADI" memang
+     adalah huruf 'A', dan bisa mengambil keputusan selanjutnya
+
+
+CACHE L1, L2, L3 — TINGKATAN ANTARA REGISTER DAN RAM
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Cache adalah memori yang lebih kecil dari RAM tetapi lebih cepat, diletakkan
+antara CPU dan RAM untuk mengurangi waktu akses data. Tanpa cache, CPU akan
+sering menunggu data dari RAM yang relatif lambat.
+
+- Cache L1: terkecil (32-64 KB per inti), tercepat, ada langsung di dalam
+  inti prosesor. Kecepatan sekitar 1 nanodetik.
+- Cache L2: sedang (256 KB-1 MB per inti), cukup cepat, berada dekat inti
+  prosesor. Kecepatan sekitar 3-10 nanodetik.
+- Cache L3: terbesar (2-64 MB, dibagi antar inti), paling lambat di antara
+  cache tapi masih jauh lebih cepat dari RAM. Kecepatan sekitar 10-30
+  nanodetik.
+
+Kenapa cache dibuat berlapis? Karena ada trade-off antara kecepatan dan
+ukuran. Memori yang sangat cepat itu mahal dan membutuhkan banyak transistor,
+jadi kita tidak bisa membuat semua cache secepat L1. Dengan berlapis, data
+yang paling sering diakses ada di L1 (paling cepat), data yang cukup sering
+diakses ada di L2, dan data yang kadang-kadang diakses ada di L3. Ini seperti
+menyusun buku-buku berdasarkan seberapa sering kamu membacanya.
+
+
+2.2 RAM (MEMORI UTAMA) — DETAIL LENGKAP
+-----------------------------------------
+
+RAM (Random Access Memory) adalah memori utama komputer tempat data dan
+program yang sedang berjalan disimpan. RAM adalah "meja kerja" komputer —
+semua data yang sedang aktif diproses harus ada di RAM sebelum CPU bisa
+mengaksesnya. Jika CPU ingin memproses sebuah file dari SSD, file itu harus
+disediakan (load) ke RAM terlebih dahulu.
+
+Kenapa disebut "Random Access"? Karena data di SEMUA lokasi RAM bisa
+diakses dengan kecepatan yang SAMA. Tidak seperti kaset tape yang harus
+diputar dari awal untuk mencari lagu tertentu (sequential access), RAM
+bisa langsung "melompat" ke alamat mana pun tanpa harus membaca alamat-alamat
+sebelumnya.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI:                                                    │
+  │  Sequential Access (seperti kaset tape):                     │
+  │    Untuk mendengarkan lagu ke-5, kamu harus memutar dulu    │
+  │    lagu 1, 2, 3, 4. Lama sekali!                           │
+  │                                                              │
+  │  Random Access (seperti Spotify/CD):                         │
+  │    Untuk mendengarkan lagu ke-5, kamu langsung klik.        │
+  │    Secepat mendengarkan lagu ke-1.                           │
+  │                                                              │
+  │  RAM bekerja seperti Spotify: akses data di mana saja       │
+  │  dengan kecepatan yang sama, tidak peduli urutannya.        │
+  └──────────────────────────────────────────────────────────────┘
+
+
+VOLATILE VS NON-VOLATILE
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+RAM bersifat VOLATILE — artinya semua data di RAM akan HILANG ketika
+komputer dimatikan. Ini karena RAM menyimpan data menggunakan kapasitor
+kecil yang perlu di-"charge" (diisi listrik) terus-menerus. Begitu listrik
+mati, kapasitor melepas muatannya dan data lenyap begitu saja. Ini bukan
+kesalahan desain — ini adalah konsekuensi dari kecepatan. RAM sengaja
+didesain dengan teknologi yang mengutamakan KECEPATAN, bukan kekekalan data.
+
+HDD/SSD bersifat NON-VOLATILE — data tetap tersimpan meskipun komputer
+dimatikan. HDD menyimpan data secara magnetis (tidak perlu listrik untuk
+mempertahankan data), dan SSD menyimpan data dalam gerbang transistor
+floating-gate yang "mengunci" datanya tanpa perlu daya listrik.
+
+Oleh karena itu, PENTING untuk menyimpan (save) pekerjaanmu ke HDD/SSD
+sebelum mematikan komputer! Kalau tidak, semua data di RAM akan lenyap
+selamanya, dan kamu harus menulis ulang dari awal.
+
+
+BENANG MERAH: RAM SEBAGAI GRID — DI MANA "ADI" DISIMPAN?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+RAM diorganisasi sebagai GRID (kisi-kisi) yang sangat besar. Setiap
+perpotongan baris dan kolom menyimpan 1 BIT data. Tapi CPU tidak mengakses
+RAM bit per bit — ia mengakses per BYTE (8 bit). Mari kita lihat bagaimana
+nama "ADI" disimpan di RAM:
+
+  Alamat    Isi (biner)     Isi (hex)   Keterangan
+  ──────────────────────────────────────────────────────
+  0x0100    01000001         0x41        Huruf 'A' (ASCII 65)
+  0x0101    01000100         0x44        Huruf 'D' (ASCII 68)
+  0x0102    01001001         0x49        Huruf 'I' (ASCII 73)
+  0x0103    00000000         0x00        Null terminator (penanda akhir string)
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  VISUALISASI RAM SEBAGAI GRID:                              │
+  │                                                              │
+  │  Alamat 0x0100: [01000001] <-- huruf A                     │
+  │  Alamat 0x0101: [01000100] <-- huruf D                     │
+  │  Alamat 0x0102: [01001001] <-- huruf I                     │
+  │  Alamat 0x0103: [00000000] <-- null (akhir string)         │
+  │  Alamat 0x0104: [xxxxxxxx] <-- data lain (bukan ADI)       │
+  │  Alamat 0x0105: [xxxxxxxx] <-- data lain                   │
+  │  ...                                                         │
+  │  Alamat 0xFFFF: [xxxxxxxx] <-- alamat terakhir              │
+  │                                                              │
+  │  Perhatikan: "ADI" butuh 3 ALAMAT BERURUTAN karena setiap   │
+  │  huruf butuh 1 byte = 1 alamat. Huruf ke-4 (0x00) adalah   │
+  │  penanda bahwa string sudah berakhir — tanpa penanda ini,   │
+  │  CPU tidak tahu di mana nama "ADI" berakhir dan mungkin    │
+  │  membaca data sampah setelahnya.                            │
+  └──────────────────────────────────────────────────────────────┘
+
+
+ALAMAT MEMORI DALAM DETAIL
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Alamat memori adalah angka biner yang biasanya ditulis dalam format
+HEKSADESIMAL agar lebih mudah dibaca oleh manusia. Tanpa heksadesimal,
+alamat seperti 0x0100 akan ditulis sebagai 0000000100000000 dalam biner —
+sangat panjang dan mudah salah baca!
+
+Pada sistem 32-bit:
+  - Alamat menggunakan 32 bit, bisa ditulis sebagai 8 digit heksadesimal
+  - Jangkauan alamat: 0x00000000 sampai 0xFFFFFFFF
+  - Jumlah total alamat = 2^32 = 4.294.967.296 alamat
+  - Karena setiap alamat menunjuk ke 1 BYTE (bukan 1 bit!), maka:
+    Maksimum RAM = 4.294.967.296 byte = 4 GB
+
+Pada sistem 64-bit:
+  - Alamat menggunakan 64 bit, bisa ditulis sebagai 16 digit heksadesimal
+  - Jangkauan alamat: 0x0000000000000000 sampai 0xFFFFFFFFFFFFFFFF
+  - Jumlah total alamat = 2^64 = 18.446.744.073.709.551.616 alamat
+  - Itu jauh lebih banyak dari yang diperlukan saat ini!
+  - Dalam praktiknya, prosesor 64-bit modern tidak menggunakan semua 64 bit
+    untuk alamat — biasanya hanya 48 bit yang digunakan (cukup untuk
+    256 terabyte RAM, yang masih sangat besar)
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  PENTING: SETIAP ALAMAT MENUNJUK KE 1 BYTE, BUKAN 1 BIT!   │
+  │                                                              │
+  │  Ini adalah hal yang sering bikin bingung. Alamat memori     │
+  │  menunjuk ke 1 BYTE = 8 BIT. Jadi:                         │
+  │                                                              │
+  │  Alamat 0x0100: menunjuk ke BYTE pertama = 8 bit sekaligus │
+  │  Alamat 0x0101: menunjuk ke BYTE kedua = 8 bit berikutnya  │
+  │  Alamat 0x0102: menunjuk ke BYTE ketiga = 8 bit berikutnya │
+  │                                                              │
+  │  Nama "ADI" butuh 3 byte = 3 alamat berurutan. Huruf 'A'   │
+  │  ada di satu alamat (0x0100), huruf 'D' di alamat berikutnya│
+  │  (0x0101), dan huruf 'I' di alamat setelah itu (0x0102).   │
+  │                                                              │
+  │  ANALOGI: Bayangkan RAM sebagai deretan rumah di sebuah     │
+  │  jalan. Setiap rumah punya nomor (alamat). Setiap rumah     │
+  │  muat 8 orang (8 bit = 1 byte). Nama "ADI" butuh 3 rumah   │
+  │  berurutan: rumah 0x0100 dihuni huruf A, rumah 0x0101      │
+  │  dihuni huruf D, rumah 0x0102 dihuni huruf I.             │
+  └──────────────────────────────────────────────────────────────┘
+
+
+PIPELINE: MASALAH -> ALGORITMA -> IMPLEMENTASI (MEMBACA DARI RAM)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: CPU ingin membaca data dari alamat memori 0x0100 (huruf 'A').
+
+ALGORITMA:
+1. CPU menempatkan alamat 0x0100 pada ADDRESS BUS (32 atau 64 kawat paralel)
+2. CPU mengirim sinyal "READ" pada CONTROL BUS (kawat sinyal kontrol)
+3. RAM menerima alamat, decoder menerjemahkan alamat menjadi posisi
+   baris dan kolom di grid memori
+4. RAM mengaktifkan sel memori di baris dan kolom yang sesuai
+5. Sense amplifier membaca muatan kapasitor di sel tersebut
+6. RAM menempatkan isi sel (01000001) pada DATA BUS
+7. CPU membaca data dari DATA BUS dan menyimpannya di register
+
+IMPLEMENTASI FISIK:
+  - Address bus: 32 atau 64 kawat paralel yang membawa alamat
+  - Data bus: 32 atau 64 kawat paralel yang membawa data
+  - Control bus: beberapa kawat untuk sinyal read/write/clock
+  - Semua ini terjadi dalam hitungan NANODETIK (miliaran detik)!
+
+
+BAGAIMANA RAM MENYIMPAN DATA SECARA FISIK — SANGAT DETAIL
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ini adalah bagian yang menjawab pertanyaan: "Tapi BAGAIMANA caranya kapasitor
+bisa menyimpan data? BAGAIMANA CPU tahu alamat mana menunjuk ke sel mana?"
+Mari kita masuk ke level paling dasar dari RAM.
+
+
+SEL DRAM: 1 KAPASITOR + 1 TRANSISTOR
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Setiap sel DRAM (Dynamic Random Access Memory) terdiri dari hanya dua
+komponen: satu kapasitor kecil dan satu transistor. Sederhana sekali, tapi
+dari jutaan sel seperti inilah seluruh memori komputer dibangun.
+
+  - Kapasitor: menyimpan muatan listrik. Kalau kapasitor TERISI muatan,
+    itu artinya bit = 1. Kalau kapasitor KOSONG (tidak ada muatan),
+    itu artinya bit = 0. Kapasitor ini sangat kecil — ukurannya hanya
+    beberapa nanometer!
+  - Transistor: berfungsi sebagai SAKLAR yang mengontrol apakah kapasitor
+    bisa diakses (dibaca atau ditulis). Kalau transistor ON, data bisa
+    masuk atau keluar dari kapasitor. Kalau transistor OFF, kapasitor
+    terisolasi dan datanya terkunci.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan setiap sel memori seperti sebuah GELAS  │
+  │  (kapasitor) dengan KERAN (transistor).                     │
+  │                                                              │
+  │  - Gelas penuh air = bit 1 (kapasitor terisi muatan)       │
+  │  - Gelas kosong = bit 0 (kapasitor tidak ada muatan)       │
+  │  - Keran terbuka = transistor ON (data bisa masuk/keluar)  │
+  │  - Keran tertutup = transistor OFF (data terkunci)         │
+  │                                                              │
+  │  Tapi ada masalah besar: gelas ini BOCOR! Air perlahan-    │
+  │  lahan menetes keluar. Kalau tidak diisi ulang, gelas yang │
+  │  penuh akan menjadi kosong — dan data berubah dari 1 jadi  │
+  │  0 tanpa seizin kita!                                       │
+  └──────────────────────────────────────────────────────────────┘
+
+
+KAPASITOR BOCOR DAN REFRESH
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Masalah terbesar DRAM adalah bahwa kapasitor "bocor" — muatan listrik di
+dalam kapasitor perlahan-lahan menghilang seiring waktu. Ini bukan cacat
+produksi, melainkan sifat alami dari kapasitor yang sangat kecil. Dalam
+waktu beberapa milidetik, kapasitor yang tadinya terisi (bit = 1) bisa
+kehilangan muatannya dan menjadi kosong (bit = 0) tanpa disadari.
+
+Solusinya? REFRESH! RAM harus di-REFRESH (dibaca dan ditulis ulang)
+secara berkala untuk memastikan kapasitor yang terisi tetap terisi.
+DRAM modern melakukan refresh sekitar 8.000 kali per detik! Artinya,
+setiap 125 mikrodetik, seluruh isi RAM dibaca dan ditulis kembali agar
+data tidak hilang. Proses refresh ini dilakukan secara otomatis oleh
+controller memori — CPU dan program tidak perlu tahu bahwa ini terjadi.
+
+Ini juga menjelaskan kenapa RAM bersifat VOLATILE: begitu listrik mati,
+tidak ada energi untuk melakukan refresh, dan semua kapasitor kehilangan
+muatannya dengan cepat. Data lenyap selamanya.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Kenapa disebut DYNAMIC?                                    │
+  │                                                              │
+  │  Karena datanya harus terus DISEGARKAN (dynamic = bergerak) │
+  │  Kalau tidak di-refresh, data akan hilang dengan sendirinya.│
+  │  Bandingkan dengan SRAM (Static RAM) yang dipakai untuk     │
+  │  cache: SRAM menggunakan 6 transistor per sel (bukan 1      │
+  │  kapasitor + 1 transistor) dan TIDAK perlu refresh.         │
+  │  Tapi SRAM jauh lebih mahal dan membutuhkan lebih banyak    │
+  │  ruang, sehingga hanya dipakai untuk cache yang kecil.      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+GRID BARIS DAN KOLOM: ALAMAT MENJADI POSISI FISIK
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sel-sel DRAM diorganisasi dalam GRID dua dimensi — seperti spreadsheet
+dengan baris dan kolom. Alamat memori yang dikirim CPU diterjemahkan
+menjadi nomor baris dan kolom oleh DECODER di dalam chip RAM.
+
+Proses membaca data dari RAM secara detail:
+
+1. CPU mengirim alamat, misalnya 0x0100, ke RAM melalui address bus
+2. Di dalam chip RAM, alamat ini DIBAGI DUA:
+   - Bagian atas (row address) menunjuk ke baris tertentu
+   - Bagian bawah (column address) menunjuk ke kolom tertentu
+3. ROW DECODER mengaktifkan WORDLINE pada baris yang dituju
+   - Wordline adalah kawat horizontal yang menghubungkan semua sel
+     di satu baris. Kalau wordline aktif, semua transistor di baris
+     itu terbuka (ON).
+4. Saat transistor terbuka, muatan kapasitor di setiap sel mengalir
+   ke BITLINE (kawat vertikal yang menghubungkan semua sel di satu kolom)
+5. SENSE AMPLIFIER membaca muatan yang sangat kecil di bitline dan
+   memperkuatnya menjadi sinyal digital yang jelas (0 atau 1)
+6. COLUMN DECODER memilih bitline mana yang harus dikirim ke output
+   berdasarkan alamat kolom
+7. Data dikirim ke CPU melalui data bus
+
+Proses menulis data mirip, tapi terbalik: data dari CPU dikirim ke
+bitline, lalu wordline diaktifkan sehingga data mengalir ke kapasitor
+yang dituju.
+
+
+MULTI-BANK DAN CHANNEL: RAM MODERN
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+RAM modern tidak hanya terdiri dari satu grid raksasa. Sebaliknya, RAM
+modern dibagi menjadi beberapa BANK yang bisa diakses SECARA PARALEL.
+Artinya, sementara satu bank sedang membaca data, bank lain sudah bisa
+mempersiapkan data berikutnya. Ini seperti memiliki beberapa kasir di
+supermarket — sementara satu kasir melayani pelanggan, kasir lain sudah
+siap melayani pelanggan berikutnya, sehingga antrean bergerak lebih cepat.
+
+Selain multi-bank, RAM modern juga mendukung DUAL CHANNEL. Dalam konfigurasi
+single channel, CPU berkomunikasi dengan RAM melalui satu jalur data selebar
+64 bit. Dalam dual channel, ada DUA jalur data yang berjalan paralel, jadi
+lebar totalnya menjadi 128 bit! Ini seperti jalan tol yang ditambah lajurnya
+dari 2 menjadi 4 — lebih banyak data yang bisa lewat bersamaan.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Single Channel: CPU <--> [64 bit] <--> RAM                 │
+  │                    Lebar data: 64 bit, bandwidth ~12 GB/s   │
+  │                                                              │
+  │  Dual Channel:   CPU <--> [64 bit] <--> RAM Bank A          │
+  │                         [64 bit] <--> RAM Bank B            │
+  │                    Lebar data: 128 bit, bandwidth ~25 GB/s  │
+  │                                                              │
+  │  Perbedaan nyata: dual channel bisa menggandakan bandwidth! │
+  │  Ini sangat terasa pada aplikasi yang banyak mengakses RAM  │
+  │  seperti game dan editing video.                             │
+  └──────────────────────────────────────────────────────────────┘
+
+
+2.3 CHIPSET: PERSIMPANGAN JALUR DATA
+--------------------------------------
+
+Ini adalah pertanyaan besar yang sering terlupakan: CPU terhubung ke
+RAM, ke SSD, ke VGA, ke USB, ke jaringan — tapi APAKAH CPU terhubung
+LANGSUNG ke semua perangkat itu?
+
+Jawabannya: TIDAK! CPU TIDAK langsung terhubung ke semua perangkat.
+Bayangkan kalau CPU harus punya kabel terpisah ke setiap perangkat —
+CPU akan menjadi sangat rumit dan mahal, dengan ratusan kaki (pin) hanya
+untuk koneksi. Solusinya adalah CHIPSET — sebuah chip yang menjadi
+HUB atau PERSIMPANGAN JALAN antara CPU dan semua perangkat lainnya.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan CPU sebagai GUBERNUR di balai kota.    │
+  │  Gubernur tidak mungkin punya telepon langsung ke setiap    │
+  │  sekolah, rumah sakit, pasar, dan polisi di kota.          │
+  │  Sebaliknya, gubernur berkomunikasi melalui SEKRETARIS     │
+  │  (chipset) yang meneruskan pesan ke pihak yang tepat.      │
+  │                                                              │
+  │  Gubernur (CPU) bilang: "Saya mau laporan dari rumah sakit" │
+  │  Sekretaris (chipset) meneruskan ke rumah sakit (SSD/NIC)  │
+  │  Rumah sakit kirim laporan ke sekretaris                    │
+  │  Sekretaris berikan laporan ke gubernur                     │
+  │                                                              │
+  │  Chipset adalah SEKRETARIS yang mengatur semua komunikasi!  │
+  └──────────────────────────────────────────────────────────────┘
+
+
+ARSITEKTUR LAMA: NORTHBRIDGE + SOUTHBRIDGE
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Pada komputer generasi sebelumnya (kira-kira sebelum tahun 2010), chipset
+terdiri dari DUA chip terpisah yang bekerja sama:
+
+NORTHBRIDGE (MCH — Memory Controller Hub):
+Chip ini menghubungkan CPU ke perangkat-perangkat yang butuh kecepatan
+TINGGI, yaitu RAM dan kartu grafis (VGA). Jalur antara CPU dan Northbridge
+disebut Front Side Bus (FSB), dan ini adalah jalur tercepat di sistem.
+Northbridge adalah "pintu gerbang" ke hal-hal yang paling penting dan
+paling sering diakses oleh CPU.
+
+SOUTHBRIDGE (ICH — I/O Controller Hub):
+Chip ini menghubungkan semua perangkat yang lebih LAMBAT: HDD/SSD (via
+SATA), USB, kartu jaringan (NIC), kartu suara (audio), port PS/2, dan
+slot PCI. Southbridge terhubung ke Northbridge (bukan langsung ke CPU!),
+jadi data dari perangkat lambat harus melewati Southbridge dulu, lalu
+Northbridge, baru sampai ke CPU.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  DIAGRAM ARSITEKTUR LAMA (NORTHBRIDGE + SOUTHBRIDGE):      │
+  │                                                              │
+  │                     CPU                                      │
+  │                      |                                       │
+  │                 (FSB - bus cepat)                            │
+  │                      |                                       │
+  │                NORTHBRIDGE (MCH)                             │
+  │                   /    \                                     │
+  │          (cepat) /      \ (cepat)                            │
+  │                 /        \                                   │
+  │              RAM      VGA (AGP/PCIe x16)                    │
+  │                      |                                       │
+  │           (bus antara north-south)                           │
+  │                      |                                       │
+  │              SOUTHBRIDGE (ICH)                               │
+  │               /  |  |  \  \                                 │
+  │              /   |  |   \  \                                │
+  │           SATA  USB PCI NIC Audio PS/2                      │
+  │            |                                                    │
+  │         HDD/SSD                                               │
+  │                                                              │
+  │  PERHATIKAN: Jalur tercepat (CPU↔RAM, CPU↔VGA) lewat       │
+  │  Northbridge. Jalur lambat lewat Southbridge dulu,           │
+  │  baru ke Northbridge, baru ke CPU.                           │
+  └──────────────────────────────────────────────────────────────┘
+
+
+Kenapa dibagi dua? Karena perangkat berkecepatan berbeda butuh pengaturan
+berbeda. RAM dan VGA butuh bandwidth besar dan latensi rendah — mereka
+perlu "jalan tol" langsung ke CPU melalui Northbridge. Sedangkan USB,
+audio, dan PS/2 tidak butuh kecepatan segitu — mereka bisa lewat "jalan
+kampung" melalui Southbridge. Dengan memisahkan keduanya, Northbridge
+bisa fokus melayani perangkat cepat tanpa diganggu oleh lalu lintas
+perangkat lambat.
+
+
+ARSITEKTUR MODERN: SOC (SYSTEM ON CHIP)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Komputer modern (kira-kira sejak 2010-an) menggunakan arsitektur yang
+lebih sederhana dan lebih cepat. Perubahan paling besar: NORTHBRIDGE
+SUDAH DIINTEGRASIKAN KE DALAM CPU! Artinya, memory controller yang
+dulu ada di Northbridge sekarang ada langsung di dalam chip CPU.
+
+Kenapa? Karena jarak antara CPU dan Northbridge, meskipun hanya beberapa
+sentimeter, tetap menimbulkan LATENSI (keterlambatan). Dengan memindahkan
+memory controller ke dalam CPU, jalur ke RAM menjadi lebih pendek dan
+lebih cepat. Selain itu, integrasi ini mengurangi jumlah chip di
+motherboard, membuat komputer lebih murah dan lebih hemat daya.
+
+Yang tersisa sekarang adalah chip PCH (Platform Controller Hub) yang
+menggantikan Southbridge. PCH menangani semua perangkat yang bukan RAM
+atau VGA utama. PCH terhubung langsung ke CPU (bukan melalui Northbridge
+lagi, karena Northbridge sudah tidak ada!).
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  DIAGRAM ARSITEKTUR MODERN (SOC):                           │
+  │                                                              │
+  │                     CPU                                      │
+  │                    / | \                                     │
+  │           (cepat)/  |  \(cepat)                             │
+  │                 /   |   \                                   │
+  │              RAM  PCIe   CHIPSET/PCH                        │
+  │             (langsung x16)     |                            │
+  │             sangat    VGA/     |                             │
+  │             cepat     GPU      +-- PCIe x1/x4               │
+  │                                 +-- SATA (HDD/SSD)          │
+  │                                 +-- USB                     │
+  │                                 +-- NIC (jaringan)          │
+  │                                 +-- Audio                   │
+  │                                 +-- PS/2 (legacy)           │
+  │                                                              │
+  │  PERHATIKAN PERBEDAANNYA:                                   │
+  │  1. CPU langsung ke RAM (tanpa northbridge!)                │
+  │  2. CPU langsung ke PCIe x16 untuk VGA (tanpa northbridge!) │
+  │  3. Chipset/PCH mengurus semua periferal lain               │
+  │  4. Jalur CPU↔RAM dan CPU↔VGA jadi LEBIH CEPAT             │
+  └──────────────────────────────────────────────────────────────┘
+
+
+PIPELINE: CPU MENGIRIM DATA PIXEL KE VGA
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: CPU ingin mengirim data gambar (pixel) ke VGA agar ditampilkan
+di monitor. Data gambar ini SANGAT BESAR — berapa besar?
+
+ALGORITMA (MENGHITUNG KEBUTUHAN BANDWIDTH GAMBAR):
+Monitor 1920 x 1080 pixel (Full HD):
+- Jumlah pixel = 1920 x 1080 = 2.073.600 pixel
+- Setiap pixel butuh 3 byte (warna Merah, Hijau, Biru)
+- Data per frame = 2.073.600 x 3 = 6.220.800 byte = ~6 MB
+- Pada 60 fps (frame per second) = 6 MB x 60 = 360 MB per detik!
+
+Itu baru monitor Full HD! Monitor 4K butuh 4 kali lebih banyak data.
+Inilah mengapa VGA harus terhubung melalui PCIe x16 (jalur terlebar)
+dan bukan melalui USB atau SATA.
+
+IMPLEMENTASI (JALUR DATA CPU KE VGA):
+1. CPU menulis data pixel ke alamat memori yang di-MAP ke VGA
+   (Ini disebut memory-mapped I/O: alamat memori tertentu sebenarnya
+   mengarah ke perangkat, bukan ke RAM)
+2. Data berjalan melalui jalur PCIe x16 dari CPU ke GPU
+3. GPU menerima data dan menyimpannya di VRAM (memori khusus di GPU)
+4. GPU memproses data pixel — bisa menambah efek, menghitung pencahayaan,
+   atau menggambar pola huruf
+5. DAC (Digital-to-Analog Converter) di GPU mengubah data digital menjadi
+   sinyal analog atau sinyal digital HDMI/DisplayPort
+6. Monitor menerima sinyal dan menyalakan pixel yang sesuai
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Kenapa VGA pakai PCIe x16?                                 │
+  │                                                              │
+  │  Karena data gambar SANGAT BESAR! 360 MB/detik untuk Full   │
+  │  HD 60fps. PCIe x16 bisa mentransfer ~16 GB/detik, jauh    │
+  │  lebih dari cukup.                                          │
+  │                                                              │
+  │  Kalau VGA dipasang di USB 2.0 (max 60 MB/s)? Gambar akan  │
+  │  tersendat-sendat karena data tidak muat lewat! Seperti     │
+  │  mobil besar dipaksa lewat jalan kampung yang sempit.       │
+  │                                                              │
+  │  Kalau VGA dipasang di SATA III (max 600 MB/s)? Mungkin    │
+  │  cukup untuk Full HD, tapi tidak untuk 4K atau game 3D.    │
+  │  Seperti truk yang bisa lewat jalan kecil, tapi tidak bisa │
+  │  kecepatan tinggi.                                          │
+  └──────────────────────────────────────────────────────────────┘
+
+
+PIPELINE: CPU MEMBACA FILE DARI SSD
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: CPU ingin membaca file dari SSD. File tersebut berisi teks
+"ADI" yang disimpan secara permanen.
+
+ALGORITMA (JALUR DATA CPU KE SSD DAN KEMBALI):
+1. CPU mengirim permintaan READ ke chipset/PCH
+2. Chipset/PCH meneruskan permintaan ke controller SATA atau NVMe
+3. Controller mengakses chip NAND flash di SSD dan membaca data
+4. Data dikirim balik dari SSD ke controller
+5. Controller mengirim data ke chipset/PCH
+6. Chipset/PCH mengirim data ke CPU
+7. CPU menyimpan data di RAM untuk diproses lebih lanjut
+
+IMPLEMENTASI — SATA VS NVMe:
+
+SATA (Serial ATA):
+- Jalur koneksi lama untuk HDD dan SSD
+- Kecepatan maksimum SATA III: sekitar 600 MB/s
+- Menggunakan protokol AHCI yang dirancang untuk HDD (punya overhead
+  untuk operasi mekanis yang tidak relevan untuk SSD)
+- Analogi: SATA seperti jalan tol 2 lajur — cukup untuk SSD biasa
+
+NVMe (Non-Volatile Memory Express):
+- Jalur koneksi modern yang menggunakan lane PCIe secara langsung
+- SSD NVMe bisa mencapai kecepatan 3.500 MB/s (PCIe 3.0 x4) hingga
+  7.000 MB/s (PCIe 4.0 x4) atau lebih!
+- Protokol NVMe dirancang khusus untuk memori flash, tanpa overhead
+  untuk mekanis
+- Analogi: NVMe seperti jalan tol 8 lajur — data lewat jauh lebih
+  banyak dan lebih cepat
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  PERBANDINGAN SATA VS NVMe:                                 │
+  │                                                              │
+  │  SATA III:  ~600 MB/s   [==]     (2 lajur, jalan tua)      │
+  │  NVMe Gen3: ~3.500 MB/s [========] (8 lajur, jalan baru)   │
+  │  NVMe Gen4: ~7.000 MB/s [================] (super tol!)     │
+  │  NVMe Gen5: ~10.000 MB/s [====================] (tol masa depan)│
+  │                                                              │
+  │  SATA = jalan tol 2 lajur. NVMe = jalan tol 8 lajur.       │
+  │  Kedua-duanya bisa mengantar barang, tapi NVMe mengantar   │
+  │  JAUH LEBIH BANYAK dalam waktu yang sama!                   │
+  └──────────────────────────────────────────────────────────────┘
+
+
+PIPELINE: CPU MENGIRIM DATA KE JARINGAN
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: CPU ingin mengirim nama "ADI" ke komputer lain melalui jaringan.
+
+ALGORITMA (JALUR DATA CPU KE NIC KE JARINGAN):
+1. CPU menyiapkan data "ADI" di RAM (alamat 0x0100-0x0102)
+2. CPU menulis perintah ke register NIC (Network Interface Card):
+   "Kirim data dari alamat RAM 0x0100, sepanjang 3 byte"
+3. NIC membaca data dari RAM secara LANGSUNG menggunakan DMA
+   (Direct Memory Access — penjelasan lengkap di bawah)
+4. NIC mengemas data dalam PAKET Ethernet: menambahkan alamat pengirim,
+   alamat tujuan, dan checksum untuk deteksi error
+5. NIC mengubah data digital menjadi PULSA LISTRIK di kabel Ethernet
+   (atau sinyal radio untuk Wi-Fi)
+6. Switch atau router menerima sinyal dan meneruskannya ke jaringan
+7. Komputer tujuan menerima sinyal, NIC tujuan mengubahnya kembali
+   menjadi data digital
+8. NIC tujuan menulis data ke RAM tujuan via DMA
+9. CPU di komputer tujuan membaca data dari RAM
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  APA ITU DMA (DIRECT MEMORY ACCESS)?                        │
+  │                                                              │
+  │  DMA adalah kemampuan perangkat I/O (seperti NIC) untuk     │
+  │  membaca dan menulis RAM LANGSUNG tanpa harus melalui CPU.  │
+  │                                                              │
+  │  TANPA DMA:                                                  │
+  │  NIC: "CPU, tolong ambilkan data dari RAM alamat 0x0100"   │
+  │  CPU: (berhenti dari tugasnya, baca RAM, kirim ke NIC)     │
+  │  NIC: "Terima kasih, tolong ambilkan lagi alamat 0x0101"   │
+  │  CPU: (berhenti lagi, baca RAM, kirim ke NIC)              │
+  │  — CPU sibuk bolak-balik mengantar data! Tidak efisien!     │
+  │                                                              │
+  │  DENGAN DMA:                                                 │
+  │  CPU: "NIC, datanya ada di RAM alamat 0x0100-0x0102,       │
+  │        ambil sendiri ya!"                                    │
+  │  NIC: (pergi ke RAM, ambil data sendiri, kirim ke jaringan)│
+  │  CPU: (bisa mengerjakan tugas lain sambil menunggu)         │
+  │  — CPU BEBAS mengerjakan hal lain! Jauh lebih efisien!      │
+  │                                                              │
+  │  ANALOGI: DMA seperti punya ASISTEN yang bisa mengambil      │
+  │  berkas dari meja kamu tanpa kamu suruh satu per satu.      │
+  │  Kamu cukup bilang "ambil semua berkas di laci 3", dan      │
+  │  asisten melakukannya sendiri sambil kamu mengerjakan hal   │
+  │  lain.                                                      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+2.4 PENYIMPANAN (HDD/SSD) — DENGAN KONEKSI
+---------------------------------------------
+
+Baik HDD maupun SSD berfungsi sebagai penyimpanan JANGKA PANJANG — data
+tetap tersimpan meskipun komputer dimatikan. Tanpa penyimpanan permanen,
+setiap kali kamu menyalakan komputer, semua program, dokumen, foto, dan
+game akan lenyap dan kamu harus menginstal ulang semuanya dari awal.
+
+
+HDD (HARD DISK DRIVE)
+~~~~~~~~~~~~~~~~~~~~~~~
+
+HDD menyimpan data pada PIRINGAN MAGNETIK yang berputar. Sebuah lengan
+baca/tulis bergerak di atas piringan, mirip jarum piringan hitam. Data
+ditulis dengan cara memagnetisasi area kecil di permukaan piringan, dan
+dibaca dengan cara mendeteksi magnetisasi tersebut.
+
+  Cara kerja:
+  1. Piringan berputar dengan kecepatan 5.400 atau 7.200 RPM
+     (putaran per menit). Ada juga HDD server yang berputar 10.000 atau
+     15.000 RPM untuk kecepatan lebih tinggi.
+  2. Lengan baca/tulis bergerak ke posisi yang benar (mirip jarum
+     piringan hitam yang bergerak ke alur lagu tertentu)
+  3. Head magnetik membaca atau menulis data pada piringan
+  4. Karena harus MENUNGGU piringan berputar ke posisi yang benar,
+     HDD memiliki LATENSI yang cukup tinggi (5-10 milidetik)
+
+  Kelebihan: Harga murah per GB, kapasitas besar (hingga 20 TB)
+  Kekurangan: Lambat, ada bagian mekanis yang bisa rusak, berisik,
+  boros daya, sensitif terhadap goncangan
+
+
+SSD (SOLID STATE DRIVE)
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SSD menyimpan data menggunakan chip memori flash, sama seperti USB drive.
+Tidak ada bagian yang bergerak! Data disimpan dalam sel-sel NAND flash
+yang menjebak elektron di gerbang floating-gate transistor. Elektron ini
+tetap terjebak meskipun tanpa daya listrik, sehingga data tidak hilang
+ketika komputer dimatikan.
+
+  Cara kerja:
+  1. Data disimpan dalam sel-sel NAND flash
+  2. Setiap sel menyimpan data dengan "menjebak" elektron di gerbang
+     floating-gate transistor
+  3. Elektron ini tetap terjebak meskipun tanpa daya listrik
+  4. Untuk membaca: controller mendeteksi ada/tidaknya elektron
+  5. Untuk menulis: controller menyuntikkan elektron ke gerbang
+     (dengan voltase tinggi) atau mengeluarkannya (dengan voltase negatif)
+
+  Kelebihan: Sangat cepat (waktu akses < 0.1 ms), tahan banting,
+  hemat daya, tidak berisik, tahan goncangan
+  Kekurangan: Harga lebih mahal per GB, jumlah tulis terbatas
+  (meskipun biasanya cukup untuk bertahun-tahun pemakaian normal)
+
+
+KONEKSI HDD/SSD: SATA DAN NVMe
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+HDD dan SSD terhubung ke komputer melalui jalur koneksi. Pilihan jalur
+ini sangat mempengaruhi kecepatan transfer data:
+
+SATA (Serial ATA):
+- Koneksi standar yang sudah ada sejak lama
+- Kecepatan maksimum SATA III: sekitar 600 MB/s
+- Digunakan oleh HDD dan SSD jenis lama (SATA SSD)
+- Kabel SATA terpisah untuk data dan daya
+- Cocok untuk HDD yang memang tidak bisa lebih cepat dari 600 MB/s
+
+NVMe (Non-Volatile Memory Express):
+- Koneksi modern yang menggunakan jalur PCIe langsung
+- SSD NVMe terpasang langsung di slot M.2 di motherboard
+- Kecepatan bisa mencapai 7.000 MB/s atau lebih (tergantung generasi PCIe)
+- Tidak ada kabel — SSD NVMe langsung menancap di motherboard
+- Hanya cocok untuk SSD (HDD tidak bisa memanfaatkan kecepatan ini)
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI SATA VS NVMe:                                      │
+  │                                                              │
+  │  SATA = jalan tol 2 lajur. Cukup untuk mobil biasa (HDD),  │
+  │  dan masih bisa dipakai mobil sport (SATA SSD), tapi        │
+  │  mobil sport-nya harus menunggu karena jalan tidak cukup    │
+  │  lebar untuk kecepatan penuhnya.                            │
+  │                                                              │
+  │  NVMe = jalan tol 8 lajur. Mobil sport (NVMe SSD) bisa     │
+  │  melaju dengan kecepatan penuh karena jalurnya cukup lebar! │
+  │                                                              │
+  │  PERHATIKAN: HDD tidak akan jadi lebih cepat walau dipasang │
+  │  di NVMe, karena batasannya ada di MEKANIS piringan yang    │
+  │  berputar, bukan di jalur koneksi. Seperti truk tua di      │
+  │  jalan tol lebar — jalannya bagus, tapi truknya yang lambat.│
+  └──────────────────────────────────────────────────────────────┘
+
+
+PIPELINE: MENYIMPAN "ADI" KE FILE DI SSD
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Kamu mengetik nama "ADI" di text editor dan menyimpannya ke
+file di SSD. Apa yang terjadi di level mesin?
+
+ALGORITMA:
+1. CPU menulis "ADI" (byte 0x41, 0x44, 0x49, 0x00) ke buffer di RAM
+   - Buffer adalah area RAM sementara yang dipakai untuk menampung data
+     sebelum diproses lebih lanjut
+2. Sistem operasi (OS) mengirim perintah WRITE ke SSD controller
+   melalui chipset/PCH
+3. SSD controller menerima perintah dan data via SATA atau NVMe
+4. SSD controller menentukan di halaman memori flash mana data akan
+   ditulis (wear leveling — menyebar tulis ke semua sel agar tidak
+   ada sel yang cepat rusak)
+5. Data "ADI" disimpan secara permanen di sel NAND flash
+6. SSD controller mengirim konfirmasi kembali ke OS
+7. OS memberitahu aplikasi bahwa file berhasil disimpan
+8. Data "ADI" sekarang permanen di SSD — meskipun komputer dimatikan
+   dan dinyalakan lagi besok, data itu tetap ada!
+
+
+2.5 VGA/GPU: PENGOLAH GAMBAR
+-------------------------------
+
+GPU (Graphics Processing Unit) adalah prosesor KHUSUS untuk mengolah
+gambar dan grafis. GPU punya peran yang sangat berbeda dari CPU. CPU
+adalah "ahli segalanya" yang bisa mengerjakan banyak jenis tugas, tapi
+GPU adalah "spesialis" yang sangat ahli dalam satu hal: menghitung
+pixel dan grafis.
+
+Kenapa perlu GPU terpisah dari CPU? Karena CPU terlalu sibuk mengelola
+semua hal — menjalankan program, membaca file, merespons keyboard,
+mengatur jaringan. CPU tidak bisa juga mengurus JUTAAN pixel yang harus
+diperbarui 60 kali per detik. Kalau CPU harus mengurus gambar sendirian,
+komputer akan sangat lambat karena CPU harus membagi waktunya antara
+menghitung gambar dan mengerjakan tugas lainnya.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: CPU VS GPU                                        │
+  │                                                              │
+  │  CPU = 4 profesor matematika (sangat pintar, tapi cuma 4)   │
+  │  GPU = 1000 siswa SD (masing-masing sederhana, tapi BANYAK)│
+  │                                                              │
+  │  Tugas: Hitung 1000 soal perkalian sederhana (5x3, 7x2, dll)│
+  │                                                              │
+  │  4 profesor: mengerjakan satu per satu, cepat per soal,     │
+  │  tapi tetap perlu waktu karena 1000 soal!                   │
+  │                                                              │
+  │  1000 siswa SD: masing-masing mengerjakan 1 soal, SEMUA    │
+  │  sekaligus selesai dalam hitungan detik!                    │
+  │                                                              │
+  │  Untuk tugas yang SEDERHANA tapi BANYAK (seperti menghitung │
+  │  warna jutaan pixel), GPU jauh lebih unggul.               │
+  │  Untuk tugas yang RUMIT dan berurutan (seperti menjalankan  │
+  │  algoritma kompleks), CPU lebih unggul.                     │
+  └──────────────────────────────────────────────────────────────┘
+
+
+GPU punya RIBUAN core kecil (bukan beberapa core besar seperti CPU).
+CPU modern biasanya punya 4-16 core yang masing-masing sangat cepat
+dan bisa mengerjakan tugas kompleks. GPU modern punya 1.000-10.000
+core yang masing-masing sederhana, tapi bisa bekerja secara PARALEL
+(bersamaan). Inilah mengapa GPU sangat cocok untuk tugas grafis:
+menghitung warna 2 juta pixel tidak butuh kecerdasan, cuma butuh
+BANYAK pekerja yang mengerjakan tugas sederhana secara bersamaan.
+
+
+KONEKSI GPU
+~~~~~~~~~~~~~
+
+GPU terhubung ke CPU melalui PCIe x16 — jalur terlebar yang tersedia.
+Kenapa x16? Karena data gambar SANGAT BESAR (seperti sudah dihitung
+sebelumnya: 360 MB/detik untuk Full HD 60fps, atau lebih dari 1 GB/detik
+untuk 4K). PCIe x16 menyediakan bandwidth sekitar 16 GB/detik, yang
+lebih dari cukup untuk transfer data gambar.
+
+GPU juga terhubung ke monitor melalui kabel HDMI, DisplayPort, atau DVI.
+Kabel ini membawa sinyal video yang sudah diolah oleh GPU dari data
+digital menjadi sinyal yang bisa dipahami oleh monitor.
+
+Selain itu, GPU punya memori sendiri yang disebut VRAM (Video RAM).
+VRAM jauh lebih cepat dari RAM biasa karena harus mampu mengirim data
+gambar ke monitor secara terus-menerus tanpa jeda. VRAM modern (GDDR6)
+bisa mentransfer data dengan kecepatan lebih dari 500 GB/detik!
+
+
+PIPELINE: CPU MENGGAMBAR "ADI" DI LAYAR
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Program ingin menampilkan nama "ADI" di layar monitor pada
+posisi koordinat (100, 200).
+
+ALGORITMA (LANGKAH DEMI LANGKAH):
+1. CPU menyuruh GPU menggambar huruf 'A' di posisi (100, 200)
+   CPU mengirim perintah melalui PCIe x16: "Gambar karakter ASCII 65
+   di koordinat (100, 200) dengan font Arial ukuran 12"
+2. GPU mencari pola huruf 'A' di FONT TEXTURE (kumpulan pola huruf
+   yang tersimpan di VRAM). Font texture seperti "buku cetak huruf"
+   yang berisi pola pixel untuk setiap huruf.
+3. Setiap core GPU menghitung warna pixel untuk bagian huruf 'A'
+   yang menjadi tanggung jawabnya. Misalnya, core 1 menghitung pixel
+   baris 1, core 2 menghitung pixel baris 2, dan seterusnya — SEMUA
+   core bekerja bersamaan!
+4. GPU mengirim data pixel ke VRAM (memori di dalam GPU sendiri)
+   Data pixel ini adalah array warna: pixel(100,200)=putih,
+   pixel(101,200)=hitam, pixel(102,200)=hitam, dst.
+5. DAC (Digital-to-Analog Converter) atau encoder digital di GPU
+   mengubah data pixel dari VRAM menjadi sinyal HDMI/DisplayPort
+6. Monitor menerima sinyal HDMI/DisplayPort dan menyalakan pixel
+   yang sesuai — huruf 'A' muncul di layar!
+7. Proses yang sama berulang untuk huruf 'D' dan 'I'
+8. Nama "ADI" sekarang terlihat di layar monitor!
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  RINGKASAN JALUR DATA UNTUK MENAMPILKAN "ADI":             │
+  │                                                              │
+  │  RAM (data "ADI") -> CPU (perintah gambar) -> PCIe x16 ->  │
+  │  GPU (hitung pixel) -> VRAM (simpan pixel) -> DAC ->        │
+  │  HDMI/DP -> Monitor (tampilkan pixel) -> MATA KAMU!        │
+  │                                                              │
+  │  Seluruh proses ini terjadi dalam hitungan milidetik.       │
+  │  Dan ini terjadi 60 kali per detik untuk memperbarui layar! │
+  └──────────────────────────────────────────────────────────────┘
+
+
+2.6 SOUND CARD: PENGOLAH SUARA
+---------------------------------
+
+Sound card (kartu suara) adalah komponen yang mengubah data digital
+menjadi suara yang bisa didengar oleh telinga manusia, dan sebaliknya.
+Sound card melakukan dua konversi utama:
+
+DAC (Digital-to-Analog Converter):
+Mengubah data digital (angka 0 dan 1) menjadi sinyal analog (gelombang
+listrik yang kontinu). Inilah yang terjadi saat komputer memutar musik
+atau suara — data digital dikonversi menjadi gelombang listrik analog
+yang kemudian membuat speaker bergetar.
+
+ADC (Analog-to-Digital Converter):
+Mengubah sinyal analog (suara dari mikrofon) menjadi data digital
+(angka 0 dan 1). Inilah yang terjadi saat kamu merekam suara —
+gelombang suara ditangkap mikrofon sebagai sinyal analog, lalu dikonversi
+menjadi data digital yang bisa disimpan dan diproses oleh komputer.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Kenapa sound card butuh DAC?                               │
+  │                                                              │
+  │  Karena speaker adalah perangkat ANALOG! Speaker bergetar    │
+  │  sesuai gelombang listrik analog — semakin besar voltase,   │
+  │  semakin keras speaker bergetar, semakin keras suaranya.    │
+  │  Speaker TIDAK mengerti 0 dan 1! Kalau kamu kirim 01000001 │
+  │  ke speaker, dia tidak akan mengeluarkan suara yang berarti.│
+  │                                                              │
+  │  DAC mengubah angka-angka digital menjadi gelombang analog   │
+  │  yang halus. Misalnya, data digital:                        │
+  │  100, 120, 140, 150, 140, 120, 100, 80...                 │
+  │  DAC mengubahnya menjadi gelombang listrik yang naik-turun  │
+  │  sesuai angka-angka itu, dan speaker bergetar mengikuti     │
+  │  gelombang tersebut — menghasilkan suara!                   │
+  │                                                              │
+  │  ANALOGI: DAC seperti penerjemah yang mengubah teks (digital)│
+  │  menjadi pidato lisan (analog). Telinga kita hanya bisa    │
+  │  memahami "pidato lisan" (gelombang suara analog), bukan   │
+  │  teks tulisan (data digital).                               │
+  └──────────────────────────────────────────────────────────────┘
+
+
+KONEKSI SOUND CARD
+~~~~~~~~~~~~~~~~~~~~
+
+Sound card terhubung ke chipset/PCH melalui bus PCI, PCIe, atau
+terintegrasi langsung di motherboard (onboard audio). Sound card modern
+kebanyakan sudah terintegrasi di motherboard — artinya chip sound card
+sudah ditempel langsung di papan sirkuit utama komputer, sehingga kamu
+tidak perlu membeli kartu suara terpisah. Tapi untuk kualitas suara yang
+lebih baik (misalnya untuk studio musik atau gaming), ada juga sound
+card terpisah yang dipasang di slot PCIe.
+
+Sound card terhubung ke speaker melalui kabel audio (jack 3.5mm atau
+kabel optik), dan ke mikrofon melalui jack mikrofon.
+
+
+PIPELINE: MEMUTAR LAGU MP3
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Kamu memutar lagu MP3 di komputer. Bagaimana data digital
+di file MP3 berubah menjadi suara yang keluar dari speaker?
+
+ALGORITMA (JALUR DATA DARI FILE KE TELINGA):
+1. CPU membaca file MP3 dari SSD (melalui chipset dan SATA/NVMe)
+2. CPU atau chip khusus MENDEKODE MP3 menjadi data audio digital
+   (format PCM — Pulse Code Modulation, yaitu angka-angka yang
+   merepresentasikan gelombang suara)
+   - MP3 adalah format KOMPRESI — datanya lebih kecil dari aslinya,
+     tapi harus didekompresi dulu sebelum bisa dimainkan
+   - Dekoding MP3 adalah proses matematika yang intensif, tapi CPU
+     modern bisa melakukannya dengan sangat cepat
+3. CPU mengirim data audio digital ke sound card melalui PCIe/bus
+4. Sound card menerima data digital dan DAC mengubahnya menjadi
+   sinyal analog (gelombang listrik yang kontinu)
+   - DAC bekerja dengan mengubah setiap angka digital menjadi
+     tingkat voltase tertentu, ribuan kali per detik
+   - Semakin sering DAC mengubah (sample rate), semakin halus
+     gelombang suara yang dihasilkan
+5. Sinyal analog diperkuat oleh AMPLIFIER di sound card atau speaker
+6. Speaker menerima sinyal analog yang sudah diperkuat
+7. Membran di speaker bergetar sesuai gelombang sinyal analog
+8. Getaran membran menghasilkan gelombang suara di udara
+9. Telinga kamu menangkap gelombang suara — kamu mendengar musik!
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  JALUR DATA LENGKAP:                                        │
+  │                                                              │
+  │  SSD (file MP3) -> SATA/NVMe -> Chipset -> CPU (dekoding) ->│
+  │  PCIe -> Sound Card (DAC) -> Amplifier -> Speaker -> Telinga│
+  │                                                              │
+  │  Perhatikan: data berubah bentuk beberapa kali!             │
+  │  SSD: data digital terkompresi (MP3)                        │
+  │  RAM: data digital terdekompresi (PCM)                      │
+  │  Sound card DAC: data digital -> sinyal analog              │
+  │  Speaker: sinyal analog -> getaran mekanis -> gelombang suara│
+  └──────────────────────────────────────────────────────────────┘
+
+
+2.7 NIC (NETWORK INTERFACE CARD): PENGHUBUNG DUNIA
+-----------------------------------------------------
+
+NIC (Network Interface Card) atau kartu jaringan adalah komponen yang
+menghubungkan komputer ke jaringan — baik jaringan lokal (LAN) maupun
+internet. Tanpa NIC, komputer kamu adalah pulau terisolasi yang tidak
+bisa berkomunikasi dengan komputer lain.
+
+NIC bisa berupa:
+- Kartu Ethernet yang terhubung ke kabel jaringan (RJ-45)
+- Kartu Wi-Fi yang terhubung secara nirkabel (radio)
+- Sebagian besar NIC modern sudah terintegrasi di motherboard
+
+NIC terhubung ke chipset/PCH melalui PCIe atau terintegrasi langsung
+di motherboard. NIC menggunakan DMA (Direct Memory Access) agar bisa
+membaca dan menulis RAM secara langsung tanpa harus menyibukkan CPU
+untuk setiap byte data yang dikirim atau diterima.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  NIC MENGGUNAKAN DMA — MENGAPA INI PENTING?                 │
+  │                                                              │
+  │  Saat kamu mendownload file besar (misalnya 1 GB), NIC      │
+  │  menerima data dari jaringan secara terus-menerus.          │
+  │                                                              │
+  │  TANPA DMA: NIC harus meminta CPU memindahkan setiap        │
+  │  potongan data dari NIC ke RAM. CPU akan sibuk HANYA untuk  │
+  │  mengantar data — tidak bisa mengerjakan apapun lagi!       │
+  │                                                              │
+  │  DENGAN DMA: NIC langsung menulis data ke RAM sendiri.      │
+  │  CPU bebas mengerjakan tugas lain. NIC hanya memberitahu    │
+  │  CPU ketika transfer selesai: "Sudah selesai, cek RAM ya!" │
+  │                                                              │
+  │  Ini seperti paket kurir (NIC) yang bisa langsung menaruh   │
+  │  barang di gudang (RAM) tanpa harus menunggu kamu (CPU)     │
+  │  membukakan pintu gudang setiap kali.                      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+PIPELINE: MENGIRIM NAMA "ADI" VIA JARINGAN
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Komputer A ingin mengirim nama "ADI" ke Komputer B melalui
+jaringan Ethernet.
+
+ALGORITMA (LANGKAH DEMI LANGKAH):
+1. CPU di Komputer A menyiapkan data "ADI" di RAM
+   Data disimpan di alamat tertentu, misalnya 0x0100-0x0102
+2. CPU menulis perintah ke register NIC: "Kirim data dari alamat
+   RAM 0x0100, sepanjang 3 byte, ke alamat MAC tujuan XX:XX:XX:XX"
+3. NIC Komputer A membaca data dari RAM via DMA
+   NIC mengambil 3 byte: 0x41 ('A'), 0x44 ('D'), 0x49 ('I')
+4. NIC mengemas data dalam PAKET Ethernet:
+   - Header: alamat MAC pengirim + alamat MAC tujuan + tipe protokol
+   - Payload: data "ADI" (3 byte)
+   - Trailer: checksum (angka untuk memeriksa apakah data rusak di jalan)
+5. NIC mengubah paket data digital menjadi PULSA LISTRIK
+   - Kabel Ethernet membawa pulsa listrik sebagai sinyal tegangan
+   - Setiap bit dikirim sebagai perubahan voltase pada kabel
+   - Kecepatan umum: 100 Mbps atau 1 Gbps
+6. Switch atau router menerima sinyal dan MENERUSKAN ke Komputer B
+   - Switch membaca alamat MAC tujuan dan mengirim ke port yang benar
+   - Jika melalui internet, router meneruskan paket melalui banyak
+     jaringan sampai sampai ke tujuan
+7. NIC Komputer B menerima sinyal listrik dan mengubahnya kembali
+   menjadi data digital
+8. NIC Komputer B memeriksa checksum — apakah data rusak di jalan?
+   Kalau checksum cocok, data diterima. Kalau tidak, NIC meminta
+   pengiriman ulang.
+9. NIC Komputer B menulis data ke RAM Komputer B via DMA
+10. NIC Komputer B mengirim INTERRUPT ke CPU Komputer B:
+    "Ada data baru di RAM, tolong dicek!"
+11. CPU Komputer B membaca data "ADI" dari RAM
+    Sekarang Komputer B memiliki nama "ADI" yang dikirim oleh Komputer A!
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  JALUR DATA LENGKAP:                                        │
+  │                                                              │
+  │  Komputer A:                                                │
+  │  RAM ("ADI") -> DMA -> NIC -> pulsa listrik -> kabel        │
+  │                                                              │
+  │  Jaringan:                                                  │
+  │  kabel -> switch/router -> kabel                            │
+  │                                                              │
+  │  Komputer B:                                                │
+  │  kabel -> NIC -> DMA -> RAM -> CPU (baca)                   │
+  │                                                              │
+  │  Perhatikan: data berubah bentuk beberapa kali!             │
+  │  RAM A: data digital (0x41 0x44 0x49)                      │
+  │  Kabel: pulsa listrik (+/- voltase)                        │
+  │  RAM B: data digital (0x41 0x44 0x49) — sama seperti awal! │
+  │                                                              │
+  │  Semua perangkat di jalan ini menggunakan sinyal yang sama: │
+  │  pulsa 0 dan 1. Tapi BENTUK FISIK sinyalnya berbeda:       │
+  │  di RAM = muatan kapasitor, di kabel = voltase, di NIC =   │
+  │  register internal. Yang penting MAKNANYA sama: 0 dan 1.   │
+  └──────────────────────────────────────────────────────────────┘
+
+
+2.8 PERANGKAT LEGACY: PS/2, SERIAL, PARALLEL
+-----------------------------------------------
+
+Sebelum USB menjadi standar, komputer menggunakan berbagai jenis port
+untuk menghubungkan perangkat. Port-port ini disebut "legacy" (warisan)
+karena sudah usang dan digantikan oleh USB, tapi masih ditemui di
+beberapa sistem lama atau sistem khusus.
+
+
+PS/2 PORT
+~~~~~~~~~~
+
+PS/2 adalah port bulat dengan 6 pin yang dulu digunakan untuk keyboard
+dan mouse. Port ini dinamai PS/2 karena pertama kali muncul di komputer
+IBM PS/2 pada tahun 1987.
+
+Cara kerja PS/2:
+- Mengirim data secara SERIAL — 1 bit pada satu waktu, berurutan
+- Kecepatan sangat rendah: sekitar 7 KB/s (kilobyte per detik)
+- Tidak bisa dicabut-pasang saat komputer menyala (TIDAK hot-pluggable)
+  — mencabut PS/2 saat komputer menyala bisa merusak port atau keyboard!
+
+Tapi PS/2 punya satu keunggulan yang membuatnya masih digunakan di
+beberapa sistem: INTERRUPT-DRIVEN. Artinya, setiap kali tombol ditekan,
+PS/2 langsung mengirim INTERRUPT ke CPU — sinyal mendesak yang bilang
+"Tombol ditekan! Tanggapi sekarang!" CPU tidak perlu bertanya terus-
+menerus "Ada tombol yang ditekan? Ada? Ada?" (proses yang disebut
+polling). Ini membuat PS/2 lebih RESPONSIF untuk gaming profesional
+yang butuh respons tanpa jeda.
+
+
+SERIAL PORT (COM)
+~~~~~~~~~~~~~~~~~~~
+
+Serial port (juga disebut COM port) adalah jalur komunikasi serial yang
+sangat lambat. Dulu digunakan untuk modem eksternal, mouse serial, dan
+printer. Serial port mengirim data 1 bit pada satu waktu melalui satu
+kawat — sangat sederhana tapi sangat lambat.
+
+Kecepatan serial port diukur dalam BAUD rate. Satu baud = satu simbol
+per detik. Kecepatan umum: 9.600 baud (sekitar 960 byte/detik). Ini
+sangat lambat dibandingkan standar modern, tapi cukup untuk perangkat
+sederhana pada zamannya.
+
+Serial port masih digunakan hari ini dalam konteks tertentu: komunikasi
+dengan mikrokontroler (Arduino), konfigurasi router/switch jaringan
+(via console cable), dan perangkat industri.
+
+
+PARALLEL PORT (LPT)
+~~~~~~~~~~~~~~~~~~~~~
+
+Parallel port mengirim 8 bit SEKALIGUS melalui 8 kawat paralel —
+berbeda dengan serial yang mengirim 1 bit pada satu waktu. Dulu
+digunakan terutama untuk printer (itulah kenapa sering disebut port
+printer). Parallel port lebih cepat dari serial port karena mengirim
+8 bit sekaligus, tapi kabelnya lebih tebal (banyak kawat) dan ada
+masalah sinkronisasi — 8 bit yang dikirim bersamaan harus tiba
+bersamaan juga, dan pada kecepatan tinggi ini sulit dijamin.
+
+
+KENAPA SEMUA INI DIGANTI USB?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+USB (Universal Serial Bus) menggantikan PS/2, serial, dan parallel
+port karena beberapa keunggulan besar:
+
+1. LEBIH CEPAT: USB 2.0 bisa mencapai 60 MB/s, jauh lebih cepat dari
+   PS/2 (7 KB/s) atau serial port (1 KB/s). USB 3.0 bahkan bisa
+   mencapai 625 MB/s!
+
+2. HOT-PLUGGABLE: Kamu bisa mencolok dan mencabut perangkat USB saat
+   komputer menyala tanpa merusak apapun. PS/2 tidak bisa ini — harus
+   matikan komputer dulu baru boleh cabut-pasang.
+
+3. SATU JENIS PORT UNTUK SEMUA: USB bisa dipakai untuk keyboard, mouse,
+   printer, flash drive, kamera, speaker — semua pakai port yang sama!
+   Dulu kamu butuh PS/2 untuk keyboard, serial untuk mouse, parallel
+   untuk printer — masing-masing port berbeda.
+
+4. MENDUKUNG BANYAK PERANGAT SEKALIGUS: Dengan USB hub, kamu bisa
+   menghubungkan hingga 127 perangkat ke satu port USB! PS/2 hanya
+   bisa satu perangkat per port.
+
+5. MENYEDIAKAN DAYA: USB memberikan listrik ke perangkat yang dicolokkan
+   (5 volt, sampai 500 mA untuk USB 2.0). Jadi perangkat sederhana
+   seperti flash drive tidak perlu adaptor listrik sendiri.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  EVOLUSI PORT KOMPUTER:                                     │
+  │                                                              │
+  │  Dulu:                                                      │
+  │  Keyboard -> PS/2 (khusus keyboard)                         │
+  │  Mouse -> Serial (khusus mouse)                              │
+  │  Printer -> Parallel (khusus printer)                       │
+  │  Joystick -> Game port (khusus joystick)                    │
+  │  Setiap perangkat punya port SENDIRI!                       │
+  │                                                              │
+  │  Sekarang:                                                  │
+  │  Semua perangkat -> USB (satu port untuk semua!)            │
+  │  Bahkan monitor dan charger laptop pakai USB-C sekarang!    │
+  │                                                              │
+  │  ANALOGI: Dulu setiap jenis barang dikirim dengan truk      │
+  │  berbeda — truk makanan, truk pakaian, truk elektronik.    │
+  │  Sekarang semua bisa dikirim dengan satu jenis truk (USB)   │
+  │  yang lebih cepat dan lebih fleksibel.                      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+2.9 BUS SISTEM: JALAN RAYA DATA (DIPERLUAS)
+----------------------------------------------
+
+Bayangkan komputer sebagai sebuah KOTA. CPU, RAM, HDD, VGA, NIC, dan
+perangkat I/O lainnya adalah gedung-gedung di kota tersebut. Untuk
+menghubungkan gedung-gedung ini, kita membutuhkan JALAN RAYA. Dalam
+komputer, "jalan raya" ini disebut BUS.
+
+Bus bukan satu jenis jalan saja — ada berbagai jenis bus dengan
+kecepatan dan fungsi berbeda, dari jalan tol multi-lajur sampai jalan
+kampung kecil. Mari kita pelajari semuanya.
+
+
+TIGA JENIS BUS UTAMA (KONSEP DASAR)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+DATA BUS — "JALAN UNTUK BARANG"
+Data bus membawa DATA AKTUAL antara komponen-komponen. Seperti truk
+pengirim barang, data bus membawa "muatan" dari satu gedung ke gedung
+lain. Lebar data bus menentukan berapa banyak data yang bisa ditransfer
+sekaligus:
+  - Data bus 8-bit:  transfer 1 byte sekaligus
+  - Data bus 16-bit: transfer 2 byte sekaligus
+  - Data bus 32-bit: transfer 4 byte sekaligus
+  - Data bus 64-bit: transfer 8 byte sekaligus
+
+Analogi: Data bus 8-bit seperti jalan yang hanya bisa dilalui motor,
+data bus 64-bit seperti jalan tol 8 lajur yang bisa dilalui banyak
+truk sekaligus.
+
+
+ADDRESS BUS — "JALAN UNTUK ALAMAT"
+Address bus membawa ALAMAT MEMORI yang menunjukkan dari/ke mana data
+harus ditransfer. Seperti nomor rumah yang ditulis di paket, address
+bus memberitahu ke mana "barang" harus dikirim.
+
+Lebar address bus menentukan jumlah memori yang bisa dialamati:
+  - Address bus 16-bit: bisa mengalamatkan 2^16 = 64 KB
+  - Address bus 32-bit: bisa mengalamatkan 2^32 = 4 GB
+  - Address bus 64-bit: bisa mengalamatkan 2^64 = 16 EB (exabyte!)
+
+
+CONTROL BUS — "JALAN UNTUK PERINTAH"
+Control bus membawa SINYAL KONTROL yang mengatur operasi bus. Seperti
+rambu lantai dan lampu lalu lintas, control bus mengatur siapa yang
+boleh menggunakan bus dan kapan.
+
+Sinyal kontrol meliputi:
+  - Read/Write: menunjukkan apakah operasi baca atau tulis
+  - Clock: sinyal sinkronisasi (semua komponen bekerja sesuai detakan ini)
+  - Interrupt: permintaan perhatian mendadak dari perangkat I/O
+  - Bus Request/Grant: permintaan dan pemberian akses bus
+
+
+PIPELINE: BAGAIMANA KOMPONEN BERKOMUNIKASI VIA BUS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: CPU ingin membaca data dari alamat memori 0x0100 (huruf 'A').
+
+ALGORITMA:
+1. CPU menempatkan alamat 0x0100 pada ADDRESS BUS
+2. CPU mengirim sinyal "READ" pada CONTROL BUS
+3. RAM membaca alamat dari ADDRESS BUS
+4. RAM mencari data pada alamat tersebut
+5. RAM menempatkan data 01000001 pada DATA BUS
+6. CPU membaca data dari DATA BUS
+7. Data huruf 'A' (65) sekarang ada di CPU!
+
+ANALOGI:
+1. Kamu (CPU) menulis alamat rumah "0x0100" di secarik kertas
+2. Kamu memberi tanda "MAU PINJAM" kepada pemilik rumah (control bus)
+3. Pemilik rumah (RAM) membaca alamat dan mencari barang di rumahnya
+4. Pemilik rumah menaruh barang itu di meja depan (data bus)
+5. Kamu mengambil barang dari meja depan
+
+Semua ini terjadi dalam hitungan NANODETIK!
+
+
+BUS MODERN: DARI FSB KE PCIe
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Konsep bus di atas adalah teori dasar. Dalam praktiknya, bus komputer
+modern sudah jauh berkembang dari konsep sederhana tiga-bus. Berikut
+evolusi bus dari waktu ke waktu:
+
+Front Side Bus (FSB):
+- Digunakan pada arsitektur lama (sebelum ~2008)
+- Menghubungkan CPU ke Northbridge
+- Kecepatan: 200-400 MHz, transfer rate sampai 12.8 GB/s
+- Semakin cepat FSB, semakin cepat CPU mengakses RAM dan VGA
+- Masalah: FSB menjadi BOTTLENECK (kemacetan) karena semua data
+  harus lewat satu jalan ini
+
+DMI (Direct Media Interface):
+- Menggantikan FSB sebagai koneksi antara CPU dan chipset/PCH
+- Kecepatan: DMI 3.0 = ~8 GB/s (bidireksional)
+- Cukup untuk periferal karena data utama (RAM, VGA) sudah
+  terhubung langsung ke CPU tanpa melewati DMI
+
+PCIe (Peripheral Component Interconnect Express):
+- Bus modern yang paling penting saat ini
+- Berbasis LANE: setiap lane terdiri dari 2 pasang kawat
+  (1 pasang untuk kirim, 1 pasang untuk terima)
+- Jumlah lane bervariasi: x1, x2, x4, x8, x12, x16, x32
+- Semakin banyak lane = semakin lebar jalan = semakin banyak
+  data yang bisa lewat sekaligus
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI PCIe LANE:                                         │
+  │                                                              │
+  │  Setiap lane PCIe seperti SATU LAJUR jalan tol.            │
+  │                                                              │
+  │  PCIe x1  = 1 lajur  = [  ]         — kecil, cukup untuk  │
+  │  perangkat sederhana (NIC, sound card)                       │
+  │  PCIe x4  = 4 lajur  = [    ]       — sedang, untuk SSD    │
+  │  NVMe                                                      │
+  │  PCIe x8  = 8 lajur  = [        ]   — besar, untuk SSD     │
+  │  NVMe pro atau kartu jaringan server                        │
+  │  PCIe x16 = 16 lajur = [                ] — terbesar, untuk │
+  │  kartu grafis (VGA/GPU)                                     │
+  │                                                              │
+  │  VGA butuh x16 karena harus mentransfer ratusan MB data     │
+  │  gambar per detik. NIC butuh x1 karena data jaringan jauh  │
+  │  lebih kecil. Seperti truk besar butuh jalan lebar, motor   │
+  │  cukup jalan sempit.                                       │
+  └──────────────────────────────────────────────────────────────┘
+
+
+TABEL BANDWIDTH: DARI PALING LAMBAT KE PALING CEPAT
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Berikut adalah perbandingan kecepatan (bandwidth) berbagai jenis bus
+dan koneksi di komputer, dari yang paling lambat ke paling cepat:
+
+  ┌────────────────────┬───────────────┬──────────────────────────────┐
+  │ Koneksi            │ Bandwidth     │ Digunakan untuk              │
+  ├────────────────────┼───────────────┼──────────────────────────────┤
+  │ PS/2               │ ~7 KB/s      │ Keyboard/mouse lama          │
+  │ Serial (COM)       │ ~1 KB/s      │ Modem, mouse lama            │
+  │ Parallel (LPT)     │ ~150 KB/s    │ Printer lama                 │
+  │ USB 1.1            │ ~1.5 MB/s    │ Perangkat sangat lambat      │
+  │ USB 2.0            │ ~60 MB/s     │ Flash drive, keyboard, mouse │
+  │ SATA III           │ ~600 MB/s    │ HDD, SSD SATA                │
+  │ USB 3.0            │ ~625 MB/s    │ SSD eksternal, HDD eksternal │
+  │ PCIe 3.0 x1       │ ~1 GB/s      │ NIC, sound card              │
+  │ PCIe 3.0 x4       │ ~4 GB/s      │ SSD NVMe                     │
+  │ PCIe 3.0 x8       │ ~8 GB/s      │ Kartu jaringan server        │
+  │ PCIe 3.0 x16      │ ~16 GB/s     │ VGA/GPU                      │
+  │ PCIe 4.0 x16      │ ~32 GB/s     │ VGA/GPU generasi baru        │
+  │ DDR4 RAM           │ ~25 GB/s     │ Memori utama                 │
+  │ DDR5 RAM           │ ~50 GB/s     │ Memori utama generasi baru   │
+  └────────────────────┴───────────────┴──────────────────────────────┘
+
+
+HIERARKI KECEPATAN (DARI TERCEPAT KE TERLAMBAT):
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  CPU Internal Register  -->  Pikodetik  (SUPER CEPAT, di dalam CPU)
+         |
+  Cache L1              -->  ~1 ns      (di dalam inti CPU)
+         |
+  Cache L2              -->  ~3-10 ns   (dekat inti CPU)
+         |
+  Cache L3              -->  ~10-30 ns  (dalam chip CPU, antar inti)
+         |
+  RAM (DDR4/DDR5)       -->  ~50-100 ns (di luar CPU, di motherboard)
+         |
+  GPU via PCIe x16      -->  ~microdetik (melalui bus PCIe)
+         |
+  SSD NVMe via PCIe x4  -->  ~microdetik (melalui bus PCIe)
+         |
+  SSD SATA              -->  ~0.1 ms    (melalui SATA)
+         |
+  HDD                   -->  ~5-10 ms   (melalui SATA, mekanis)
+         |
+  USB 2.0               -->  ~ms range  (melalui USB)
+         |
+  Jaringan (LAN)        -->  ~0.1-1 ms  (melalui NIC + kabel)
+         |
+  PS/2                  -->  ~ms range  (sangat lambat)
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI HIERARKI KECEPATAN:                                │
+  │                                                              │
+  │  Register    = bicara langsung di telinga (instan)          │
+  │  Cache L1    = berteriak dari sebelah meja (sangat cepat)   │
+  │  Cache L2    = telepon lokal (cepat)                        │
+  │  Cache L3    = telepon antar-kota (lumayan cepat)           │
+  │  RAM         = kirim email (harus tunggu bentar)            │
+  │  PCIe x16    = kirim paket kilat (1-2 hari)                 │
+  │  SSD SATA    = kirim paket reguler (3-5 hari)               │
+  │  HDD         = kirim paket ekonomi (1-2 minggu)             │
+  │  USB 2.0     = kirim surat biasa (1-2 minggu)              │
+  │  Jaringan    = kirim surat internasional (bisa lama)        │
+  │  PS/2        = kirim merpati pos (sangat lambat tapi pasti)│
+  │                                                              │
+  │  Semakin cepat = semakin mahal = semakin sedikit kapasitas  │
+  │  Semakin lambat = semakin murah = semakin banyak kapasitas  │
+  └──────────────────────────────────────────────────────────────┘
+
+
+2.10 HIERARKI MEMORI: RANGKUMAN
+---------------------------------
+
+Sekarang kita sudah mengenal semua komponen dan jalur datanya. Mari kita
+rangkum seluruh hierarki memori komputer dalam satu tabel yang lengkap,
+termasuk komponen-komponen yang baru kita pelajari:
+
+  ┌──────────────┬──────────────┬─────────────────┬───────────┬──────────────┐
+  │ Komponen     │ Kecepatan    │ Ukuran Tipikal  │ Volatile? │ Koneksi ke   │
+  │              │ (waktu akses)│                 │           │ CPU          │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ Register     │ Pikodetik    │ ~1 KB           │ Ya        │ Langsung     │
+  │              │              │                 │           │ (dalam CPU)  │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ Cache L1     │ ~1 ns       │ 32-64 KB/inti   │ Ya        │ Langsung     │
+  │              │              │                 │           │ (dalam CPU)  │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ Cache L2     │ ~3-10 ns    │ 256 KB-1 MB/inti│ Ya        │ Langsung     │
+  │              │              │                 │           │ (dalam CPU)  │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ Cache L3     │ ~10-30 ns   │ 2-64 MB         │ Ya        │ Langsung     │
+  │              │              │                 │           │ (dalam CPU)  │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ RAM (DRAM)   │ ~50-100 ns  │ 4-64 GB         │ Ya        │ Langsung     │
+  │              │              │                 │           │ (memory ctrl)│
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ GPU VRAM     │ ~microdetik │ 2-24 GB         │ Ya        │ PCIe x16     │
+  │ (GDDR6)      │              │                 │           │              │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ NIC Buffer   │ ~microdetik │ ~1 MB           │ Ya        │ PCIe x1/x4   │
+  │              │              │                 │           │              │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ SSD NVMe     │ ~0.01-0.1 ms│ 256 GB-4 TB    │ Tidak     │ PCIe x4      │
+  │              │              │                 │           │              │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ SSD SATA     │ ~0.1 ms     │ 128 GB-4 TB    │ Tidak     │ SATA via PCH │
+  ├──────────────┼──────────────┼─────────────────┼───────────┼──────────────┤
+  │ HDD          │ ~5-10 ms    │ 1-20 TB         │ Tidak     │ SATA via PCH │
+  └──────────────┴──────────────┴─────────────────┴───────────┴──────────────┘
+
+  Semakin cepat --> semakin kecil --> semakin mahal --> semakin dekat ke CPU
+  Semakin lambat --> semakin besar --> semakin murah --> semakin jauh dari CPU
+
+Perhatikan bahwa GPU VRAM dan NIC Buffer juga masuk dalam hierarki ini.
+GPU VRAM adalah memori khusus yang sangat cepat yang ada di dalam kartu
+grafis — kecepatannya mendekati RAM karena harus melayani jutaan pixel
+per detik. NIC Buffer jauh lebih kecil karena NIC hanya butuh menampung
+data sementara sebelum dikirim ke jaringan atau RAM.
+
+
+RINGKASAN BAB 2
+-----------------
+
+Di bab ini, kita telah mengenal semua komponen utama komputer dan jalur
+data yang menghubungkannya. Berikut adalah poin-poin terpenting:
+
+1. CPU ADALAH OTAK KOMPUTER. Di dalamnya ada ALU (kalkulator), CU
+   (dirigen), dan Register (meja kerja super cepat). CPU bekerja dengan
+   siklus Fetch-Decode-Execute yang berlangsung milyaran kali per detik.
+   Saat memproses nama "ADI", CU mengirim alamat ke RAM, RAM mengirim
+   data 01000001 ke CPU, CPU menyimpan di register, dan ALU bisa
+   membandingkan atau memproses data tersebut.
+
+2. CHIPSET ADALAH PERSIMPANGAN JALAN. CPU TIDAK langsung terhubung ke
+   semua perangkat. Chipset menjadi hub yang menghubungkan CPU dengan
+   semua perangkat I/O. Arsitektur lama memakai Northbridge + Southbridge;
+   arsitektur modern mengintegrasikan Northbridge ke dalam CPU sehingga
+   CPU langsung terhubung ke RAM dan GPU.
+
+3. SEMUA PERANGKAT BERKOMUNIKASI MELALUI BUS (JALAN RAYA DATA).
+   Bus berbeda-beda kecepatannya sesuai kebutuhan perangkat.
+
+4. JALUR TERCEPAT: CPU <-> RAM (langsung, ~25 GB/s) dan CPU <-> GPU
+   (via PCIe x16, ~16 GB/s). Ini karena RAM dan GPU butuh bandwidth
+   sangat besar — RAM menyediakan data untuk CPU, dan GPU mengolah
+   jutaan pixel per detik.
+
+5. JALUR SEDANG: CPU <-> SSD (via SATA ~600 MB/s atau NVMe ~7 GB/s),
+   CPU <-> NIC (via PCIe x1 ~1 GB/s). Perangkat ini butuh kecepatan
+   menengah — tidak secepat RAM, tapi tidak seleluasa USB.
+
+6. JALUR LAMBAT: CPU <-> USB (via chipset, ~60 MB/s untuk USB 2.0),
+   CPU <-> PS/2 (via chipset, ~7 KB/s). Perangkat ini butuh bandwidth
+   kecil — keyboard dan mouse mengirim sangat sedikit data.
+
+7. SEMUA PERANGKAT MENGGUNAKAN SINYAL YANG SAMA: PULSA 0 DAN 1.
+   Entah itu di RAM (muatan kapasitor), di kabel SATA (voltase), di
+   PCIe (diferensial sinyal), atau di kabel Ethernet (pulsa listrik) —
+   semuanya pada akhirnya adalah representasi dari angka biner 0 dan 1.
+   Yang berbeda hanya bentuk FISIK sinyalnya, tapi MAKNANYA sama.
+
+8. DMA MEMUNGKINKAN PERANGKAT MENGAKSES RAM TANPA MELALUI CPU.
+   NIC, SSD controller, dan perangkat lain bisa membaca dan menulis
+   RAM secara langsung menggunakan DMA. Ini membebaskan CPU untuk
+   mengerjakan tugas lain sementara transfer data berlangsung.
+
+9. NAMA "ADI" BERJALAN MELALUI SELURUH SISTEM:
+   Keyboard -> USB -> Chipset -> CPU -> RAM
+   Dari RAM, data "ADI" bisa pergi ke:
+   - GPU (untuk ditampilkan di monitor)
+   - SSD (untuk disimpan permanen)
+   - NIC (untuk dikirim ke komputer lain melalui jaringan)
+   - Sound card (untuk dijadikan suara, misalnya text-to-speech)
+
+
+JEMBATAN KE BAB 3
+-------------------
+
+Sekarang kita sudah mengenal semua komponen komputer dan jalur data yang
+menghubungkannya. Kita tahu bahwa CPU bisa menjumlahkan, membandingkan,
+dan memindahkan data. Kita tahu bahwa nama "ADI" disimpan sebagai angka
+65, 68, 73 di RAM, dan CPU menggunakan register untuk memproses angka-
+angka itu. Kita tahu bahwa data berjalan melalui bus — dari keyboard
+ke CPU, dari CPU ke RAM, dari RAM ke GPU, dari SSD ke CPU.
+
+Tapi BAGAIMANA CARANYA kita menyuruh CPU melakukan semua itu? Kalau CPU
+hanya mengerti bahasa mesin (0 dan 1), bagaimana kita bisa "berbicara"
+dengannya? Bagaimana kita bisa menyuruhnya: "Bandingkan huruf pertama
+dari nama ADI dengan huruf A" atau "Cari nama ADI dalam daftar 1000
+nama"? Kalau CPU hanya bisa menjumlahkan dan membandingkan, bagaimana
+kita bisa menyelesaikan masalah yang kelihatannya TIDAK ada hubungannya
+dengan matematika — seperti mengurutkan daftar nama, mencari kata dalam
+dokumen, atau mengenkripsi pesan rahasia?
+
+Jawabannya: melalui MATEMATIKA dan LOGIKA. Setiap masalah — bahkan
+masalah yang sepenuhnya non-matematika — bisa diurai menjadi langkah-
+langkah logis yang pada akhirnya berupa operasi matematika sederhana:
+tambah, kurang, bandingkan, dan pindahkan. Di Bab 3, kita akan belajar
+bagaimana mengurai MASALAH APA PUN — bahkan masalah yang kelihatannya
+tidak ada hubungannya dengan matematika — menjadi algoritma matematis
+yang bisa dijalankan oleh CPU. Kita akan melihat bagaimana mencari
+nama "ADI" dalam daftar 1000 nama siswa menggunakan algoritma pencarian,
+dan bagaimana operasi Boolean AND, OR, NOT menjadi fondasi dari setiap
+keputusan yang dibuat oleh CPU.
+
+
+LATIHAN SOAL BAB 2
+---------------------
+
+SOAL DARI VERSI LAMA (DIPERTAHANKAN):
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+1. Sebutkan bagian-bagian utama CPU (ALU, CU, Register) dan jelaskan
+   fungsi masing-masing dengan kata-kata sendiri! Mengapa CPU tidak
+   bisa hanya terdiri dari ALU saja tanpa CU?
+
+2. Jelaskan siklus Fetch-Decode-Execute menggunakan analogi yang BERBEDA
+   dari analogi koki/resep di atas. (Petunjuk: kamu bisa menggunakan
+   analogi pos, pabrik, perpustakaan, atau apapun!)
+
+3. Apa perbedaan antara RAM dan HDD dari segi:
+   a) Kecepatan akses
+   b) Volatilitas (apakah data hilang saat komputer mati)
+   c) Kapasitas tipikal
+   d) Teknologi penyimpanan (bagaimana data disimpan secara fisik)
+
+4. Mengapa cache dibuat berlapis (L1, L2, L3)? Mengapa tidak hanya
+   satu level cache yang besar?
+
+5. Jika address bus memiliki lebar 32 bit, berapa maksimum memori yang
+   bisa dialamati? Jika lebar address bus ditingkatkan ke 36 bit,
+   berapa maksimum memori yang bisa dialamati?
+
+6. TANTANGAN: Urutkan dari yang TERCEPAT ke TERLAMBAT:
+   Cache L1, RAM, Register, SSD NVMe, HDD, Cache L3, Cache L2,
+   GPU VRAM, NIC Buffer
+
+7. TANTANGAN: Sebuah prosesor 3 GHz melakukan siklus fetch-decode-execute.
+   Berapa siklus yang bisa dilakukan dalam 1 detik? Berapa siklus yang
+   terjadi selama kamu mengedipkan mata (sekitar 300 ms)?
+
+
+SOAL BARU:
+~~~~~~~~~~~
+
+8. Jelaskan MENGAPA VGA terhubung via PCIe x16 sementara keyboard
+   terhubung via USB! Apa yang terjadi kalau VGA dipasang di USB?
+   (Petunjuk: hitung berapa data yang harus ditransfer per detik untuk
+   monitor Full HD 60fps, dan bandingkan dengan bandwidth USB 2.0)
+
+9. Gambarkan jalur data yang dilalui saat kamu:
+   a) Mengetik huruf 'A' sampai muncul di layar monitor
+   b) Menyimpan dokumen ke SSD
+   c) Mengirim pesan "ADI" via jaringan ke komputer lain
+   (Petunjuk: sebutkan setiap komponen dan bus yang dilalui)
+
+10. Apa itu DMA (Direct Memory Access) dan mengapa itu penting?
+    Berikan contoh konkret bagaimana DMA membuat komputer lebih efisien!
+    (Petunjuk: bandingkan apa yang terjadi dengan dan tanpa DMA saat
+    NIC menerima file besar dari jaringan)
+
+11. TANTANGAN: Kenapa RAM lebih cepat dari SSD padahal keduanya
+    menyimpan data? Apa perbedaan FISIKnya yang membuat RAM bisa
+    diakses dalam nanodetik sementara SSD butuh microdetik?
+    (Petunjuk: pikirkan tentang bagaimana data diakses — apakah ada
+    bagian mekanis? Apakah ada controller yang harus mencari lokasi
+    data? Apakah sel-sel memori diakses secara random atau sequential?)
+
+12. TANTANGAN: Seorang programmer menulis kode untuk mengolah gambar.
+    Mungkinkah ia menggunakan GPU? Mengapa GPU lebih cocok dari CPU
+    untuk tugas ini? Jelaskan menggunakan analogi profesor vs siswa SD!
+    (Petunjuk: pikirkan tentang jumlah core dan jenis tugas yang cocok
+    untuk paralel processing vs sequential processing)

@@ -1,0 +1,1440 @@
+================================================================================
+              BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+================================================================================
+
+    Panduan Lengkap dari Dasar-Dasar Komputer hingga Pemrograman C Profesional
+                    Untuk Pelajar dan Pemula Semangat Belajar
+
+================================================================================
+BAGIAN I: MEMAHAMI CARA KERJA KOMPUTER
+================================================================================
+
+
+================================================================================
+BAB 1: DARI LISTRIK MENJADI DATA
+================================================================================
+
+    "Semua yang kamu lihat di layar komputer -- teks, gambar, video, game --
+     pada dasarnya hanyalah pola-pola dari dua keadaan: ADA listrik dan
+     TIDAK ADA listrik. Dari dua hal sesederhana itu, manusia membangun
+     seluruh dunia digital."
+
+--------------------------------------------------------------------------------
+
+BENANG MERAH: PERJALANAN SEBUAH NAMA -- ADI
+=============================================
+
+Bayangkan kamu menulis nama "ADI" di komputer. Tiga huruf sederhana.
+Tiga huruf yang mungkin kamu tulis puluhan kali sehari tanpa berpikir
+panjang. Tapi pernahkah kamu bertanya-tanya: bagaimana huruf-huruf itu
+bisa "hidup" di dalam mesin? Bagaimana bisa sesuatu yang kamu ketik di
+keyboard berubah menjadi bentuk huruf yang kamu lihat di layar monitor?
+Apa yang SEBENARNYA terjadi di dalam kabel-kabel, chip-chip, dan
+sirkuit-sirkuit yang tersembunyi di balik casing komputer?
+
+Nama "ADI" terdiri dari tiga huruf: A, D, dan I. Tiga huruf biasa.
+Tapi di dalam komputer, ketiga huruf ini harus berubah menjadi sesuatu
+yang sama sekali berbeda -- menjadi pola-pola listrik, menjadi angka-
+angka, menjadi alamat-alamat di memori. Perjalanan nama "ADI" dari
+jari-jarimu yang mengetik hingga menjadi cahaya di layar monitor adalah
+perjalanan yang luar biasa, dan itulah yang akan kita ikuti sepanjang
+empat bab pertama buku ini.
+
+Bab ini (Bab 1) akan membahas bagaimana huruf A, D, dan I berubah
+dari bentuk fisik menjadi data digital -- menjadi pola 0 dan 1 yang
+bisa disimpan dan diproses oleh mesin. Bab 2 akan memetakan seluruh
+"jalan raya" yang dilalui nama "ADI" di dalam komputer: dari keyboard,
+melalui CPU, masuk ke RAM, lalu ke monitor. Bab 3 akan menunjukkan
+bagaimana komputer MENCARI nama "ADI" di antara ribuan nama lain --
+sebuah masalah yang ternyata bisa diselesaikan dengan algoritma
+matematika yang cerdas. Dan Bab 4 akan membongkar apa yang terjadi
+ketika kamu menulis kode `char nama[] = "ADI";` dalam bahasa C --
+bagaimana tiga huruf itu dikompilasi, disimpan di memori, dan
+akhirnya menjadi program yang berjalan.
+
+Jadi, ikutilah perjalanan ini dari awal. Kita mulai dari yang paling
+dasar: dari listrik.
+
+
+================================================================================
+1.1 ARUS LISTRIK DAN SINYAL DIGITAL
+================================================================================
+
+Pernahkah kamu bertanya-tanya, bagaimana komputer bisa menampilkan teks,
+gambar, video, dan game di layarmu? Jawabannya mungkin mengejutkan: semua
+itu dimulai dari sesuatu yang sangat sederhana, yaitu arus listrik.
+Komputer bukanlah mesin ajaib yang bisa membaca pikiran atau memahami
+bahasa manusia secara langsung. Komputer adalah mesin listrik yang
+sangat rumit, dan semua "keajaiban" yang kamu lihat di layar berawal
+dari on-off-on-off listrik yang sangat cepat.
+
+Bayangkan kamu di rumah. Di dinding ada saklar lampu. Kalau kamu tekan
+saklar ke posisi ON, lampu menyala. Kalau kamu tekan ke OFF, lampu mati.
+Hanya dua keadaan: menyala atau mati. Tidak ada "setengah menyala" atau
+"hampir mati". Saklar itu hanya punya dua pilihan, dan itu justru
+membuatnya sangat andal. Kamu tidak pernah ragu apakah lampu menyala
+atau mati -- keadaannya selalu jelas.
+
+Nah, di dalam komputer, ada milyaran "saklar" seperti itu. Namanya
+TRANSISTOR.
+
+
+APA ITU TRANSISTOR?
+~~~~~~~~~~~~~~~~~~~~
+
+Transistor adalah komponen elektronik seukuran butiran pasir yang bisa
+berfungsi sebagai saklar elektronik. Seperti saklar lampu di rumahmu,
+transistor juga hanya punya dua keadaan:
+
+  - ON  = listrik mengalir
+  - OFF = listrik tidak mengalir
+
+Tapi bedanya dengan saklar rumah, transistor ini SANGAT kecil dan SANGAT
+cepat. Sebuah prosesor modern seperti Intel Core i7 memiliki sekitar
+3-4 MILYAR transistor di dalam sebuah chip yang ukurannya hanya sekitar
+2x2 cm! Dan masing-masing transistor ini bisa diatur ON atau OFF
+jutaan kali per detik. Bayangkan: 4 milyar saklar kecil, masing-masing
+bisa berkedip ON-OFF sejuta kali per detik. Itulah "otak" komputermu.
+
+Sebelum transistor ada, komputer menggunakan TABUNG VAKUM (vacuum tube)
+yang berukuran sebesar bola lampu. Komputer ENIAC (1945) misalnya,
+menggunakan 17.468 tabung vakum, beratnya 30 ton, dan butuh daya listrik
+150 kilowatt -- cukup untuk menyalakan sekitar 1.500 rumah! Tabung vakum
+ini cepat panas, sering rusak, dan mahal. Lalu pada tahun 1947, tiga
+ilmuwan di Bell Labs (John Bardeen, Walter Brattain, dan William
+Shockley) menemukan transistor, dan dunia berubah selamanya. Komputer
+yang dulu memenuhi satu ruangan kini bisa masuk ke dalam saku celanamu.
+
+  Perbandingan:
+  ┌─────────────┬──────────────────────┬──────────────────────┐
+  │             │ Tabung Vakum         │ Transistor           │
+  ├─────────────┼──────────────────────┼──────────────────────┤
+  │ Ukuran      │ Seukuran bola lampu  │ Seukuran butir pasir │
+  │ Daya        │ Sangat besar         │ Sangat hemat         │
+  │ Kecepatan   │ Lambat               │ Jutaan x lebih cepat │
+  │ Daya tahan  │ Cepat rusak          │ Tahan puluhan tahun  │
+  └─────────────┴──────────────────────┴──────────────────────┘
+
+
+DARI SAKLAR KE ANGKA: MENGAPA HANYA 0 DAN 1?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang pertanyaannya: kenapa komputer hanya pakai dua keadaan (ON dan
+OFF)? Kenapa tidak pakai 10 keadaan supaya bisa langsung merepresentasi-
+kan angka 0 sampai 9? Bukankah itu lebih "alami" karena kita manusia
+pakai sistem desimal (basis 10)? Pertanyaan ini sangat bagus, dan
+jawabannya ada di FISIKA.
+
+Mari kita uraikan masalahnya langkah demi langkah menggunakan pipeline
+kita:
+
+MASALAH: Bagaimana cara merepresentasikan angka secara elektronik?
+
+ALGORITMA FISIKA:
+Langkah 1: Kita perlu sinyal listrik yang merepresentasikan angka.
+Langkah 2: Kita bisa menggunakan TINGKAT VOLTASE (tekanan listrik)
+           untuk merepresentasikan angka yang berbeda.
+Langkah 3: Semakin banyak tingkat voltase yang kita pakai, semakin
+           sedikit komponen yang kita butuhkan, TAPI semakin rentan
+           terhadap gangguan.
+Langkah 4: Kita perlu mencari keseimbangan antara jumlah tingkat dan
+           keandalan.
+
+IMPLEMENTASI:
+
+Kalau kita pakai 10 tingkat voltase (untuk angka 0-9):
+  0V = angka 0,  0.5V = angka 1,  1.0V = angka 2, ... 4.5V = angka 9
+
+Masalahnya: Listrik itu "berisik" (ada noise/gangguan). Voltase bisa
+naik-turun sedikit karena suhu, interferensi, dan faktor lain. Misalnya,
+sinyal yang seharusnya 2.0V bisa terbaca sebagai 1.8V atau 2.2V. Kalau
+jarak antar tingkat hanya 0.5V, gangguan 0.2V sudah bisa membuat angka
+2 terbaca sebagai angka 1 atau angka 3! Bayangkan betapa seringnya
+komputer akan membuat kesalahan jika menggunakan sistem seperti ini.
+
+TAPI kalau kita pakai hanya 2 tingkat voltase:
+  - Voltase RENDAH (sekitar 0V)    = logika 0 = OFF
+  - Voltase TINGGI (sekitar 3.3V atau 5V) = logika 1 = ON
+
+Jarak antara 0V dan 5V adalah 5V -- sangat lebar! Gangguan kecil 0.2V
+atau bahkan 1V tidak akan membuat 0 terbaca sebagai 1 atau sebaliknya.
+Sistem menjadi SANGAT andal. Inilah kunci mengapa komputer menggunakan
+sistem biner: bukan karena sistem biner lebih "pintar", tapi karena
+sistem biner lebih TAHAN GANGGUAN secara fisik.
+
+KESIMPULAN (jadi fungsi/aturan):
+  - Jika voltase < 1.5V -> baca sebagai 0
+  - Jika voltase > 3.5V -> baca sebagai 1
+  - Daerah 1.5V - 3.5V -> "zona terlarang" (tidak boleh ada sinyal
+    di sini, kalau ada berarti ada masalah pada sirkuit)
+
+Itulah mengapa komputer menggunakan SISTEM BINER (basis 2): karena
+secara fisika, dua keadaan adalah yang paling andal untuk merepresentasi-
+kan data dalam sirkuit elektronik.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                     │
+  │                                                              │
+  │  Bayangkan kamu ingin mengirim pesan ke temanmu dari jauh    │
+  │  menggunakan senter.                                         │
+  │                                                              │
+  │  Cara 1 (10 tingkat kecerahan):                             │
+  │    Kamu mengatur kecerahan senter dari 1 (paling redup)     │
+  │    sampai 10 (paling terang). Setiap tingkat = 1 angka.     │
+  │    Masalah: dari jauh, temanmu sulit membedakan apakah      │
+  │    itu kecerahan 6 atau 7. Terlalu mirip!                   │
+  │                                                              │
+  │  Cara 2 (2 keadaan saja):                                   │
+  │    Senter nyala = 1, senter mati = 0.                       │
+  │    Temanmu TIDAK MUNGKIN salah membaca.                     │
+  │    Nyala atau mati, sangat jelas!                            │
+  │                                                              │
+  │  Komputer memilih Cara 2 karena sama: lebih aman,           │
+  │  lebih jelas, tidak mudah salah baca.                       │
+  └──────────────────────────────────────────────────────────────┘
+
+
+SINYAL ANALOG VS SINYAL DIGITAL
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang kita perlu memahami dua jenis sinyal yang ada di dunia ini.
+Pemahaman ini penting karena komputer hidup di dunia digital, tapi
+dunia kita mayoritas analog. Keduanya perlu "bertemu" agar komputer
+bisa berinteraksi dengan kita.
+
+SINYAL ANALOG adalah sinyal yang bernilai KONTINU -- artinya nilainya
+bisa berada di mana saja dalam suatu rentang, tanpa jeda. Contoh:
+
+  - Suara yang kita dengar: gelombang suara naik turun secara halus
+  - Cahaya matahari: intensitasnya bisa bernilai apa saja
+  - Suhu udara: bisa 25 derajat, 25.1 derajat, 25.13 derajat,
+    dan seterusnya tanpa batas
+
+SINYAL DIGITAL adalah sinyal yang bernilai DISKRET -- artinya nilainya
+hanya ada di titik-titik tertentu. Dalam konteks komputer, sinyal
+digital hanya memiliki dua kemungkinan: 0 atau 1. Tidak ada nilai di
+antaranya. Tidak ada 0.5 atau 0.3. Hanya 0 atau 1, hitam atau putih,
+mati atau nyala.
+
+  Analogi:
+  - Analog = gelas yang terisi air secara bertahap. Bisa terisi 1 ml,
+    1.5 ml, 1.53 ml, 1.537 ml -- nilainya bisa sesedikit apa pun.
+  - Digital = tangga. Kamu bisa berdiri di anak tangga 1, atau anak
+    tangga 2, tapi TIDAK bisa berdiri di antara dua anak tangga.
+
+MENGAPA DUNIA DIGITAL LEBIH BAIK UNTUK KOMPUTER?
+
+1. TAHAN GANGGUAN: Sinyal digital hanya punya dua keadaan yang jauh
+   terpisah. Sedikit noise tidak akan mengubah maknanya. Sinyal yang
+   seharusnya 5V dan terganggu menjadi 4.5V masih akan dibaca sebagai
+   1, karena masih di atas ambang batas 3.5V.
+
+2. BISA DISALIN SEMPURNA: Kalau kamu menyalin sinyal analog, setiap
+   salinan sedikit lebih buruk dari aslinya (seperti fotokopi dari
+   fotokopi -- makin lama makin buram). Tapi sinyal digital bisa
+   disalin berjuta-juta kali tanpa berubah sedikit pun, karena yang
+   disalin hanyalah pola 0 dan 1. Salinan ke-1.000.000 sama persis
+   dengan aslinya.
+
+3. MUDAH DIPROSES MATEMATIS: Operasi pada bilangan biner (0 dan 1)
+   jauh lebih sederhana daripada operasi pada sinyal kontinu. Gerbang
+   logika sederhana (AND, OR, NOT) cukup untuk memproses semua data
+   digital.
+
+4. PENYIMPANAN EFISIEN: Data digital bisa dikompresi, dienkripsi, dan
+   disimpan dalam format yang konsisten tanpa pernah "memudar" seiring
+   waktu.
+
+Berikut contoh sinyal digital dan analog di berbagai perangkat yang
+mungkin kamu gunakan setiap hari:
+
+  - KEYBOARD: Mengirim sinyal DIGITAL ke komputer. Setiap kali kamu
+    menekan tombol, keyboard mengirim pulsa listrik yang merepresentasi-
+    kan kode angka (bukan sinyal analog). Tombol 'A' selalu mengirim
+    pola yang sama: 01000001.
+
+  - MONITOR/VGA: Menerima sinyal DIGITAL dari komputer. Kartu grafis
+    (GPU) mengirim data pixel dalam bentuk pulsa digital ke monitor
+    melalui kabel HDMI atau DisplayPort. Monitor lalu mengubah angka-
+    angka itu menjadi cahaya di layar.
+
+  - SOUND CARD: Mengubah sinyal DIGITAL menjadi ANALOG untuk speaker.
+    Di dalam sound card ada chip DAC (Digital-to-Analog Converter) yang
+    mengubah angka-angka digital menjadi gelombang listrik analog yang
+    kemudian diteruskan ke speaker. Sebaliknya, saat kamu merekam suara,
+    mikrofon mengirim sinyal analog ke sound card, lalu chip ADC
+    (Analog-to-Digital Converter) mengubahnya menjadi data digital.
+
+  - MOUSE OPTIK: Sensor kamera di dalam mouse menangkap gambar
+    permukaan meja (analog), lalu chip di dalam mouse menghitung
+    pergeserannya dan mengirim hasilnya sebagai sinyal DIGITAL ke
+    komputer melalui kabel USB.
+
+
+PIPA PENGHUBUNG: DARI ANALOG KE DIGITAL
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Tapi tunggu dulu -- dunia nyata itu ANALOG! Suara kita analog, cahaya
+analog, suhu analog. Bagaimana komputer yang digital bisa berurusan
+dengan dunia yang analog? Ini adalah pertanyaan krusial, karena tanpa
+jawabannya, komputer tidak akan pernah bisa mendengar suara kita,
+melihat gambar yang kita ambil, atau mengukur suhu ruangan.
+
+Jawabannya: melalui proses yang disebut ADC (Analog-to-Digital
+Conversion) dan DAC (Digital-to-Analog Conversion). Dua proses inilah
+yang menjadi jembatan antara dunia analog dan dunia digital.
+
+ADC (Analog ke Digital):
+  1. Ukur sinyal analog pada waktu-waktu tertentu (sampling)
+  2. Bulatkan nilai pengukuran ke angka terdekat (kuantisasi)
+  3. Ubah angka tersebut menjadi deretan bit 0 dan 1 (encoding)
+
+Contoh: Saat kamu merekam suara dengan handphone:
+  - Mikrofon menangkap gelombang suara (analog)
+  - Chip ADC mengubah gelombang itu menjadi deretan angka digital
+  - Angka-angka itu disimpan di memori sebagai pola bit 0 dan 1
+
+DAC (Digital ke Analog):
+  - Proses sebaliknya. Saat kamu mendengarkan musik:
+  - Deretan bit di memori dikirim ke chip DAC
+  - DAC mengubahnya kembali menjadi gelombang listrik analog
+  - Speaker mengubah gelombang listrik menjadi suara
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  RANGKAIAN KOMPLETE: DARI DUNIA NYATA KE KOMPUTER           │
+  │                                                              │
+  │  Suara kamu (analog)                                         │
+  │       |                                                      │
+  │       v                                                      │
+  │  Mikrofon (mengubah suara jadi listrik analog)               │
+  │       |                                                      │
+  │       v                                                      │
+  │  ADC (mengubah listrik analog jadi angka digital 0/1)        │
+  │       |                                                      │
+  │       v                                                      │
+  │  KOMPUTER memproses (semua dalam bentuk 0 dan 1)             │
+  │       |                                                      │
+  │       v                                                      │
+  │  DAC (mengubah angka digital jadi listrik analog)            │
+  │       |                                                      │
+  │       v                                                      │
+  │  Speaker (mengubah listrik analog jadi suara)                │
+  │       |                                                      │
+  │       v                                                      │
+  │  Telinga kamu mendengar (analog lagi!)                       │
+  └──────────────────────────────────────────────────────────────┘
+
+BENANG MERAH -- KAITAN DENGAN NAMA "ADI":
+Saat kamu mengetik huruf 'A' di keyboard, keyboard TIDAK mengirim
+sinyal analog. Keyboard langsung mengirim SINYAL DIGITAL ke komputer.
+Di dalam keyboard ada sirkuit yang mendeteksi tombol mana yang ditekan,
+lalu menghasilkan kode angka digital yang merepresentasikan huruf
+tersebut. Jadi untuk input teks seperti nama "ADI", proses ADC tidak
+diperlukan -- data sudah digital sejak awal! Tapi kalau kamu MENYANYIKAN
+nama "ADI" ke mikrofon, barulah ADC diperlukan untuk mengubah gelombang
+suara analog menjadi data digital.
+
+
+APA YANG TERJADI DI LEVEL MESIN
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang mari kita tengok lebih dalam -- ke level yang paling dasar,
+yaitu apa yang SEBENARNYA mengalir di dalam kabel-kabel komputer.
+
+Sinyal listrik di kabel USB, kabel PCIe, kabel SATA, atau kabel
+apapun di dalam komputer sebenarnya adalah PULSA VOLTASE TINGGI-RENDA.
+Tidak ada "sihir" di dalamnya. Tidak ada sinyal khusus untuk keyboard,
+sinyal khusus untuk monitor, atau sinyal khusus untuk hard disk. SEMUA
+perangkat mengirim dan menerima sinyal yang SAMA: pulsa 0 dan 1.
+
+Kamu mungkin berpikir: "Tapi keyboard dan VGA pasti mengirim sinyal
+yang berbeda kan? Keyboard mengirim huruf, VGA mengirim gambar!"
+Benar, DATAnya berbeda. Tapi SINYALNYA sama. Perbedaannya BUKAN pada
+sinyal listriknya, melainkan pada INTERPRETASI data oleh perangkat
+penerima.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: SURAT DALAM BAHASA YANG SAMA                       │
+  │                                                              │
+  │  Bayangkan semua perangkat komputer adalah orang yang         │
+  │  mengirim surat. Semua orang menulis surat dalam bahasa      │
+  │  Indonesia (ini ibarat sinyal digital 0 dan 1). Tapi ISINYA  │
+  │  berbeda:                                                    │
+  │                                                              │
+  │  - Keyboard mengirim surat berisi: "Tombol A ditekan"        │
+  │  - VGA mengirim surat berisi: "Pixel di posisi (100,200)    │
+  │    berwarna merah"                                           │
+  │  - Hard disk mengirim surat berisi: "Data di sektor 500     │
+  │    adalah 01000001"                                          │
+  │                                                              │
+  │  Bahasa suratnya SAMA (Indonesia / sinyal digital), tapi     │
+  │  maknanya berbeda tergantung SIAPA yang membaca dan APA      │
+  │  yang diminta. Komputer tahu mana surat dari keyboard,       │
+  │  mana dari VGA, karena ada ATURAN KOMUNIKASI (protokol)      │
+  │  yang sudah disepakati.                                      │
+  └──────────────────────────────────────────────────────────────┘
+
+Jadi, ingatlah prinsip penting ini: DI DALAM KABEL KOMPUTER, SEMUA
+ADALAH PULSA 0 DAN 1. Tidak ada kekecualian. Keyboard mengirim pulsa
+0 dan 1. VGA mengirim pulsa 0 dan 1. Hard disk mengirim pulsa 0 dan 1.
+Sound card mengirim dan menerima pulsa 0 dan 1. Perbedaan "data huruf"
+vs "data gambar" vs "data suara" hanyalah soal INTERPRETASI, bukan
+soal jenis sinyal.
+
+
+================================================================================
+1.2 DARI BIT MENJADI BYTE, WORD, DAN DWORD
+================================================================================
+
+Pada bagian sebelumnya, kita sudah memahami bahwa komputer hanya
+mengenal dua keadaan: 0 dan 1. Satu keadaan ini kita sebut BIT.
+Tapi satu bit saja tidak cukup untuk merepresentasikan data yang
+berguna. Dengan hanya 1 bit, kamu hanya bisa merepresentasikan dua
+hal: ya atau tidak, on atau off, 0 atau 1. Itu saja. Kamu tidak bisa
+merepresentasikan huruf, angka di atas 1, warna, atau apa pun yang
+lebih kompleks dari dua pilihan.
+
+Mari kita lihat bagaimana bit-bit ini dibangun menjadi satuan data
+yang lebih besar, dan bagaimana dari situ kita bisa merepresentasikan
+huruf-huruf seperti A, D, dan I.
+
+
+BIT: BATU BATA TERKECIL
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+BIT (singkatan dari Binary Digit) adalah satuan data terkecil dalam
+komputer. Satu bit hanya bisa bernilai 0 atau 1. Tidak ada nilai lain.
+Satu bit sesuai dengan keadaan satu transistor: ON (1) atau OFF (0).
+Satu bit sesuai dengan satu titik voltase di kabel: TINGGI (1) atau
+RENDAH (0). Seluruh dunia digital dibangun dari bata yang ini.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan bit seperti sebuah LAMPU SENTER.        │
+  │  Hanya bisa menyala (1) atau mati (0). Titik.              │
+  │  Dengan satu senter, kamu hanya bisa mengirim 2 pesan:     │
+  │  nyala = "ya", mati = "tidak".                              │
+  │                                                              │
+  │  Tapi kalau kamu punya 8 senter, kamu bisa membuat 256     │
+  │  pola berbeda! Itulah kekuatan menggabungkan bit-bit.       │
+  └──────────────────────────────────────────────────────────────┘
+
+Dengan 1 bit: 2 kemungkinan (0 dan 1)
+Dengan 2 bit: 4 kemungkinan (00, 01, 10, 11)
+Dengan 3 bit: 8 kemungkinan (000, 001, 010, 011, 100, 101, 110, 111)
+Dengan 4 bit: 16 kemungkinan
+Dengan n bit: 2^n kemungkinan
+
+RUMUS MATEMATIS: Jumlah kemungkinan = 2^n (di mana n = jumlah bit)
+
+MENGAPA RUMUS INI BERLAKU?
+
+Ini adalah kombinasi. Setiap bit punya 2 pilihan (0 atau 1). Kalau
+ada n bit, maka total kemungkinan adalah 2 x 2 x 2 x ... (n kali) =
+2^n. Rumus ini sangat penting dan akan muncul berulang-ulang sepanjang
+buku ini.
+
+Contoh konkret:
+  - 2 bit: setiap bit punya 2 pilihan -> 2 x 2 = 4 kemungkinan
+  - 8 bit: setiap bit punya 2 pilihan -> 2^8 = 256 kemungkinan
+  - 32 bit: -> 2^32 = 4.294.967.296 kemungkinan
+
+
+MASALAH -> ALGORITMA -> IMPLEMENTASI: CARA KOMPUTER MENYIMPAN HURUF
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Kita ingin merepresentasikan huruf-huruf alfabet dan angka
+         dalam komputer. Ada 26 huruf besar + 26 huruf kecil + 10
+         angka + tanda baca = sekitar 95 karakter. Berapa bit yang
+         kita butuhkan?
+
+ALGORITMA MATEMATIS:
+Langkah 1: Cari n terkecil sehingga 2^n >= 95
+Langkah 2: 2^6 = 64 (belum cukup, 64 < 95)
+Langkah 3: 2^7 = 128 (cukup! 128 >= 95)
+Langkah 4: Jadi kita butuh minimal 7 bit
+
+IMPLEMENTASI: Standar ASCII (American Standard Code for Information
+Interchange) menggunakan 7 bit untuk merepresentasikan 128 karakter
+(0-127). Namun karena komputer lebih suka bekerja dengan kelipatan
+8 (karena alasan desain sirkuit), maka ditambahkan 1 bit menjadi
+8 bit = 1 BYTE. Bit ke-8 awalnya digunakan sebagai parity bit
+(bit pengecekan kesalahan), tapi kemudian digunakan untuk memperluas
+tabel ASCII menjadi 256 karakter (Extended ASCII).
+
+Inilah asal-usul BYTE! Byte bukan satuan yang "dipilih secara acak".
+Byte berukuran 8 bit karena 8 bit cukup untuk menyimpan satu karakter
+ASCII, dan 8 adalah kelipatan 2 yang nyaman untuk desain sirkuit
+digital.
+
+
+NIBBLE (4 BIT)
+~~~~~~~~~~~~~~~
+
+Nibble adalah kelompok 4 bit.
+
+  - Dengan 4 bit: 2^4 = 16 kemungkinan (0 sampai 15)
+  - Nibble sering digunakan untuk merepresentasikan satu digit
+    heksadesimal (0 sampai F)
+  - Nama "nibble" (gigitan kecil) adalah permainan kata dari "byte"
+    (gigitan) -- kalau byte adalah gigitan besar, nibble adalah
+    gigitan kecil
+
+  Contoh nibble: 1010 = angka 10 desimal = digit A heksadesimal
+
+
+BYTE (8 BIT)
+~~~~~~~~~~~~~
+
+Byte adalah kelompok 8 bit. Ini adalah SATUAN DATA YANG PALING PENTING
+dalam komputasi. Hampir semua pengukuran kapasitas komputer menggunakan
+byte sebagai dasarnya.
+
+  - Dengan 8 bit: 2^8 = 256 kemungkinan (0 sampai 255)
+  - 1 byte = cukup untuk menyimpan 1 karakter ASCII
+  - 1 byte = cukup untuk menyimpan 1 angka dari 0 sampai 255
+  - 1 byte = cukup untuk menyimpan 1 pixel gambar hitam-putih
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan byte seperti sebuah RAK SURAT.          │
+  │  Rak ini punya 8 slot (8 bit), dan setiap slot bisa diisi   │
+  │  0 atau 1. Dengan 8 slot, kamu bisa menyusun 256 pola      │
+  │  berbeda. Setiap pola mewakili satu "surat" (data) yang     │
+  │  berbeda.                                                    │
+  │                                                              │
+  │  Misalnya pola 01000001 = huruf 'A'                         │
+  │  Misalnya pola 01000010 = huruf 'B'                         │
+  │  Misalnya pola 00110001 = angka '1'                         │
+  └──────────────────────────────────────────────────────────────┘
+
+
+WORD (16 BIT), DWORD (32 BIT), QWORD (64 BIT)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Semakin banyak bit yang digunakan, semakin besar data yang bisa
+direpresentasikan. Komputer mengelompokkan bit-bit ini menjadi satuan
+yang lebih besar untuk menangani data yang lebih kompleks:
+
+  WORD (16 bit = 2 byte):
+    2^16 = 65.536 kemungkinan (0 sampai 65.535)
+    Ini yang digunakan oleh komputer 16-bit zaman dulu seperti
+    Intel 8086. Pada komputer modern, tipe "short int" dalam C
+    biasanya berukuran 16 bit.
+
+  DWORD / Double Word (32 bit = 4 byte):
+    2^32 = 4.294.967.296 kemungkinan
+    Ini yang digunakan oleh tipe int pada kebanyakan sistem 32-bit.
+    Jangkauan: -2.147.483.648 sampai 2.147.483.647 (signed)
+    atau 0 sampai 4.294.967.295 (unsigned)
+    Satu DWORD bisa menyimpan hampir semua angka yang kita butuhkan
+    sehari-hari.
+
+  QWORD / Quad Word (64 bit = 8 byte):
+    2^64 = 18.446.744.073.709.551.616 kemungkinan
+    Angka yang sangat besar! Inilah yang digunakan prosesor 64-bit
+    modern. Dengan 64 bit, kita bisa merepresentasikan angka yang
+    sangat besar atau alamat memori yang sangat banyak.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  PIPELINE: MASALAH -> ALGORITMA -> IMPLEMENTASI              │
+  │                                                              │
+  │  MASALAH: Kita ingin menyimpan populasi dunia (sekitar       │
+  │  8 milyar orang) sebagai satu angka dalam komputer.          │
+  │                                                              │
+  │  ALGORITMA MATEMATIS:                                        │
+  │  1. Cari n sehingga 2^n >= 8.000.000.000                    │
+  │  2. 2^32 = 4.294.967.296 (belum cukup!)                     │
+  │  3. 2^33 = 8.589.934.592 (cukup!)                           │
+  │  4. Jadi kita butuh minimal 33 bit                          │
+  │  5. Karena komputer pakai kelipatan 8, kita pakai 64 bit    │
+  │     (32 bit terlalu kecil, 40/48/56 bit tidak umum)          │
+  │                                                              │
+  │  IMPLEMENTASI: Gunakan tipe unsigned long long (64 bit)      │
+  │  dalam program C untuk menyimpan angka sebesar ini.          │
+  └──────────────────────────────────────────────────────────────┘
+
+
+TABEL KONVERSI SATUAN DATA
+----------------------------
+
+Satuan        Singkatan   Jumlah Byte        Penjelasan
+-------------------------------------------------------------------------
+1 Bit         b           1/8 byte            Satuan terkecil (0 atau 1)
+1 Byte        B           1 byte              8 bit = 1 karakter ASCII
+1 Kilobyte    KB          1.024 byte          ~1 halaman teks
+1 Megabyte    MB          1.048.576 byte      ~1 menit musik MP3
+1 Gigabyte    GB          1.073.741.824 byte  ~1 film berkualitas rendah
+1 Terabyte    TB          1.099.511.627.776   ~500 jam film HD
+1 Petabyte    PB          1.125.899.906.842.624 ~2.000.000 jam film HD
+
+CATATAN PENTING: Kenapa 1 KB = 1.024 byte, bukan 1.000?
+
+Karena komputer bekerja dalam basis 2, dan 1.024 = 2^10. Jadi:
+  1 KB = 2^10 byte = 1.024 byte
+  1 MB = 2^20 byte = 1.048.576 byte
+  1 GB = 2^30 byte = 1.073.741.824 byte
+
+Tapi produsen hard disk sering menggunakan 1 KB = 1.000 byte (basis 10)
+supaya kapasitas terlihat lebih besar. Itulah mengapa hard disk 500 GB
+sering terbaca kurang dari 500 GB di komputer! Ini bukan kesalahan,
+tapi perbedaan cara menghitung. Pembuat hard disk menggunakan basis 10
+(mana yang lebih menguntungkan bagi mereka), sedangkan komputer
+menggunakan basis 2 (yang sebenarnya).
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  KENAPA KOMPUTER MENGGUNAKAN BASIS BINER (BASIS 2)?         │
+  │                                                              │
+  │  4 alasan fundamental:                                       │
+  │                                                              │
+  │  1. IMPLEMENTASI HARDWARE: Transistor hanya punya 2          │
+  │     keadaan stabil (on/off). Sistem biner paling mudah       │
+  │     diimplementasikan secara fisik.                          │
+  │                                                              │
+  │  2. KEANDALAN: Dengan hanya 2 keadaan, jarak antar sinyal   │
+  │     sangat lebar, sehingga lebih tahan terhadap noise.       │
+  │                                                              │
+  │  3. KESEDERHANAAN: Rangkaian logika biner (Boolean) jauh     │
+  │     lebih sederhana daripada rangkaian multi-nilai.          │
+  │     Cukup 3 gerbang dasar: AND, OR, NOT.                    │
+  │                                                              │
+  │  4. EFISIENSI: Operasi matematika pada bilangan biner        │
+  │     dilakukan dengan rangkaian logika sederhana.             │
+  │     Perkalian biner hanya butuh AND dan shift, misalnya.     │
+  └──────────────────────────────────────────────────────────────┘
+
+
+BENANG MERAH: NAMA "ADI" DALAM MEMORI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang kita sudah punya semua alat untuk melihat bagaimana nama
+"ADI" direpresentasikan di dalam komputer. Mari kita ikuti langkah
+demi langkah menggunakan tabel ASCII:
+
+  Huruf 'A' = kode ASCII 65 = 01000001 dalam biner (8 bit = 1 byte)
+  Huruf 'D' = kode ASCII 68 = 01000100 dalam biner (8 bit = 1 byte)
+  Huruf 'I' = kode ASCII 73 = 01001001 dalam biner (8 bit = 1 byte)
+
+Jadi nama "ADI" dalam memori komputer = 01000001 01000100 01001001
+Itu adalah 3 byte = 24 bit!
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  INI YANG SEBENARNYA TERSIMPAN DI RAM                        │
+  │  SAAT KAMU MENULIS NAMA "ADI"!                               │
+  │                                                              │
+  │  Alamat    Byte ke-  Isi        Arti                         │
+  │  ------    -------   ---        ----                         │
+  │  ...       ...       ...        ...                          │
+  │  addr+0    byte 1    01000001   Huruf 'A'                    │
+  │  addr+1    byte 2    01000100   Huruf 'D'                    │
+  │  addr+2    byte 3    01001001   Huruf 'I'                    │
+  │  ...       ...       ...        ...                          │
+  │                                                              │
+  │  Tiga byte. Dua puluh empat transistor di RAM yang sedang    │
+  │  ON atau OFF. Itulah nama "ADI" menurut komputer.            │
+  │                                                              │
+  │  Kalau kamu bisa menyusup ke dalam chip RAM dan melihat      │
+  │  transistor-transistor itu dengan mata telanjang, kamu       │
+  │  akan melihat:                                               │
+  │  Transistor 1: OFF  (0)    <- bit 7 dari huruf A            │
+  │  Transistor 2: ON   (1)    <- bit 6 dari huruf A            │
+  │  Transistor 3: OFF  (0)    <- bit 5 dari huruf A            │
+  │  Transistor 4: OFF  (0)    <- bit 4 dari huruf A            │
+  │  Transistor 5: OFF  (0)    <- bit 3 dari huruf A            │
+  │  Transistor 6: OFF  (0)    <- bit 2 dari huruf A            │
+  │  Transistor 7: OFF  (0)    <- bit 1 dari huruf A            │
+  │  Transistor 8: ON   (1)    <- bit 0 dari huruf A            │
+  │  ... dan seterusnya untuk huruf D dan I                      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+1.3 SISTEM BILANGAN BINER, OKTAL, DAN HEKSADESIMAL
+================================================================================
+
+Sekarang kita sudah tahu bahwa komputer hanya mengenal 0 dan 1. Tapi
+bagi kita manusia, menulis dan membaca deretan panjang 0 dan 1 itu
+sangat merepotkan. Misalnya, angka 255 ditulis sebagai 11111111 dalam
+biner. Bayangkan menulis alamat memori seperti
+11111111111111111111111111111111 (32 bit) -- sangat mudah salah!
+Satu digit saja yang keliru, dan seluruh nilainya berubah.
+
+Karena itu, kita membutuhkan cara yang lebih ringkas untuk menulis
+bilangan biner. Di sinilah sistem oktal dan heksadesimal berguna.
+Kedua sistem ini bukan sistem "baru" -- keduanya hanyalah CARA LAIN
+menulis bilangan biner yang sama, tapi lebih ringkas dan mudah dibaca
+manusia.
+
+
+BILANGAN BINER (BASIS 2)
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sistem biner hanya menggunakan 2 digit: 0 dan 1. Setiap posisi dalam
+bilangan biner merepresentasikan PANGKAT dari 2, sama seperti setiap
+posisi dalam bilangan desimal merepresentasikan pangkat dari 10.
+
+Contoh: Angka desimal 347
+  = 3x10^2 + 4x10^1 + 7x10^0
+  = 3x100  + 4x10   + 7x1
+  = 300 + 40 + 7 = 347
+
+Contoh: Angka biner 1011
+  Posisi:   3  2  1  0
+  Nilai:    1  0  1  1
+  Perhitungan: 1x2^3 + 0x2^2 + 1x2^1 + 1x2^0
+             = 8    + 0    + 2    + 1
+             = 11 (desimal)
+
+Ini persis sama dengan cara kerja desimal, hanya saja basisnya berubah
+dari 10 menjadi 2. Di desimal, setiap posisi "beratnya" 10 kali posisi
+di sebelah kanannya. Di biner, setiap posisi "beratnya" 2 kali posisi
+di sebelah kanannya.
+
+
+KONVERSI DESIMAL KE BINER: METODE PEMBAGIAN BERULANG
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Bagaimana mengubah angka desimal 25 menjadi biner?
+
+ALGORITMA MATEMATIS:
+1. Bagi angka tersebut dengan 2
+2. Catat SISA pembagian (ini adalah satu digit biner, dari kanan ke
+   kiri)
+3. Ulangi langkah 1-2 dengan HASIL BAGI (bukan sisa) sampai hasil
+   bagi = 0
+4. Susun sisa-sisa dari bawah ke atas -> itulah angka binernya
+
+IMPLEMENTASI LANGKAH DEMI LANGKAH:
+
+  25 / 2 = 12 sisa 1  <- (LSB, Least Significant Bit, bit paling kanan)
+  12 / 2 = 6  sisa 0
+  6  / 2 = 3  sisa 0
+  3  / 2 = 1  sisa 1
+  1  / 2 = 0  sisa 1  <- (MSB, Most Significant Bit, bit paling kiri)
+
+  Baca sisa dari BAWAH ke ATAS: 11001
+
+  Jadi 25 desimal = 11001 biner
+
+VERIFIKASI: 1x16 + 1x8 + 0x4 + 0x2 + 1x1 = 16+8+0+0+1 = 25
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  MENGAPA ALGORITMA INI BEKERJA?                             │
+  │                                                              │
+  │  Karena setiap kali kita membagi dengan 2, kita sedang      │
+  │  "mengisolasi" satu digit biner. Sisa pembagian adalah      │
+  │  digit paling kanan yang belum diproses.                     │
+  │                                                              │
+  │  Analogi: Bayangkan kamu punya 25 kelereng dan wadah yang   │
+  │  hanya bisa muat kelipatan 2.                               │
+  │  - Bagi 25 ke wadah 2: isi 12 wadah, sisa 1 -> digit = 1   │
+  │  - 12 wadah itu dikelompokkan lagi ke 2: 6 grup, sisa 0    │
+  │  - 6 grup dikelompokkan lagi ke 2: 3 super-grup, sisa 0    │
+  │  - 3 super-grup dikelompokkan ke 2: 1 mega-grup, sisa 1    │
+  │  - 1 mega-grup / 2 = 0, sisa 1                              │
+  │  Hasil: 11001                                                │
+  └──────────────────────────────────────────────────────────────┘
+
+
+BILANGAN OKTAL (BASIS 8)
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sistem oktal menggunakan 8 digit: 0, 1, 2, 3, 4, 5, 6, 7. Setiap
+posisi merepresentasikan pangkat dari 8. Sistem oktal tidak begitu
+sering digunakan dalam pemrograman modern, tapi tetap penting untuk
+dipahami karena muncul dalam konteks tertentu, misalnya izin file di
+Linux (chmod 755).
+
+Contoh: 27 dalam oktal
+  Perhitungan: 2x8^1 + 7x8^0 = 16 + 7 = 23 (desimal)
+
+TRIK CEPAT -- Konversi Biner ke Oktal:
+Karena 8 = 2^3, setiap digit oktal berkorespondensi tepat dengan 3 bit.
+Jadi kita cukup kelompokkan bit menjadi grup 3 bit dari kanan, lalu
+konversi setiap grup. Ini bisa dilakukan tanpa kalkulator!
+
+Contoh: 10110110 biner ke oktal
+  Kelompokkan dari kanan: 010 | 110 | 110  (tambah 0 di depan jika
+  perlu)
+  Konversi setiap grup:    2  |  6  |  6
+  Jadi 10110110 biner = 266 oktal
+
+Mengapa trik ini bekerja? Karena 8 = 2^3, jadi 3 bit biner
+(2^3 = 8 kemungkinan) berkorespondensi tepat dengan 1 digit oktal
+(8 simbol: 0-7). Tidak ada "sisa" atau "kelebihan". Setiap grup
+3 bit selalu bisa diterjemahkan menjadi tepat 1 digit oktal.
+
+
+BILANGAN HEKSADESIMAL (BASIS 16)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sistem heksadesimal menggunakan 16 simbol: 0-9 dan A-F.
+
+  A=10, B=11, C=12, D=13, E=14, F=15
+
+Mengapa A-F? Karena kita butuh simbol untuk angka 10-15, dan huruf
+adalah pilihan yang paling mudah diingat. Kita tidak bisa menggunakan
+10, 11, 12 dst. sebagai "satu simbol" karena itu sudah terdiri dari
+dua digit. Jadi kita "meminjam" huruf A sampai F untuk mewakili
+nilai 10 sampai 15.
+
+Contoh: 2F dalam heksadesimal
+  Perhitungan: 2x16^1 + 15x16^0 = 32 + 15 = 47 (desimal)
+
+TRIK CEPAT -- Konversi Biner ke Heksadesimal:
+Karena 16 = 2^4, setiap digit heksadesimal berkorespondensi tepat
+dengan 4 bit. Prinsipnya sama dengan trik oktal di atas, hanya saja
+sekarang kita kelompokkan per 4 bit.
+
+Contoh: 10111110 biner ke heksadesimal
+  Kelompokkan dari kanan: 1011 | 1110
+  Konversi setiap grup:      B |    E
+  Jadi 10111110 biner = 0xBE heksadesimal
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  KENAPA HEKSADESIMAL SANGAT PENTING DALAM PEMROGRAMAN?      │
+  │                                                              │
+  │  1. KOMPAK: 1 byte (8 bit) = 2 digit heksadesimal.         │
+  │     11111111 biner = 0xFF hex. Jauh lebih ringkas!          │
+  │                                                              │
+  │  2. KONVERSI MUDAH: Setiap digit hex = tepat 4 bit.         │
+  │     Tidak perlu kalkulator, bisa dihitung di kepala.        │
+  │                                                              │
+  │  3. ALAMAT MEMORI: Alamat memori selalu ditulis dalam hex.  │
+  │     Contoh: 0x7FFE0100                                     │
+  │                                                              │
+  │  4. DEBUGGING: Saat debugging, isi memori ditampilkan hex.  │
+  │                                                              │
+  │  5. WARNA: Kode warna HTML/CSS menggunakan hex.             │
+  │     #FF0000 = merah, #00FF00 = hijau, #0000FF = biru        │
+  │                                                              │
+  │  6. MASK BIT: Dalam operasi bitwise, hex sangat praktis.    │
+  │     0xFF = mask 8 bit, 0x0F = mask 4 bit bawah, dst.      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+TABEL KONVERSI LENGKAP (0-15)
+-------------------------------
+
+Desimal  Biner   Oktal  Heksadesimal
+---------------------------------------
+  0       0000     0        0
+  1       0001     1        1
+  2       0010     2        2
+  3       0011     3        3
+  4       0100     4        4
+  5       0101     5        5
+  6       0110     6        6
+  7       0111     7        7
+  8       1000    10        8
+  9       1001    11        9
+ 10       1010    12        A
+ 11       1011    13        B
+ 12       1100    14        C
+ 13       1101    15        D
+ 14       1110    16        E
+ 15       1111    17        F
+
+Hafalkan tabel ini! Ini adalah fondasi untuk memahami semua operasi
+komputer di tingkat rendah. Kamu tidak perlu menghafal seluruh tabel
+ASCII, tapi tabel 0-15 ini BENAR-BENAR harus dihafalkan. Dengan
+tabel ini, kamu bisa mengkonversi antar sistem bilangan dengan cepat
+tanpa kalkulator.
+
+
+BENANG MERAH: KONVERSI HURUF A, D, I
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Mari kita terapkan semua yang sudah kita pelajari untuk mengikuti
+perjalanan nama "ADI". Kita akan mengkonversi setiap huruf ke berbagai
+sistem bilangan.
+
+HURUF 'A':
+  Desimal:     65
+  Biner:       01000001
+    Verifikasi: 0x128 + 1x64 + 0x32 + 0x16 + 0x8 + 0x4 + 0x2 + 1x1
+              = 0 + 64 + 0 + 0 + 0 + 0 + 0 + 1 = 65
+  Oktal:       01000001 -> 001 | 000 | 001 -> 1 | 0 | 1 -> 0101 = 101
+    Atau: 65 / 8 = 8 sisa 1; 8 / 8 = 1 sisa 0; 1 / 8 = 0 sisa 1
+    Baca dari bawah: 101
+  Heksadesimal: 01000001 -> 0100 | 0001 -> 4 | 1 -> 0x41
+    Atau: 65 / 16 = 4 sisa 1 -> 0x41
+
+HURUF 'D':
+  Desimal:     68
+  Biner:       01000100
+    Verifikasi: 0x128 + 1x64 + 0x32 + 0x16 + 0x8 + 1x4 + 0x2 + 0x1
+              = 0 + 64 + 0 + 0 + 0 + 4 + 0 + 0 = 68
+  Oktal:       01000100 -> 001 | 000 | 100 -> 1 | 0 | 4 -> 0104 = 104
+  Heksadesimal: 01000100 -> 0100 | 0100 -> 4 | 4 -> 0x44
+
+HURUF 'I':
+  Desimal:     73
+  Biner:       01001001
+    Verifikasi: 0x128 + 1x64 + 0x32 + 0x16 + 1x8 + 0x4 + 0x2 + 1x1
+              = 0 + 64 + 0 + 0 + 8 + 0 + 0 + 1 = 73
+  Oktal:       01001001 -> 001 | 001 | 001 -> 1 | 1 | 1 -> 0111 = 111
+  Heksadesimal: 01001001 -> 0100 | 1001 -> 4 | 9 -> 0x49
+
+
+PIPELINE LENGKAP: DARI HURUF KE LISTRIK
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang mari kita rangkum seluruh pipeline dari huruf sampai ke
+level paling fisik -- voltase di transistor:
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  PIPELINE: HURUF 'A' DARI SIMBOL HINGGA LISTRIK             │
+  │                                                              │
+  │  MASALAH: Bagaimana komputer menyimpan dan menampilkan       │
+  │  huruf 'A'?                                                  │
+  │                                                              │
+  │  ALGORITMA MATEMATIS:                                        │
+  │  Langkah 1: Beri nomor pada setiap karakter (standar ASCII) │
+  │  Langkah 2: Huruf 'A' diberi nomor 65 (dalam desimal)       │
+  │  Langkah 3: Ubah 65 menjadi biner: 01000001 (8 bit)         │
+  │  Langkah 4: Setiap bit merepresentasikan keadaan transistor  │
+  │                                                              │
+  │  IMPLEMENTASI:                                               │
+  │                                                              │
+  │  Huruf 'A'                                                   │
+  │     = Kode ASCII 65                                          │
+  │     = 0x41 (heksadesimal)                                   │
+  │     = 01000001 (biner)                                      │
+  │     = 5V 0V 0V 0V 0V 0V 0V 5V (voltase di 8 transistor)    │
+  │                                                              │
+  │  Saat kamu menekan tombol 'A' di keyboard:                   │
+  │  1. Keyboard mendeteksi penekanan tombol                     │
+  │  2. Keyboard mengirim sinyal digital 01000001 via USB        │
+  │  3. CPU menerima sinyal ini                                  │
+  │  4. CPU menyimpan 01000001 di RAM                            │
+  │  5. Saat ditampilkan, pola 01000001 dikirim ke monitor       │
+  │  6. Monitor menggunakan tabel font untuk mengubah angka 65   │
+  │     menjadi bentuk visual huruf 'A' di layar                 │
+  │                                                              │
+  │  JADI, dalam memori komputer, huruf 'A' sebenarnya hanyalah │
+  │  pola listrik:                                               │
+  │  BIT 7  BIT 6  BIT 5  BIT 4  BIT 3  BIT 2  BIT 1  BIT 0   │
+  │   0      1      0      0      0      0      0      1       │
+  │   0V    5V     0V     0V     0V     0V     0V     5V       │
+  │                                                              │
+  │  8 transistor, masing-masing ON atau OFF.                    │
+  │  Itulah huruf 'A' menurut komputer.                          │
+  └──────────────────────────────────────────────────────────────┘
+
+Dan untuk nama "ADI" secara lengkap:
+
+  Huruf  ASCII  Hex    Biner       Voltase (8 transistor)
+  -----  -----  -----  ----------  --------------------------
+  A      65     0x41   01000001    0V 5V 0V 0V 0V 0V 0V 5V
+  D      68     0x44   01000100    0V 5V 0V 0V 0V 5V 0V 0V
+  I      73     0x49   01001001    0V 5V 0V 0V 5V 0V 0V 5V
+
+Nama "ADI" = 3 byte = 24 bit = 24 transistor di RAM
+
+Itulah yang SEBENARNYA tersimpan di RAM saat kamu menulis nama "ADI".
+Bukan huruf. Bukan gambar. Bukan simbol. Hanya pola-pola listrik:
+24 transistor yang sebagian ON dan sebagian OFF.
+
+
+================================================================================
+1.4 SEMUA PERANGKAT MENGGUNAKAN SINYAL YANG SAMA
+================================================================================
+
+Kamu sudah tahu bahwa semua data di komputer direpresentasikan sebagai
+0 dan 1. Tapi mungkin ada pertanyaan yang mengganjal di benakmu: "Kalau
+semuanya 0 dan 1, lalu bagaimana komputer bisa membedakan mana data
+keyboard, mana data monitor, mana data dari hard disk? Apakah VGA
+mengirim sinyal yang berbeda dari keyboard? Apakah sound card
+mengirim sinyal yang berbeda dari NIC (kartu jaringan)?"
+
+Pertanyaan ini SANGAT penting, dan jawabannya mungkin mengejutkanmu:
+TIDAK, semua perangkat mengirim sinyal yang SAMA. Semuanya mengirim
+pulsa voltase tinggi dan rendah yang merepresentasikan 0 dan 1. Tidak
+ada sinyal khusus "VGA" atau sinyal khusus "keyboard". Yang berbeda
+bukan sinyalnya, melainkan TIGA HAL: kecepatan transmisi, lebar data,
+dan protokol komunikasi.
+
+
+PRINSIP DASAR: SINYALNYA SAMA, YANG BERBEDA ADALAH CARA PAKAINYA
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bayangkan sebuah jalan raya. Semua kendaraan menggunakan jalan yang
+sama -- aspal yang sama, marka yang sama, aturan lalu lintas yang
+sama. Tapi ada perbedaan besar antara sepeda dan truk kontainer:
+sepeda bergerak pelan, membutuhkan lajur sempit, dan membawa sedikit
+barang. Truk kontainer bergerak lebih cepat di jalan tol, membutuhkan
+lajur lebar, dan membawa barang sangat banyak. Jalan raya yang mereka
+lalui sama, tapi CARA mereka menggunakan jalan itu sangat berbeda.
+
+Begitu pula dengan perangkat komputer. Semuanya "berjalan di jalan
+raya yang sama" yaitu pulsa 0 dan 1. Tapi CARA mereka menggunakan
+jalan raya itu berbeda-beda:
+
+1. KECEPATAN TRANSMISI: Beberapa perangkat mengirim data lebih cepat,
+   yang lain lebih lambat. PCIe x16 bisa mengirim data puluhan GB per
+   detik. PS/2 keyboard hanya mengirim sekitar 12.000 bit per detik.
+   Itu perbedaan kecepatan sekitar SEJUTA kali!
+
+2. LEBAR DATA: Beberapa perangkat mengirim data melalui banyak kabel
+   sekaligus (paralel), yang lain hanya melalui satu kabel (serial).
+   PCIe x16 memiliki 16 "lajur" (lane) yang masing-masing mengirim
+   data secara bersamaan. PS/2 hanya punya 1 "lajur" -- data dikirim
+   bit per bit, satu per satu.
+
+3. PROTOKOL KOMUNIKASI: Setiap jenis perangkat memiliki "aturan
+   berbicara" yang berbeda. Protokol adalah aturan tentang bagaimana
+   data dikemas, ditandai, dan ditafsirkan. Misalnya, keyboard
+   mengirim data dalam format: 1 bit start + 8 bit data + 1 bit
+   parity + 1 bit stop. Hard disk SATA menggunakan protokol yang
+   jauh lebih kompleks dengan fitur deteksi dan koreksi kesalahan.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: JALAN RAYA DAN KENDARAAN                           │
+  │                                                              │
+  │  Semua jalan raya menggunakan aspal yang sama. Tapi:         │
+  │                                                              │
+  │  Jalan kecil di kampung (PS/2):                              │
+  │    - 1 lajur saja                                            │
+  │    - Kecepatan pelan (sepeda)                                │
+  │    - Membawa sedikit barang (1 bit per saat)                │
+  │    - Cocok untuk: keyboard, mouse                            │
+  │                                                              │
+  │  Jalan provinsi (USB 2.0):                                   │
+  │    - 1 lajur, tapi lebih lebar                               │
+  │    - Kecepatan sedang (motor)                                │
+  │    - Membawa barang cukup banyak                             │
+  │    - Cocok untuk: flash disk, printer, webcam                │
+  │                                                              │
+  │  Jalan tol (PCIe x16):                                       │
+  │    - 16 lajur sekaligus!                                     │
+  │    - Kecepatan sangat tinggi (truk kontainer)                │
+  │    - Membawa barang sangat banyak (16 GB/s)                 │
+  │    - Cocok untuk: kartu grafis, SSD cepat                    │
+  │                                                              │
+  │  Semua kendaraan di semua jalan membawa "barang" yang sama:  │
+  │  pulsa 0 dan 1. Tapi jumlah dan kecepatannya berbeda jauh.   │
+  └──────────────────────────────────────────────────────────────┘
+
+
+TABEL PERBANDINGAN ANTARMUKA/KONEKSI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Berikut adalah tabel yang membandingkan berbagai antarmuka (interface)
+yang digunakan di dalam dan di luar komputer. Perhatikan bahwa SEMUA
+antarmuka ini menggunakan sinyal digital yang sama -- pulsa 0 dan 1 --
+tapi dengan kecepatan, lebar data, dan kegunaan yang sangat berbeda:
+
+  ┌──────────┬────────────────┬───────────────┬────────────────────────┐
+  │ Antarmuka│ Kecepatan      │ Lebar Data    │ Kegunaan               │
+  │          │ (perkiraan)    │               │                        │
+  ├──────────┼────────────────┼───────────────┼────────────────────────┤
+  │ PS/2     │ ~12 Kbit/s     │ 1 bit serial  │ Keyboard, mouse lama   │
+  │ USB 2.0  │ 480 Mbit/s     │ 1 bit serial  │ Flash disk, printer    │
+  │ USB 3.0  │ 5 Gbit/s       │ 1 bit serial  │ SSD eksternal, kamera  │
+  │ SATA III │ 6 Gbit/s       │ 1 bit serial  │ Hard disk, SSD internal│
+  │ PCI      │ 1 Gbit/s       │ 32 bit paralel│ Perluasan kartu lama   │
+  │ PCIe x1  │ 8 Gbit/s       │ 1 lane        │ Sound card, NIC        │
+  │ PCIe x16 │ ~128 Gbit/s    │ 16 lane       │ Kartu grafis (GPU)     │
+  └──────────┴────────────────┴───────────────┴────────────────────────┘
+
+Catatan penting:
+- "Serial" artinya data dikirim bit per bit melalui 1 kabel, seperti
+  orang menyuruh sesuatu kata per kata.
+- "Paralel" artinya data dikirim melalui beberapa kabel sekaligus,
+  seperti orang membaca satu kalimat penuh dalam satu pandangan.
+- "Lane" di PCIe adalah saluran khusus yang masing-masing bisa
+  mengirim dan menerima data secara bersamaan (full-duplex).
+  PCIe x16 berarti ada 16 lane = 16 saluran data yang berjalan
+  bersamaan!
+
+Mengapa PS/2 begitu lambat? Karena keyboard hanya perlu mengirim
+beberapa bit per detik (satu penekanan tombol = 11 bit). Tidak perlu
+kecepatan tinggi. Tapi kartu grafis perlu mengirim jutaan pixel per
+detik ke monitor, sehingga membutuhkan 16 lane yang masing-masing
+sangat cepat.
+
+
+PIPELINE: BAGAIMANA KOMPUTER MENGIRIM GAMBAR KE MONITOR?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Bagaimana komputer bisa menampilkan gambar di monitor?
+
+ALGORITMA:
+Langkah 1: CPU (atau GPU) menghasilkan data pixel -- setiap pixel
+           memiliki warna yang direpresentasikan sebagai angka.
+Langkah 2: Data pixel dikirim dari GPU melalui antarmuka PCIe ke
+           output display (HDMI/DisplayPort).
+Langkah 3: Sinyal digital berupa pulsa 0 dan 1 mengalir melalui
+           kabel HDMI/DisplayPort ke monitor.
+Langkah 4: Monitor menerima sinyal digital, mengartikan pola-pola
+           0 dan 1 sebagai warna pixel.
+Langkah 5: Monitor menyalakan LED/LCD di setiap pixel sesuai warna
+           yang diterima.
+
+IMPLEMENTASI:
+Sebuah monitor Full HD (1920x1080) menampilkan 2.073.600 pixel.
+Setiap pixel butuh 3 byte (1 byte merah, 1 byte hijau, 1 byte biru).
+Jadi satu frame gambar = 2.073.600 x 3 = 6.220.800 byte = sekitar
+6 MB. Pada 60 frame per detik, dibutuhkan 6 MB x 60 = 360 MB per
+detik data yang harus mengalir dari GPU ke monitor! Itulah mengapa
+kartu grafis membutuhkan PCIe x16 yang super cepat -- karena volume
+datanya sangat besar.
+
+Dan semua data itu -- 360 MB per detik -- hanyalah pulsa 0 dan 1
+yang mengalir melalui kabel. Tidak ada keajaiban. Hanya kecepatan
+yang luar biasa.
+
+
+PIPELINE: BAGAIMANA KOMPUTER MENGIRIM FILE VIA JARINGAN?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Bagaimana komputer bisa mengirim file ke komputer lain
+melalui jaringan (internet)?
+
+ALGORITMA:
+Langkah 1: CPU membaca file dari SSD/HDD. File itu sendiri hanyalah
+           kumpulan byte (0 dan 1) yang tersimpan di media penyimpanan.
+Langkah 2: Data file dikirim dari SSD melalui antarmuka SATA/PCIe
+           ke CPU, lalu ke RAM sebagai penampung sementara.
+Langkah 3: CPU memberikan data dari RAM ke NIC (Network Interface
+           Card / kartu jaringan) melalui antarmuka PCIe.
+Langkah 4: NIC memecah data menjadi "paket-paket" kecil dan menambahkan
+           alamat tujuan (seperti amplop surat).
+Langkah 5: NIC mengirim setiap paket melalui kabel Ethernet (atau
+           sinyal WiFi) sebagai pulsa listrik -- lagi-lagi, pulsa
+           0 dan 1!
+Langkah 6: Di komputer penerima, NIC menerima pulsa-pulsa itu,
+           menyusun ulang paket-paket menjadi file utuh, dan
+           menyimpannya ke RAM.
+
+IMPLEMENTASI:
+Misalnya kamu mengirim file berukuran 10 MB melalui jaringan 100 Mbps.
+File 10 MB = 10 x 1.048.576 x 8 = 83.886.080 bit. Dengan kecepatan
+100 Mbps (100.000.000 bit per detik), file ini membutuhkan waktu
+sekitar 0.84 detik untuk dikirim. Selama 0.84 detik itu, NIC mengirim
+lebih dari 83 juta pulsa listrik melalui kabel Ethernet. Setiap pulsa
+adalah 0 atau 1 -- voltase rendah atau voltase tinggi. Sama seperti
+keyboard. Sama seperti VGA. Sama seperti semuanya.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  KESIMPULAN PENTING                                          │
+  │                                                              │
+  │  SEMUA perangkat komputer -- tanpa kecuali -- menggunakan   │
+  │  sinyal yang SAMA: pulsa voltase tinggi dan rendah yang     │
+  │  merepresentasikan 0 dan 1.                                  │
+  │                                                              │
+  │  VGA? Pulsa 0 dan 1.                                        │
+  │  Sound card? Pulsa 0 dan 1.                                 │
+  │  NIC? Pulsa 0 dan 1.                                        │
+  │  HDD/SSD? Pulsa 0 dan 1 (secara internal).                 │
+  │  PS/2 keyboard? Pulsa 0 dan 1.                              │
+  │  USB flash disk? Pulsa 0 dan 1.                             │
+  │  PCI/PCIe? Pulsa 0 dan 1.                                   │
+  │                                                              │
+  │  Perbedaannya BUKAN sinyalnya, tapi:                         │
+  │  a) Seberapa CEPAT pulsa itu dikirim                         │
+  │  b) Seberapa BANYAK pulsa yang bisa dikirim sekaligus        │
+  │     (1 lane vs 16 lane)                                      │
+  │  c) BAGAIMANA pulsa itu ditafsirkan (protokol)               │
+  └──────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+1.5 ALAMAT MEMORI: BENTUKNYA APA?
+================================================================================
+
+Kita sudah membahas bahwa data disimpan di RAM sebagai pola 0 dan 1.
+Kita sudah tahu bahwa nama "ADI" menempati 3 byte di RAM. Tapi ada
+pertanyaan yang belum terjawab: di MANA di RAM ketiga byte itu
+disimpan? Bagaimana CPU tahu di mana mencari huruf 'A' yang tadi kamu
+simpan? Jawabannya adalah: ALAMAT MEMORI.
+
+Setiap byte di RAM memiliki alamat. Seperti setiap rumah di sebuah
+jalan memiliki nomor, setiap byte di RAM memiliki nomor yang unik.
+CPU menggunakan nomor ini untuk menemukan data yang dicari. Tanpa
+alamat, CPU tidak akan tahu di mana mencari data -- seperti mencari
+rumah di kota tanpa alamat, mustahil!
+
+Tapi pertanyaan penting yang mungkin belum pernah terpikirkan olehmu:
+ALAMAT MEMORI ITU SENDIRI BERBENTUK APA? Apakah juga biner? Apakah
+juga terdiri dari 0 dan 1? Atau apakah ada bentuk khusus untuk alamat
+memori?
+
+
+ALAMAT MEMORI ADALAH ANGKA BINER
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Jawabannya: Ya, alamat memori JUGA berbentuk angka biner! Tidak ada
+bentuk khusus atau jenis data khusus untuk alamat memori. Alamat
+memori hanyalah ANGKA, dan karena semua angka di komputer berbentuk
+biner, maka alamat memori juga berbentuk biner. Ini mungkin terasa
+aneh pada awalnya -- nomor rumah juga angka, bukan? Tapi di komputer,
+bahkan "nomor rumah" itu sendiri terdiri dari 0 dan 1.
+
+Pada sistem 32-bit:
+  - Alamat memori menggunakan 32 bit
+  - Jadi alamat bisa bernilai dari 0 sampai 2^32 - 1
+  - 2^32 = 4.294.967.296 byte = 4 GB
+  - Itulah mengapa sistem 32-bit "hanya" bisa menggunakan maksimal
+    4 GB RAM -- karena alamatnya tidak cukup panjang untuk menunjuk
+    ke byte di atas 4 GB!
+
+Pada sistem 64-bit:
+  - Alamat memori menggunakan 64 bit
+  - 2^64 = 18.446.744.073.709.551.616 byte
+  - Angka ini jauh lebih besar dari RAM yang ada di komputer manapun
+    saat ini! Bahkan superkomputer terbesar pun belum mendekati angka
+    ini.
+  - Itulah mengapa sistem 64-bit "tidak terbatas" dari sisi alamat
+    memori -- setidaknya untuk beberapa dekade ke depan.
+
+
+MENGAPA ALAMAT MEMORI DITULIS DALAM HEKSADESIMAL?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Meskipun alamat memori berbentuk biner, programmer HAMPER TIDAK PERNAH
+menulis alamat dalam biner. Mengapa? Karena terlalu panjang dan mudah
+salah! Bayangkan menulis alamat 32 bit seperti:
+
+  0111111111111110000000100000000
+
+Berapa lama kamu butuh untuk memastikan tidak ada digit yang terlewat
+atau tertukar? Sangat sulit! Karena itu, alamat memori hampir selalu
+ditulis dalam heksadesimal:
+
+  0x7FFE0100
+
+Jauh lebih ringkas dan mudah dibaca, bukan? Setiap digit heksadesimal
+merepresentasikan tepat 4 bit, jadi konversinya sangat langsung dan
+tidak ambigu.
+
+Pada sistem 32-bit, alamat memori berkisar dari:
+  0x00000000 (alamat paling rendah)
+  sampai
+  0xFFFFFFFF (alamat paling tinggi)
+
+Pada sistem 64-bit, alamat memori berkisar dari:
+  0x0000000000000000
+  sampai
+  0xFFFFFFFFFFFFFFFF
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: ALAMAT MEMORI SEPERTI NOMOR RUMAH                  │
+  │                                                              │
+  │  Bayangkan RAM adalah sebuah jalan yang sangat panjang.       │
+  │  Di sepanjang jalan itu ada rumah-rumah (byte-byte memori),  │
+  │  dan setiap rumah punya nomor unik.                          │
+  │                                                              │
+  │  - Rumah nomor 0 adalah rumah paling pertama di jalan itu   │
+  │  - Rumah nomor 1 adalah rumah berikutnya                    │
+  │  - Rumah nomor 100 adalah rumah ke-100                      │
+  │  - Dan seterusnya                                           │
+  │                                                              │
+  │  Di komputer, "rumah" ini disebut byte, dan "nomor rumah"   │
+  │  ini disebut alamat memori. Alamat 0x1A3F adalah byte       │
+  │  ke-6719 di RAM (karena 0x1A3F = 1x4096 + 10x256 +         │
+  │  3x16 + 15 = 4096 + 2560 + 48 + 15 = 6719).                │
+  │                                                              │
+  │  Setiap "rumah" (byte) hanya bisa menyimpan 8 bit data --   │
+  │  yaitu satu karakter ASCII, atau satu angka 0-255.          │
+  │  Untuk data yang lebih besar (seperti nama "ADI" yang butuh │
+  │  3 byte), kita "menyewa" 3 rumah berturut-turut.            │
+  └──────────────────────────────────────────────────────────────┘
+
+
+BENANG MERAH: NAMA "ADI" DI ALAMAT MEMORI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang kita bisa melihat secara lengkap bagaimana nama "ADI"
+disimpan di RAM, lengkap dengan alamatnya. Misalkan komputer
+menyimpan nama "ADI" di alamat 0x7FFE0100. Berikut adalah
+"peta" memori untuk nama "ADI":
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  PETA MEMORI UNTUK NAMA "ADI"                                │
+  │                                                              │
+  │  Alamat       Isi Byte   Biner       Arti                    │
+  │  -------      --------   ------      ----                    │
+  │  0x7FFE0100   65         01000001    Huruf 'A'               │
+  │  0x7FFE0101   68         01000100    Huruf 'D'               │
+  │  0x7FFE0102   73         01001001    Huruf 'I'               │
+  │  0x7FFE0103   0          00000000    Null terminator         │
+  │                            (tanda akhir string)              │
+  │                                                              │
+  │  Catatan: Byte ke-4 (0x00) adalah "null terminator" yang    │
+  │  menandai akhir dari sebuah string dalam bahasa C.           │
+  │  Tanpa tanda ini, komputer tidak tahu kapan string berakhir! │
+  │                                                              │
+  │  Jadi nama "ADI" di C sebenarnya membutuhkan 4 byte,        │
+  │  bukan 3 byte, karena ada null terminator di akhir.          │
+  │  Tapi kita akan membahas ini lebih detail di Bab 4.         │
+  └──────────────────────────────────────────────────────────────┘
+
+Perhatikan bahwa alamat memori bertambah 1 setiap byte. Ini karena
+setiap byte di RAM diberi alamat yang berurutan. Alamat 0x7FFE0100
+adalah byte pertama, 0x7FFE0101 adalah byte kedua, 0x7FFE0102
+adalah byte ketiga. Sama seperti nomor rumah di jalan: nomor 100,
+101, 102 berurutan satu sama lain.
+
+Dan alamat itu sendiri -- 0x7FFE0100 -- di dalam sirkuit komputer
+juga berbentuk biner:
+  0x7FFE0100 = 0111 1111 1111 1110 0000 0001 0000 0000
+
+Itulah 32 bit yang merepresentasikan "nomor rumah" tempat huruf 'A'
+dari nama "ADI" disimpan. Ketika CPU ingin membaca huruf 'A', CPU
+mengirim angka 0x7FFE0100 ini ke RAM melalui address bus (jalur
+alamat), dan RAM merespons dengan mengirimkan byte 01000001 (huruf
+'A') kembali ke CPU melalui data bus (jalur data).
+
+Jadi, di level mesin, bahkan "alamat" atau "lokasi" data juga
+berbentuk 0 dan 1. SEMUA di komputer berbentuk 0 dan 1. Data:
+0 dan 1. Alamat: 0 dan 1. Instruksi: 0 dan 1. Semuanya tanpa
+kecuali.
+
+
+================================================================================
+RINGKASAN BAB 1
+================================================================================
+
+Mari kita rangkum semua yang sudah kita pelajari di Bab ini:
+
+1. LISTRIK KE TRANSISTOR: Komputer bekerja berdasarkan arus listrik.
+   Transistor berfungsi sebagai saklar elektronik yang hanya punya
+   dua keadaan: ON dan OFF. Milyaran transistor di dalam prosesor
+   bekerja bersama-sama untuk memproses data.
+
+2. TRANSISTOR KE BIT: Dua keadaan transistor (ON/OFF) direpresentasi-
+   kan sebagai 0 dan 1 -- inilah yang disebut BIT. Sistem biner
+   digunakan bukan karena lebih "pintar", tapi karena lebih TAHAN
+   GANGGUAN secara fisik.
+
+3. BIT KE BYTE: Bit-bit digabungkan menjadi satuan yang lebih besar:
+   nibble (4 bit), byte (8 bit), word (16 bit), dword (32 bit),
+   qword (64 bit). Satu byte cukup untuk menyimpan satu karakter
+   ASCII.
+
+4. SISTEM BILANGAN: Selain biner, kita juga mengenal oktal (basis 8)
+   dan heksadesimal (basis 16) yang merupakan cara ringkas menulis
+   bilangan biner. Heksadesimal sangat penting karena 1 digit hex =
+   tepat 4 bit.
+
+5. SEMUA PERANGKAT MENGGUNAKAN SINYAL YANG SAMA: VGA, sound card,
+   NIC, HDD, SSD, PS/2, PCI, PCIe -- semuanya mengirim dan menerima
+   pulsa 0 dan 1. Perbedaannya terletak pada kecepatan transmisi,
+   lebar data, dan protokol komunikasi, BUKAN pada jenis sinyalnya.
+
+6. ALAMAT MEMORI JUGA BINER: Alamat memori adalah angka biner yang
+   menunjuk ke lokasi byte di RAM. Biasanya ditulis dalam heksadesimal
+   untuk memudahkan pembacaan. Pada sistem 32-bit, alamat berkisar
+   dari 0x00000000 sampai 0xFFFFFFFF.
+
+7. NAMA "ADI" = 3 BYTE = 24 BIT = 24 TRANSISTOR DI RAM:
+   A = 0x41 = 01000001
+   D = 0x44 = 01000100
+   I = 0x49 = 01001001
+   Nama "ADI" dalam memori = 01000001 01000100 01001001
+
+
+================================================================================
+JEMBATAN KE BAB 2
+================================================================================
+
+Kita sudah tahu bahwa nama "ADI" disimpan sebagai pola listrik
+01000001 01000100 01001001 di alamat memori tertentu. Kita sudah
+tahu bahwa semua perangkat menggunakan sinyal yang sama -- pulsa 0
+dan 1. Kita sudah tahu bahwa alamat memori juga berbentuk angka
+biner.
+
+Tapi ada pertanyaan-pertanyaan yang BELUM terjawab:
+
+  SIAPA yang menaruh data itu ke alamat tersebut?
+  SIAPA yang membacanya?
+  MELALUI JALAN APA data itu berpindah dari keyboard ke RAM ke
+  monitor?
+  BAGAIMANA CPU, RAM, VGA, hard disk, dan semua komponen lainnya
+  saling terhubung?
+  APA ITU "bus" dan "port" yang sering disebut orang?
+
+Di Bab 2, kita akan membuka "kap" komputer dan melihat isi di
+dalamnya. Kita akan memetakan setiap komponen -- CPU, RAM, HDD/SSD,
+keyboard, mouse, monitor, speaker, NIC -- dan menggambar "peta
+jalan raya data" yang menghubungkan semuanya. Kita akan mengikuti
+nama "ADI" berjalan melalui seluruh sistem komputer, dari ujung
+jari yang menekan keyboard sampai cahaya yang memancar dari layar
+monitor.
+
+Bab 2 adalah kelanjutan langsung dari perjalanan ini. Jadi, mari
+kita lanjutkan!
+
+
+================================================================================
+LATIHAN SOAL BAB 1
+================================================================================
+
+SOAL KONVERSI DAN PERHITUNGAN:
+-------------------------------
+
+1. Konversikan bilangan desimal berikut ke biner: 13, 42, 100
+   (Petunjuk: gunakan metode pembagian berulang seperti di atas)
+
+2. Konversikan bilangan biner berikut ke desimal: 1100, 10101,
+   11111111
+   (Petunjuk: kalikan setiap bit dengan pangkat 2 yang sesuai,
+   lalu jumlahkan)
+
+3. Konversikan 255 desimal ke oktal dan heksadesimal
+   (Petunjuk: konversi ke biner dulu, lalu kelompokkan per 3 bit
+   untuk oktal dan per 4 bit untuk heksadesimal)
+
+4. Berapa nilai desimal dari 0x1A3?
+   (Petunjuk: 1x16^2 + A(10)x16^1 + 3x16^0)
+
+5. Jika kamu memiliki 5 bit, berapa banyak kemungkinan nilai yang
+   bisa direpresentasikan?
+
+6. TANTANGAN: Huruf 'Z' memiliki kode ASCII 90. Bagaimana pola
+   binernya? Berapa voltase pada setiap bit jika menggunakan
+   sistem 5V?
+
+7. TANTANGAN: Kamu ingin merepresentasikan angka 1000. Berapa bit
+   minimum yang kamu butuhkan?
+   (Petunjuk: cari n terkecil sehingga 2^n >= 1000)
+
+
+SOAL NON-MATEMATIKA (PEMAHAMAN KONSEP):
+----------------------------------------
+
+8. Sebuah kamera digital mengirim gambar ke komputer melalui kabel
+   USB. Apakah sinyal listrik yang mengalir di kabel USB tersebut
+   sama dengan sinyal yang mengalir di kabel keyboard? Jelaskan
+   jawabanmu! Jika sama, lalu apa yang membedakan data gambar dari
+   data tombol keyboard?
+
+9. Jika nama "BUDI" disimpan di memori komputer, berapa byte yang
+   dibutuhkan? Tuliskan pola biner untuk setiap huruf!
+   (Petunjuk: B = 66, U = 85, D = 68, I = 73. Gunakan tabel ASCII
+   atau konversi manual untuk mendapatkan binernya)
+
+10. TANTANGAN: Sebuah pesan rahasia dikirim sebagai deretan byte
+    berikut:
+      01001000 01001001
+    Apa pesan tersebut? (Gunakan tabel ASCII di buku atau cari
+    di internet. Petunjuk: konversikan setiap byte ke desimal
+    terlebih dahulu, lalu cari karakter ASCII yang sesuai)
+
+11. Jelaskan dengan kata-katamu sendiri: mengapa komputer menggunakan
+    sistem biner (basis 2) dan bukan sistem desimal (basis 10)?
+    Apa yang akan terjadi jika komputer mencoba menggunakan 10
+    tingkat voltase?
+
+12. Seorang temanmu berkata: "VGA mengirim sinyal gambar, keyboard
+    mengirim sinyal huruf. Jadi sinyalnya pasti berbeda!" Apakah
+    pernyataan ini benar? Jelaskan mengapa ya atau mengapa tidak,
+    dan berikan analogi untuk mendukung jawabanmu.
+
+13. Pada sistem 32-bit, alamat memori tertinggi adalah 0xFFFFFFFF.
+    Berapa kapasitas RAM maksimum yang bisa dialamati? Mengapa
+    komputer dengan RAM 8 GB perlu menggunakan sistem 64-bit?
+
+14. BONUS: Coba konversikan namamu sendiri ke dalam biner! Tuliskan
+    setiap huruf, kode ASCII-nya, dan pola binernya. Berapa total
+    byte yang dibutuhkan untuk menyimpan namamu di RAM?

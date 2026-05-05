@@ -1,0 +1,1568 @@
+================================================================================
+BAB 3: MENGAPA PEMROGRAMAN ERAT DENGAN MATEMATIKA DAN FISIKA
+================================================================================
+
+    "Setiap program komputer, sejak dari game sederhana hingga sistem
+     navigasi pesawat luar angkasa, pada dasarnya adalah MATEMATIKA yang
+     diubah menjadi langkah-langkah logis, lalu diterjemahkan ke dalam
+     bahasa yang bisa dimengerti komputer. Kalau kamu bisa mengurai
+     masalah menjadi rumus, kamu bisa membuat programnya."
+
+--------------------------------------------------------------------------------
+
+PEMBUKAAN: DARI KOMPONEN KE LOGIKA
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Di Bab 1, kita sudah mempelajari bagaimana huruf-huruf nama "ADI" berubah
+menjadi bit: A = 01000001, D = 01000100, I = 01001001. Di Bab 2, kita
+sudah mengikuti perjalanan data "ADI" dari keyboard, melewati USB controller,
+masuk ke CPU, disimpan di RAM, ditampilkan oleh VGA ke monitor, dan bahkan
+dikirim melalui NIC ke jaringan. Kita sudah tahu komponen komputer dan jalur
+datanya. CPU bisa menjumlahkan dan membandingkan. Tapi bagaimana kita
+MENYURUH CPU melakukan apa yang kita inginkan?
+
+Komputer tidak mengerti bahasa Indonesia. Komputer tidak mengerti bahasa
+Inggris. Komputer tidak mengerti perintah lisan. Komputer hanya mengerti
+OPERASI MATEMATIS: tambah, kurang, bandingkan. Jadi SETIAP MASALAH,
+apapun itu, harus diubah menjadi langkah-langkah matematis. Itulah yang
+disebut ALGORITMA.
+
+Ini mungkin terdengar aneh. Bagaimana bisa masalah seperti "mencari nama
+dalam daftar" atau "mengurutkan daftar nama" diselesaikan secara matematis?
+Bukankah itu masalah bahasa, bukan matematika? Tepat sekali! Dan di bab ini,
+kamu akan melihat bahwa justru di situlah letak kekuatan algoritma: masalah
+yang kelihatannya TIDAK berhubungan dengan matematika, justru bisa
+diselesaikan dengan algoritma matematis.
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  BENANG MERAH: PERJALANAN NAMA "ADI"                           │
+  │                                                                  │
+  │  Di Bab 1 kita tahu "ADI" = 01000001 01000100 01001001         │
+  │  Di Bab 2 kita tahu bagaimana data itu berjalan melalui         │
+  │  komponen-komponen komputer                                      │
+  │  Di Bab 3 kita akan belajar BAGAIMANA memproses data itu        │
+  │  secara logis                                                    │
+  │                                                                  │
+  │  Misalnya: mencari "ADI" dalam 1000 nama siswa, mengurutkan     │
+  │  daftar nama agar "ADI" muncul di urutan yang benar, mengirim   │
+  │  nama "ADI" secara rahasia tanpa orang lain bisa membacanya,    │
+  │  dan masih banyak lagi!                                          │
+  └──────────────────────────────────────────────────────────────────┘
+
+Bab ini adalah JEMBATAN antara "cara kerja komputer" (Bab 1-2) dan
+"cara memprogram komputer" (Bab 4 dan seterusnya). Tanpa memahami bab ini,
+kamu akan menulis kode tanpa memahami MENGAPA kode itu bekerja. Dan
+pemahaman tanpa "mengapa" adalah bangunan tanpa fondasi — cepat atau lambat
+akan runtuh.
+
+
+================================================================================
+3.1 ALJABAR BOOLEAN: MATEMATIKA DARI DUA NILAI
+================================================================================
+
+Aljabar Boolean adalah cabang matematika yang HANYA menggunakan dua nilai:
+TRUE (1) dan FALSE (0). Ini ditemukan oleh George Boole pada tahun 1854 —
+lebih dari 80 tahun SEBELUM komputer pertama dibuat! Boole tidak tahu bahwa
+penemuannya akan menjadi fondasi seluruh dunia digital. Ia hanya seorang
+matematikawan yang tertarik pada logika. Tapi tanpa disadarinya, ia telah
+menciptakan bahasa yang akan dipakai oleh milyaran komputer di seluruh dunia.
+
+Mengapa Boolean begitu penting? Karena komputer hanya mengenal dua keadaan
+(0 dan 1, sesuai yang kita pelajari di Bab 1), dan aljabar Boolean adalah
+sistem matematika yang sempurna untuk mengoperasikan dua keadaan itu. Tanpa
+aljabar Boolean, kita tidak bisa membuat keputusan di dalam program. Tanpa
+keputusan, program hanyalah rangkaian perintah yang dijalankan dari awal
+sampai akhir tanpa percabangan. Itu bukan program — itu pita kaset!
+
+
+OPERASI-OPERASI BOOLEAN
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+AND (&&) — "DAN"
+Hasilnya TRUE hanya jika KEDUA operand TRUE.
+
+  A | B | A AND B       Analogi: "Aku mau ke toko JIKA hujan DAN aku punya
+  ---------------       payung." Hanya terjadi kalau KEDUA syarat terpenuhi.
+  0 | 0 |    0         Kalau hujan tapi tidak punya payung, aku tidak pergi.
+  0 | 1 |    0         Kalau punya payung tapi tidak hujan, aku juga tidak
+  1 | 0 |    0         pergi. Hanya kalau hujan DAN punya payung, baru pergi.
+  1 | 1 |    1
+
+                        Implementasi di hardware: rangkaian SERI
+                        Arus hanya mengalir jika kedua saklar tertutup
+
+                        ┌────┐    ┌────┐
+  Saklar A ────────────┤    ├────┤    ├──── Output
+                        └────┘    └────┘
+                        Saklar A  Saklar B
+                        (Keduanya harus tertutup agar arus mengalir)
+
+
+OR (||) — "ATAU"
+Hasilnya TRUE jika SALAH SATU operand TRUE (atau keduanya).
+
+  A | B | A OR B        Analogi: "Aku akan ke pesta JIKA Budi datang ATAU
+  --------------        Siti datang." Cukup salah satu datang, aku akan pergi.
+  0 | 0 |    0         Kalau keduanya datang, aku tetap pergi. Yang penting
+  0 | 1 |    1         ada minimal satu syarat yang terpenuhi.
+  1 | 0 |    1
+  1 | 1 |    1          Implementasi di hardware: rangkaian PARALEL
+                        Arus mengalir jika salah satu saklar tertutup
+
+                        ┌────┐
+               ┌────────┤    ├────────┐
+  Saklar A ────┤        └────┘        ├──── Output
+               │  ┌────┐              │
+               └──┤    ├──────────────┘
+                  └────┘
+                  Saklar B
+                  (Salah satu tertutup saja sudah cukup)
+
+
+NOT (!) — "KEBALIKAN"
+Membalik nilai: TRUE jadi FALSE, FALSE jadi TRUE.
+
+  A | NOT A             Analogi: "Lampu TIDAK menyala" = lampu mati.
+  ---------             "TIDAK benar bahwa hujan" = tidak hujan.
+  0 |   1               Setiap pernyataan punya kebalikannya, dan NOT
+  1 |   0               adalah operator yang membalik pernyataan itu.
+
+                        Implementasi: transistor inverter
+                        Sinyal tinggi jadi rendah, rendah jadi tinggi
+
+
+XOR (^) — "EXCLUSIVE OR" — "SALAH SATU, TAPI BUKAN KEDUANYA"
+Hasilnya TRUE jika operand BERBEDA.
+
+  A | B | A XOR B       Analogi: "Kamu boleh pakai sepatu HITAM atau COKLAT,
+  ----------------       tapi TIDAK boleh pakai keduanya sekaligus."
+  0 | 0 |    0         Kamu harus memilih salah satu, bukan keduanya.
+  0 | 1 |    1         Ini bedanya dengan OR biasa: pada OR, keduanya boleh.
+  1 | 0 |    1         Pada XOR, keduanya TIDAK boleh.
+  1 | 1 |    0
+                        Implementasi: kombinasi AND, OR, dan NOT
+                        A XOR B = (A OR B) AND (NOT (A AND B))
+
+
+BENANG MERAH: MENDETEKSI HURUF BESAR DENGAN BOOLEAN
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang mari kita hubungkan aljabar Boolean dengan benang merah kita:
+nama "ADI". Huruf-huruf dalam nama "ADI" semuanya huruf besar. Bagaimana
+komputer bisa tahu bahwa sebuah karakter adalah huruf besar?
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Dari Bab 1 kita tahu:                                          │
+  │  Huruf besar 'A' sampai 'Z' = ASCII 65 sampai 90               │
+  │  Huruf kecil 'a' sampai 'z' = ASCII 97 sampai 122              │
+  │                                                                  │
+  │  Jadi: sebuah karakter adalah huruf besar JIKA DAN HANYA JIKA  │
+  │  kode ASCII-nya >= 65 DAN kode ASCII-nya <= 90                 │
+  └──────────────────────────────────────────────────────────────────┘
+
+Ini adalah contoh SEMPURNA bagaimana masalah yang BUKAN matematika
+(mengenali huruf besar) diselesaikan dengan operasi matematis
+(perbandingan AND Boolean). Mari kita ikuti pipelinenya:
+
+MASALAH: Deteksi apakah sebuah karakter adalah huruf besar.
+ALGORITMA MATEMATIS: huruf_besar = (karakter >= 65) AND (karakter <= 90)
+IMPLEMENTASI C:
+    if (ch >= 'A' && ch <= 'Z') {
+        printf("Ini huruf besar!\n");
+    }
+
+Perhatikan: 'A' dan 'Z' di kode C akan otomatis dikonversi menjadi
+kode ASCInya, yaitu 65 dan 90. Jadi kode di atas sama dengan:
+    if (ch >= 65 && ch <= 90)
+
+Saat CPU menjalankan kode ini, ALU melakukan DUA perbandingan dan SATU
+operasi AND:
+1. ch >= 65? → hasilnya 0 atau 1
+2. ch <= 90? → hasilnya 0 atau 1
+3. (hasil1) AND (hasil2)? → hanya 1 jika keduanya TRUE
+
+Contoh: ch = 'D' (ASCII 68)
+  68 >= 65? TRUE (1)
+  68 <= 90? TRUE (1)
+  1 AND 1 = 1 → huruf besar! Benar, 'D' adalah huruf besar.
+
+Contoh: ch = 'd' (ASCII 100)
+  100 >= 65? TRUE (1)
+  100 <= 90? FALSE (0)
+  1 AND 0 = 0 → bukan huruf besar! Benar, 'd' adalah huruf kecil.
+
+Contoh: ch = '1' (ASCII 49)
+  49 >= 65? FALSE (0)
+  0 AND ? = 0 → bukan huruf besar! Benar, '1' adalah angka.
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  INI BUKAN MASALAH MATEMATIKA!                                  │
+  │                                                                  │
+  │  Mengenali huruf besar adalah masalah LINGUISTIK, bukan          │
+  │  matematika. Tapi karena kita MEMODELKAN karakter sebagai        │
+  │  angka (kode ASCII), masalah linguistik itu menjadi masalah      │
+  │  matematika: "apakah angka ini berada dalam rentang 65-90?"     │
+  │  Dan masalah matematika itu bisa diselesaikan oleh komputer      │
+  │  dengan operasi Boolean yang sangat sederhana!                   │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+BAGAIMANA ALU SECARA FISIK MELAKUKAN OPERASI BOOLEAN
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Kita sudah tahu operasi Boolean di atas kertas. Tapi bagaimana rangkaian
+listrik di dalam CPU benar-benar MELAKUKAN operasi tersebut? Jawabannya
+ada di transistor.
+
+GERBANG AND: DIBUAT DARI 2 TRANSISTOR SERI
+Dua transistor disusun secara seri (berjajar). Arus hanya bisa mengalir
+melewati KEDUA transistor jika KEDUANYA dalam keadaan ON. Jika salah satu
+transistor OFF, arus terblokir dan output = 0.
+
+  Input A ──┤ Transistor 1 ├──┤ Transistor 2 ├─── Output
+             (harus ON)         (harus ON)
+
+  - Input A=1, Input B=1 → kedua transistor ON → arus mengalir → Output = 1
+  - Input A=1, Input B=0 → transistor 2 OFF → arus terblokir → Output = 0
+  - Input A=0, Input B=1 → transistor 1 OFF → arus terblokir → Output = 0
+  - Input A=0, Input B=0 → kedua transistor OFF → Output = 0
+
+  Jadi saat kamu menulis if (a && b), yang terjadi di CPU adalah:
+  sinyal listrik mengalir melalui 2 transistor yang disusun seri.
+  Hasilnya: arus mengalir hanya jika KEDUA transistor ON.
+
+GERBANG OR: DIBUAT DARI 2 TRANSISTOR PARALEL
+Dua transistor disusun secara paralel (berdampingan). Arus bisa mengalir
+melewati SALAH SATU transistor jika SALAH SATU dalam keadaan ON. Arus
+tidak mengalir hanya jika KEDUANYA OFF.
+
+  Input A ──┤ Transistor 1 ├──┐
+                                ├─── Output
+  Input B ──┤ Transistor 2 ├──┘
+
+  - Input A=1, Input B=0 → transistor 1 ON → arus mengalir melalui jalur 1
+  - Input A=0, Input B=1 → transistor 2 ON → arus mengalir melalui jalur 2
+  - Input A=0, Input B=0 → kedua transistor OFF → tidak ada arus → Output = 0
+
+GERBANG NOT: DIBUAT DARI 1 TRANSISTOR INVERTER
+Satu transistor yang dihubungkan sedemikian rupa sehingga outputnya SELALU
+berlawanan dengan inputnya. Saat input HIGH (1), transistor ON dan
+menarik output ke LOW (0). Saat input LOW (0), transistor OFF dan
+output ditarik ke HIGH (1) oleh resistor.
+
+  Input ──┤ Transistor ├─── Output (kebalikan)
+           (inverter)
+
+  - Input = 1 → transistor ON → output tersambung ke ground → Output = 0
+  - Input = 0 → transistor OFF → output tersambung ke Vcc → Output = 1
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                         │
+  │                                                                  │
+  │  Bayangkan kamu punya dua keran air yang disusun SERI.           │
+  │  Air hanya bisa mengalir jika KEDUA keran dibuka.               │
+  │  Itu seperti operasi AND.                                        │
+  │                                                                  │
+  │  Sekarang bayangkan dua keran air yang disusun PARALEL.         │
+  │  Air bisa mengalir asalkan SALAH SATU keran dibuka.             │
+  │  Itu seperti operasi OR.                                         │
+  │                                                                  │
+  │  Dan bayangkan satu keran yang justru MENUTUP saat kamu         │
+  │  mendorong pegangannya, dan TERBUKA saat kamu melepaskannya.   │
+  │  Itu seperti operasi NOT — selalu kebalikan dari inputnya.      │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+PIPELINE: MASALAH → ALGORITMA BOOLEAN → IMPLEMENTASI PROGRAM
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Sebuah taman bermain punya aturan: pengunjung boleh naik roller
+coaster JIKA tinggi minimal 140 cm DAN umur minimal 10 tahun. Tuliskan
+logikanya!
+
+ALGORITMA MATEMATIS:
+  boleh_naik = (tinggi >= 140) AND (umur >= 10)
+
+IMPLEMENTASI DALAM BAHASA C:
+  if (tinggi >= 140 && umur >= 10) {
+      printf("Boleh naik!\n");
+  } else {
+      printf("Belum boleh naik.\n");
+  }
+
+Contoh lain:
+  MASALAH: Pintu otomatis toko terbuka JIKA ada orang di depan (sensor_1)
+            ATAU tombol buka ditekan (tombol).
+
+  ALGORITMA: buka_pintu = sensor_1 OR tombol
+  KODE C:    if (sensor_1 || tombol) { buka_pintu(); }
+
+LIHAT? Matematika Boolean menjadi kode program. Itulah jalurnya! Setiap
+kali kamu menulis if, else, while, atau for, di baliknya ada operasi
+Boolean yang dilakukan oleh transistor-transistor di dalam CPU kamu.
+
+
+TABEL KEBENARAN
+~~~~~~~~~~~~~~~~
+
+Tabel kebenaran adalah cara SYSTEMATIS untuk mendaftar semua kemungkinan
+input dan output dari suatu ekspresi logika. Ini penting karena:
+
+1. Memastikan logika kita benar untuk SEMUA kemungkinan, bukan hanya
+   kasus yang kita pikirkan pertama kali.
+2. Membantu menyederhanakan ekspresi logika yang rumit menjadi yang lebih
+   sederhana tapi hasilnya sama.
+3. Menjadi dasar untuk mendesain rangkaian digital — setiap tabel kebenaran
+   bisa diimplementasikan sebagai rangkaian transistor.
+
+Contoh: Ekspresi (A AND B) OR (NOT A)
+
+  A | B | A AND B | NOT A | (A AND B) OR (NOT A)
+  --------------------------------------------------
+  0 | 0 |    0    |   1   |         1
+  0 | 1 |    0    |   1   |         1
+  1 | 0 |    0    |   0   |         0
+  1 | 1 |    1    |   0   |         1
+
+Dari tabel ini kita bisa melihat bahwa hasilnya sama dengan (NOT A) OR B.
+Bisa dibuktikan? Ya! Ini disebut hukum De Morgan dan penyederhanaan Boolean.
+Hukum De Morgan menyatakan bahwa:
+  NOT (A AND B) = (NOT A) OR (NOT B)
+  NOT (A OR B) = (NOT A) AND (NOT B)
+
+Hukum ini sangat berguna ketika kamu ingin membalik kondisi logika. Misalnya,
+kamu punya kondisi "hujan DAN punya payung", lalu kamu ingin kondisi
+kebalikannya. Kebalikannya BUKAN "tidak hujan DAN tidak punya payung",
+melainkan "tidak hujan ATAU tidak punya payung". Hukum De Morgan
+menjamin ini!
+
+
+================================================================================
+3.2 ARITMATIKA BINER: MATEMATIKA YANG DIPAKAI CPU
+================================================================================
+
+CPU tidak bisa menghitung dalam desimal. CPU hanya bisa menghitung dalam
+BINER. Jadi ketika kamu menulis 5 + 3 dalam program, compiler menerjemahkan
+menjadi penjumlahan biner 0101 + 0011. Setiap angka desimal yang kamu tulis
+di kode program harus dikonversi menjadi biner terlebih dahulu, baru kemudian
+diproses oleh ALU. ALU tidak punya konsep "angka 5" atau "angka 3" — yang
+ADA hanyalah pola-pola bit.
+
+
+PENJUMLAHAN BINER
+~~~~~~~~~~~~~~~~~~~
+
+Aturannya sederhana: 0+0=0, 0+1=1, 1+0=1, 1+1=10 (tuliskan 0, bawa 1 ke
+kolom kiri). "Membawa 1 ke kolom kiri" ini disebut CARRY, sama seperti
+pada penjumlahan desimal ketika 9+1=10, kamu menulis 0 dan membawa 1.
+
+Contoh: 1011 + 0110
+
+      1011   (11 desimal)
+    + 0110   ( 6 desimal)
+    ------
+     10001   (17 desimal)
+
+Langkah demi langkah:
+  Kolom 0 (kanan): 1 + 0 = 1
+  Kolom 1: 1 + 1 = 10, tulis 0, carry 1
+  Kolom 2: 0 + 1 + 1(carry) = 10, tulis 0, carry 1
+  Kolom 3: 1 + 0 + 1(carry) = 10, tulis 10
+  Hasil: 10001 (17 desimal)
+  Verifikasi: 11 + 6 = 17
+
+
+PENGURANGAN BINER (MENGGUNAKAN COMPLEMEN DUA)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Bagaimana CPU melakukan pengurangan 10 - 3?
+
+ALGORITMA MATEMATIS (Complemen Dua):
+Kenapa tidak langsung kurangi? Karena rangkaian pengurangan jauh lebih rumit
+dari rangkaian penjumlahan. Jadi CPU mengakali: pengurangan diubah menjadi
+penjumlahan dengan bilangan negatif! Ini contoh brilian dari pipeline:
+masalah (pengurangan) diubah menjadi masalah lain (penjumlahan dengan
+bilangan negatif) yang lebih mudah diselesaikan.
+
+Langkah 1: Tentukan representasi complemen dua dari -3
+  - 3 dalam biner 4-bit: 0011
+  - Balik semua bit (one's complement): 1100
+  - Tambahkan 1: 1100 + 1 = 1101
+
+Langkah 2: Jumlahkan 10 + (-3 dalam complemen dua)
+  1010 (10) + 1101 (-3) = 10111
+
+Langkah 3: Buang carry (bit ke-5), hasilnya 0111 = 7
+
+Kenapa ini bekerja? Karena dalam sistem complemen dua:
+  A - B = A + (-B) = A + (bitwise_not(B) + 1)
+
+Ini adalah contoh sempurna dari pipeline:
+  MASALAH (pengurangan) → ALGORITMA (ubah jadi penjumlahan) → IMPLEMENTASI
+  (gunakan full adder yang sudah ada, tidak perlu rangkaian baru!)
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                         │
+  │                                                                  │
+  │  Bayangkan kamu punya kalkulator yang HANYA bisa menjumlahkan.  │
+  │  Kamu mau menghitung 10 - 3. Kamu tidak bisa langsung kurangi! │
+  │  Tapi kamu PINTAR: kamu tahu bahwa 10 - 3 sama dengan          │
+  │  10 + (-3). Jadi kamu menjumlahkan 10 + (-3) = 7.              │
+  │  Itulah yang dilakukan CPU! CPU hanya punya "kalkulator         │
+  │  penjumlahan", jadi setiap pengurangan diubah menjadi           │
+  │  penjumlahan dengan bilangan negatif.                            │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+OVERFLOW DAN UNDERFLOW
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+OVERFLOW terjadi ketika hasil operasi melebihi jangkauan tipe data.
+
+  Contoh: 8-bit unsigned (jangkauan 0-255)
+  255 + 1 = ??? Bukan 256! Karena hanya ada 8 bit, bit ke-9 terbuang.
+  11111111 + 00000001 = 1 00000000 → bit ke-9 terbuang → hasilnya 00000000 = 0
+
+  Jadi 255 + 1 = 0 dalam 8-bit unsigned! Ini BUKAN kesalahan — ini konsekuensi
+  dari keterbatasan jumlah bit. Sama seperti odometer mobil yang berputar
+  kembali ke 000 setelah 999.
+
+UNDERFLOW terjadi ketika hasil operasi di bawah jangkauan minimum.
+
+  Contoh: 0 - 1 pada unsigned 8-bit
+  00000000 - 00000001 = ??? Hasilnya "meminjam" dari bit yang tidak ada,
+  sehingga menjadi 11111111 = 255.
+
+  Jadi 0 - 1 = 255 dalam 8-bit unsigned! Ini disebut "wrapping".
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                     │
+  │                                                              │
+  │  Bayangkan odometer (penghitung kilometer) mobil yang hanya  │
+  │  punya 3 digit (000 sampai 999).                            │
+  │                                                              │
+  │  Kalau odometer menunjukkan 999 dan kamu maju 1 km:         │
+  │  999 + 1 = 000 (bukan 1000, karena tidak ada digit ke-4!)  │
+  │  Ini sama seperti overflow!                                  │
+  │                                                              │
+  │  Kalau odometer menunjukkan 000 dan kamu mundur 1 km:       │
+  │  000 - 1 = 999 (bukan -1, karena tidak ada tanda minus!)   │
+  │  Ini sama seperti underflow!                                 │
+  └──────────────────────────────────────────────────────────────┘
+
+
+OPERASI MODULUS DAN PEMBAGIAN INTEGER
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Modulus (%) menghasilkan SISA pembagian:
+  17 % 5 = 2  (karena 17 = 3x5 + 2, sisanya 2)
+  10 % 3 = 1  (karena 10 = 3x3 + 1, sisanya 1)
+  24 % 6 = 0  (karena 24 = 4x6 + 0, habis dibagi, sisanya 0)
+
+Pembagian integer membuang bagian desimal:
+  17 / 5 = 3  (bukan 3.4! Bagian .4 dibuang, BUKAN dibulatkan)
+  7 / 2 = 3   (bukan 3.5!)
+
+PIPELINE: MASALAH → ALGORITMA → IMPLEMENTASI
+
+  MASALAH: Tentukan apakah sebuah angka genap atau ganjil.
+
+  ALGORITMA MATEMATIS:
+  - Angka genap jika habis dibagi 2 (sisa = 0)
+  - Angka ganjil jika tidak habis dibagi 2 (sisa = 1)
+  - Gunakan operasi modulus: n % 2
+
+  IMPLEMENTASI C:
+  if (n % 2 == 0) {
+      printf("Genap\n");
+  } else {
+      printf("Ganjil\n");
+  }
+
+  MASALAH: Dapatkan digit terakhir dari angka 347.
+
+  ALGORITMA: 347 % 10 = 7 (sisa pembagian dengan 10 selalu memberi digit terakhir)
+
+  IMPLEMENTASI C:
+  int digit_terakhir = angka % 10;
+
+  MASALAH: Dapatkan dua digit terakhir dari angka 3479.
+
+  ALGORITMA: 3479 % 100 = 79 (sisa pembagian dengan 100 memberi 2 digit terakhir)
+
+  IMPLEMENTASI C:
+  int dua_digit = angka % 100;
+
+
+BENANG MERAH: OPERASI MATEMATIKA PADA TEKS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Menjumlahkan kode ASCII tidak masuk akal untuk nama. Misalnya, 'A' + 'D' + 'I'
+= 65 + 68 + 73 = 206. Apa artinya 206? Tidak ada artinya! Kamu tidak bisa
+menjumlahkan huruf seperti kamu menjumlahkan apel. Tapi ada operasi matematika
+pada teks yang justru SANGAT berguna:
+
+HASH CODE: SIDIK JARI TEKS
+Salah satu operasi matematika yang paling berguna pada teks adalah HASH CODE.
+Hash code adalah semacam "sidik jari" untuk teks, dibuat dengan menjumlahkan
+semua kode karakter. Hash code ini bisa dipakai untuk PENCARIAN CEPAT.
+
+  hash("ADI") = 65 + 68 + 73 = 206
+
+  Kalau kamu punya 1000 nama dan ingin mencari "ADI", kamu bisa
+  menyimpan nama-nama dalam "kotak-kotak" berdasarkan hash code-nya.
+  Kotak nomor 206 berisi semua nama yang hash code-nya 206.
+  Jadi saat mencari "ADI", kamu langsung lihat kotak 206,
+  bukan memeriksa semua 1000 nama satu per satu!
+
+  Tentu saja, hash code sederhana ini punya kelemahan: dua nama berbeda
+  bisa punya hash code yang sama (ini disebut COLLISION). Misalnya,
+  nama "DAI" punya hash code yang sama: 68 + 65 + 73 = 206. Tapi
+  para ilmuwan komputer sudah menemukan rumus hash yang jauh lebih
+  baik, yang meminimalkan collision.
+
+PERBANDINGAN STRING: "ADI" VS "BUDI"
+Operasi matematika lain yang berguna pada teks adalah PERBANDINGAN.
+Bagaimana komputer membandingkan dua nama?
+
+  "ADI" vs "BUDI":
+  - Bandingkan karakter pertama: 'A'(65) vs 'B'(66)
+  - 65 < 66, jadi "ADI" lebih dulu daripada "BUDI" secara alfabet
+  - Selesai! Tidak perlu lihat karakter berikutnya.
+
+  "ADI" vs "ADA":
+  - Bandingkan karakter pertama: 'A'(65) vs 'A'(65) → SAMA
+  - Bandingkan karakter kedua: 'D'(68) vs 'D'(68) → SAMA
+  - Bandingkan karakter ketiga: 'I'(73) vs 'A'(65) → 73 > 65
+  - Jadi "ADA" lebih dulu daripada "ADI" secara alfabet
+
+  Dalam bahasa C, perbandingan string dilakukan oleh fungsi strcmp():
+    strcmp("ADI", "BUDI") → hasilnya negatif (ADI lebih dulu)
+    strcmp("ADI", "ADA") → hasilnya positif (ADA lebih dulu)
+    strcmp("ADI", "ADI") → hasilnya 0 (sama persis)
+
+  Di balik layar, strcmp() membandingkan kode ASCII karakter per karakter.
+  Jadi perbandingan TEKS sebenarnya adalah perbandingan ANGKA!
+
+
+================================================================================
+3.3 DARI MASALAH NON-MATEMATIKA KE ALGORITMA MATEMATIS
+================================================================================
+
+Ini adalah section PALING PENTING dari bab ini. Di sini kita akan melihat
+BAGAIMANA masalah yang kelihatannya TIDAK berhubungan dengan matematika
+justru bisa diselesaikan dengan algoritma matematis. Ini adalah inti dari
+seluruh bab ini: mengapa matematika penting dalam pemrograman BUKAN karena
+kamu harus jago hitung, tapi karena SETIAP MASALAH bisa dimodelkan secara
+matematis. Dan begitu masalahnya dimodelkan sebagai matematika, komputer
+bisa menyelesaikannya dengan CEPAT.
+
+Banyak orang mengira pemrograman itu soal "hitung-menghitung". Tidak!
+Pemrograman itu soal MEMECAHKAN MASALAH. Dan alat untuk memecahkan masalah
+adalah ALGORITMA, yang merupakan langkah-langkah MATEMATIS. Jadi bahkan
+masalah yang SAMA SEKALI tidak berbau matematika — seperti mencari nama,
+mengurutkan daftar, atau membuat jadwal — tetap diselesaikan dengan
+matematika.
+
+Mari kita buktikan dengan contoh demi contoh...
+
+
+═══════════════════════════════════════════════════════════════════════════════
+CONTOH 1: MENCARI NAMA DALAM DAFTAR (BENANG MERAH)
+═══════════════════════════════════════════════════════════════════════════════
+
+MASALAH:
+Kamu punya daftar 1000 nama siswa. Kamu ingin tahu apakah nama "ADI" ada
+di daftar tersebut. Ini bukan masalah matematika — ini masalah PENCARIAN
+INFORMASI! Kamu tidak diminta menghitung apa-apa. Kamu hanya diminta
+menemukan sebuah nama.
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                         │
+  │                                                                  │
+  │  Bayangkan kamu punya buku telepon tebal dengan 1000 nama.      │
+  │  Kamu mau mencari nomor telepon "ADI". Bagaimana caranya?      │
+  │  Cara paling sederhana: buka halaman 1, cek nama pertama.      │
+  │  Kalau bukan "ADI", lihat nama kedua. Terus sampai ketemu.     │
+  │  Cara pintar: buka di tengah buku, lihat huruf awalnya, lalu   │
+  │  pilih separuh kiri atau kanan. Setiap langkah mengeliminasi   │
+  │  SETENGAH dari sisa nama!                                       │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+ALGORITMA LINEAR SEARCH (Pencarian Linear):
+1. Mulai dari nama pertama
+2. Bandingkan dengan "ADI"
+3. Jika sama → ketemu! Jika tidak → lanjut ke nama berikutnya
+4. Ulangi sampai ketemu atau sampai daftar habis
+
+Implementasi C:
+
+    int cari_nama(char daftar[][50], int n, char target[]) {
+        int i;
+        for (i = 0; i < n; i++) {
+            if (strcmp(daftar[i], target) == 0) {
+                return i;  /* ketemu di indeks i */
+            }
+        }
+        return -1;  /* tidak ketemu */
+    }
+
+Berapa lama? Paling buruk: 1000 perbandingan. Rata-rata: 500 perbandingan.
+Artinya, kalau "ADI" ada di urutan terakhir, kamu harus membandingkan 999
+nama yang salah dulu baru menemukannya. Itu SANGAT LAMBAT untuk daftar yang
+besar. Bayangkan kalau daftarnya 1 juta nama — kamu harus membandingkan
+hingga 1 juta kali!
+
+
+ALGORITMA BINARY SEARCH (Pencarian Biner) — JAUH LEBIH CEPAT:
+
+Tapi KALAU daftarnya SUDAH DIURUTKAN secara alfabet, kita bisa menggunakan
+trik matematika yang brilian:
+
+1. Buka daftar di TENGAH (nama ke-500)
+2. Bandingkan "ADI" dengan nama di tengah
+3. Jika "ADI" lebih kecil (lebih awal alfabet), cari di separuh KIRI
+4. Jika "ADI" lebih besar, cari di separuh KANAN
+5. Ulangi sampai ketemu atau daftar habis
+
+Analogi: Mencari kata "gajah" di kamus. Kamu tidak mulai dari halaman 1!
+Kamu buka di tengah, lihat huruf awal, lalu pilih separuh kiri atau kanan.
+Setiap langkah mengeliminasi SETENGAH kemungkinan!
+
+Mari kita simulasikan dengan daftar 1000 nama yang sudah terurut:
+
+  Langkah 1: Cek nama ke-500. Misalnya nama ke-500 = "MURNI".
+    "ADI" < "MURNI"? Ya (A lebih awal dari M).
+    Jadi cari di separuh KIRI (nama 1-499).
+    Sisa kemungkinan: 500 nama.
+
+  Langkah 2: Cek nama ke-250. Misalnya = "DEWI".
+    "ADI" < "DEWI"? Ya.
+    Jadi cari di separuh KIRI (nama 1-249).
+    Sisa kemungkinan: 250 nama.
+
+  Langkah 3: Cek nama ke-125. Misalnya = "BUDI".
+    "ADI" < "BUDI"? Ya.
+    Jadi cari di separuh KIRI (nama 1-124).
+    Sisa kemungkinan: 125 nama.
+
+  Langkah 4: Cek nama ke-62. Misalnya = "ANDI".
+    "ADI" < "ANDI"? Tidak.
+    Jadi cari di separuh KANAN (nama 63-124).
+    Sisa kemungkinan: 62 nama.
+
+  ... dan seterusnya ...
+
+  Setiap langkah, jumlah kemungkinan BERKURANG SETENGAH!
+  1000 → 500 → 250 → 125 → 62 → 31 → 15 → 7 → 3 → 1
+
+  Berapa langkah? Paling banyak 10 perbandingan!
+  Karena 2^10 = 1024 > 1000. Jadi 10 langkah sudah cukup.
+
+Implementasi C:
+
+    int cari_nama_biner(char daftar[][50], int n, char target[]) {
+        int kiri = 0, kanan = n - 1;
+        while (kiri <= kanan) {
+            int tengah = (kiri + kanan) / 2;
+            int banding = strcmp(daftar[tengah], target);
+            if (banding == 0) return tengah;       /* ketemu! */
+            else if (banding < 0) kiri = tengah + 1;  /* cari kanan */
+            else kanan = tengah - 1;                   /* cari kiri */
+        }
+        return -1;  /* tidak ketemu */
+    }
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  INI ADALAH KEKUATAN MATEMATIKA!                               │
+  │                                                                  │
+  │  Linear Search: paling buruk 1000 langkah                       │
+  │  Binary Search: paling buruk 10 langkah                         │
+  │                                                                  │
+  │  Dari 1000 menjadi 10! Itu pengurangan 99%!                    │
+  │  Dan ini bukan sihir — ini MATEMATIKA.                         │
+  │  Setiap langkah binary search mengeliminasi SETENGAH            │
+  │  kemungkinan, jadi 1000 → 500 → 250 → ... → 1                │
+  │  dalam hanya log2(1000) ≈ 10 langkah.                          │
+  │                                                                  │
+  │  Kalau daftarnya 1 MILIYAR nama:                                │
+  │  Linear Search: paling buruk 1.000.000.000 langkah              │
+  │  Binary Search: paling buruk 30 langkah!                       │
+  │  (karena 2^30 = 1.073.741.824 > 1 milyar)                     │
+  │                                                                  │
+  │  Masalah PENCARIAN INFORMASI diselesaikan dengan ALJABAR        │
+  │  (pembagian dua / bisection) dan PERBANDINGAN (strcmp).         │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+CONTOH 2: MENGURUTKAN DAFTAR NAMA
+═══════════════════════════════════════════════════════════════════════════════
+
+MASALAH:
+Kamu punya daftar nama yang berantakan. Kamu ingin mengurutkannya secara
+alfabet. Ini masalah ORGANISASI, bukan matematika. Kamu tidak menghitung
+apa-apa. Kamu hanya ingin nama-nama tersusun rapi dari A sampai Z.
+
+Tapi untuk bisa menggunakan binary search (yang super cepat!), daftar harus
+sudah terurut. Jadi pengurutan adalah langkah PERSIAPAN yang sangat penting.
+
+ALGORITMA BUBBLE SORT (Pengurutan Gelembung):
+1. Bandingkan nama pertama dan kedua. Jika urutan salah, tukar!
+2. Bandingkan nama kedua dan ketiga. Jika urutan salah, tukar!
+3. Terus sampai akhir. Nama terbesar "menggelembung" ke atas.
+4. Ulangi dari awal sampai tidak ada lagi yang perlu ditukar.
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                         │
+  │                                                                  │
+  │  Bayangkan gelembung di dalam air. Gelembung yang besar (nama   │
+  │  yang "besar" secara alfabet) perlahan-lahan naik ke atas.     │
+  │  Setiap kali kamu bandingkan dua nama yang bersebelahan dan     │
+  │  tukar posisinya kalau urutannya salah, nama yang "besar"      │
+  │  akan bergeser ke kanan sedikit demi sedikit, seperti           │
+  │  gelembung yang naik ke permukaan air.                          │
+  └──────────────────────────────────────────────────────────────────┘
+
+Mari kita simulasikan dengan daftar: BUDI, ADI, CECE, ANI
+
+  Putaran 1:
+  BUDI vs ADI → salah urutan! Tukar → ADI, BUDI, CECE, ANI
+  BUDI vs CECE → benar urutan, tidak ditukar → ADI, BUDI, CECE, ANI
+  CECE vs ANI → salah urutan! Tukar → ADI, BUDI, ANI, CECE
+  (CECE sudah "menggelembung" ke posisi terakhir)
+
+  Putaran 2:
+  ADI vs BUDI → benar urutan, tidak ditukar → ADI, BUDI, ANI, CECE
+  BUDI vs ANI → salah urutan! Tukar → ADI, ANI, BUDI, CECE
+  (BUDI menggelembung ke posisi ketiga)
+
+  Putaran 3:
+  ADI vs ANI → benar urutan, tidak ditukar → ADI, ANI, BUDI, CECE
+  (Tidak ada pertukaran lagi — selesai!)
+
+  Hasil: ADI, ANI, BUDI, CECE — sudah terurut!
+
+Implementasi C:
+
+    void urutkan_nama(char daftar[][50], int n) {
+        int i, j;
+        char temp[50];
+        for (i = 0; i < n-1; i++) {
+            for (j = 0; j < n-1-i; j++) {
+                if (strcmp(daftar[j], daftar[j+1]) > 0) {
+                    strcpy(temp, daftar[j]);
+                    strcpy(daftar[j], daftar[j+1]);
+                    strcpy(daftar[j+1], temp);
+                }
+            }
+        }
+    }
+
+Perhatikan bahwa pertukaran (strcpy) membutuhkan variabel sementara (temp),
+sama seperti menukar isi dua gelas yang kita pelajari di contoh sebelumnya.
+Juga, strcmp() digunakan untuk membandingkan string, karena di bahasa C,
+kita tidak bisa langsung menggunakan operator > pada string.
+
+Masalah ORGANISASI (mengurutkan nama) diselesaikan dengan PERBANDINGAN
+(strcmp) dan PERTUKARAN (strcpy) — dua operasi matematis sederhana yang
+diterapkan pada teks.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+CONTOH 3: MENENTUKAN JADWAL PELAJARAN TANPA BENTROKAN
+═══════════════════════════════════════════════════════════════════════════════
+
+MASALAH:
+Sekolah punya 10 mata pelajaran dan 5 ruang kelas. Beberapa pelajaran
+tidak bisa dijadwalkan bersamaan karena guru yang sama. Misalnya:
+- Pak Budi mengajar Matematika dan Fisika, jadi keduanya tidak bisa
+  bersamaan
+- Bu Siti mengajar Bahasa Indonesia dan Bahasa Inggris, jadi keduanya
+  tidak bisa bersamaan
+- Dan seterusnya...
+
+Ini masalah ADMINISTRASI, bukan matematika. Tapi tahukah kamu bahwa
+masalah ini punya solusi yang elegan menggunakan TEORI GRAF?
+
+ALGORITMA: GRAPH COLORING (Pewarnaan Graf)
+
+Langkah 1: Buat GRAF
+  - Setiap pelajaran = satu titik (node)
+  - Tarik garis (edge) antara dua pelajaran yang bentrok (guru sama)
+
+  Misalnya:
+  Matematika ── Fisika (Pak Budi)
+  B.Indonesia ── B.Inggris (Bu Siti)
+  Kimia ── Biologi (Pak Agus)
+  Matematika ── Kimia (ruang lab sama)
+
+Langkah 2: WARNAI titik-titik
+  - Warnai titik-titik sehingga tidak ada dua titik bertetangga
+    (yang dihubungkan garis) yang punya warna SAMA
+  - Setiap warna = satu slot waktu
+  - Minimum warna = minimum slot waktu yang dibutuhkan
+
+  Misalnya:
+  Warna Merah: Matematika, B.Inggris, Biologi (tidak bertetangga)
+  Warna Biru: Fisika, B.Indonesia, Kimia (tidak bertetangga)
+
+  Jadi kita cuma butuh 2 slot waktu! Jauh lebih efisien daripada
+  10 slot waktu kalau kita tidak menggunakan algoritma.
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                         │
+  │                                                                  │
+  │  Bayangkan kamu mewarnai peta Indonesia. Setiap provinsi =      │
+  │  satu wilayah. Dua provinsi yang berbatasan tidak boleh         │
+  │  punya warna sama (supaya tidak bingung mana batasnya).        │
+  │  Berapa warna minimum yang kamu butuhkan?                       │
+  │                                                                  │
+  │  Nah, masalah jadwal pelajaran itu SAMA PERSIS dengan masalah  │
+  │  mewarnai peta! Pelajaran yang "berbatasan" (guru sama) tidak  │
+  │  boleh "sewarna" (sewaktu). Dan teori graf memberi cara         │
+  │  sistematis untuk menyelesaikannya.                              │
+  └──────────────────────────────────────────────────────────────────┘
+
+Ini masalah jadwal yang sebenarnya, tapi diselesaikan dengan TEORI GRAF
+yang merupakan cabang MATEMATIKA! Masalah administrasi → model graf →
+pewarnaan graf → jadwal tanpa bentrokan. Pipeline lengkap!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+CONTOH 4: MENGOMPRES TEKS
+═══════════════════════════════════════════════════════════════════════════════
+
+MASALAH:
+Kamu punya pesan panjang dan ingin mengirimnya dengan sedikit data
+mungkin. Ini masalah EFEKTIVITAS, bukan matematika. Kamu tidak menghitung
+apa-apa. Kamu hanya ingin pesanmu lebih ringkas agar lebih cepat dikirim
+dan lebih sedikit memakan ruang penyimpanan.
+
+ALGORITMA HUFFMAN CODING:
+1. Hitung frekuensi setiap karakter dalam pesan
+2. Karakter yang sering muncul diberi kode PENDEK
+3. Karakter yang jarang muncul diberi kode PANJANG
+4. Hasilnya: pesan menjadi lebih pendek tanpa kehilangan informasi!
+
+Contoh: Dalam teks "AADIIADI"
+  A muncul 3 kali
+  D muncul 2 kali
+  I muncul 3 kali
+
+  Kalau pakai ASCII biasa, setiap karakter = 8 bit:
+  "AADIIADI" = 8 karakter x 8 bit = 64 bit
+
+  Dengan Huffman, karakter yang sering muncul diberi kode pendek:
+  A = 00 (2 bit)
+  I = 01 (2 bit)
+  D = 10 (2 bit)
+
+  "AADIIADI" = 00 00 10 01 01 00 10 01 = 16 bit
+  Hemat: dari 64 bit menjadi 16 bit! Penghematan 75%!
+
+  Dalam kasus nyata dengan teks yang lebih panjang, penghematan
+  bisa mencapai 50-60%. File ZIP, PNG, dan MP3 semuanya menggunakan
+  variasi dari prinsip Huffman ini.
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                         │
+  │                                                                  │
+  │  Bayangkan kamu sedang menulis pesan singkat (SMS) dan tiap     │
+  │  huruf dikenai biaya. Huruf yang sering dipakai (seperti        │
+  │  A, I, N) kamu ganti dengan KODE SINGKAT, misalnya "1", "2",   │
+  │  "3". Huruf yang jarang dipakai (seperti Z, X, Q) kamu biarkan │
+  │  utuh. Jadi pesan "ANAK" jadi "1N12" — lebih pendek!           │
+  │  Itulah prinsip Huffman: yang sering muncul, kodenya pendek.   │
+  └──────────────────────────────────────────────────────────────────┘
+
+Prinsip matematika yang mendasari: TEORI INFORMASI SHANNON, yang
+menyatakan bahwa panjang kode optimal untuk sebuah simbol sebanding
+dengan logaritma dari kebalikan probabilitas kemunculannya. Artinya,
+makin jarang simbol muncul, makin panjang kodenya harusnya. Ini
+murni matematika yang diterapkan pada masalah penyimpanan teks!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+CONTOH 5: MENCARI RUTE TERPENDEK
+═══════════════════════════════════════════════════════════════════════════════
+
+MASALAH:
+Kamu mau pergi dari rumah ke sekolah. Ada beberapa jalan yang bisa
+dilalui, masing-masing dengan jarak yang berbeda. Kamu ingin rute
+TERPENDEK. Ini masalah NAVIGASI, bukan matematika. Kamu tidak menghitung
+rumus. Kamu hanya ingin tahu jalan mana yang paling dekat.
+
+ALGORITMA DIJKSTRA:
+1. Representasikan peta sebagai GRAF: persimpangan = titik (node),
+   jalan = garis (edge)
+2. Setiap jalan punya "bobot" (jarak dalam meter)
+3. Algoritma Dijkstra mencari jalur dengan total bobot minimum
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │                                                              │
+  │  Rumah ──300m── A ──200m── B ──100m── Sekolah               │
+  │                  │           │                                │
+  │                 150m        50m                               │
+  │                  │           │                                │
+  │                  C ──400m── D ──250m── Sekolah               │
+  │                                                              │
+  │  Rute 1: Rumah → A → B → Sekolah = 300+200+100 = 600m     │
+  │  Rute 2: Rumah → A → C → D → Sekolah = 300+150+400+250    │
+  │          = 1100m                                             │
+  │  Rute 3: Rumah → A → B → D → Sekolah = 300+200+50+250     │
+  │          = 800m                                              │
+  │                                                              │
+  │  Rute terpendek: Rute 1 = 600m                              │
+  └──────────────────────────────────────────────────────────────┘
+
+Ini adalah masalah KEHIDUPAN SEHARI-HARI yang diselesaikan dengan
+TEORI GRAF dan ALJABAR! Aplikasi Google Maps, Waze, dan Gojek
+semuanya menggunakan variasi dari algoritma Dijkstra untuk mencari
+rute terpendek. Tanpa algoritma ini, navigasi digital tidak akan ada.
+
+Cara kerja Dijkstra secara sederhana:
+1. Mulai dari titik awal (Rumah), tandai jarak = 0
+2. Untuk setiap tetangga yang belum dikunjungi, hitung jarak total
+3. Kunjungi titik dengan jarak terkecil yang belum dikunjungi
+4. Ulangi sampai sampai di titik tujuan
+5. Jarak yang dihitung di titik tujuan = jarak terpendek!
+
+Masalah NAVIGASI → model GRAF → algoritma DIJKSTRA → rute terpendek.
+Pipeline lengkap!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+CONTOH 6: MENGENKRIPSI PESAN RAHASIA
+═══════════════════════════════════════════════════════════════════════════════
+
+MASALAH:
+Kamu ingin mengirim pesan ke teman tanpa orang lain bisa membaca. Ini
+masalah KEAMANAN, bukan matematika. Kamu tidak menghitung apa-apa.
+Kamu hanya ingin pesanmu tidak bisa dibaca oleh orang yang tidak berhak.
+
+ALGORITMA RSA (disederhanakan):
+1. Pilih dua bilangan prima besar p dan q
+2. Hitung n = p x q
+3. Kunci publik = (e, n), kunci privat = (d, n)
+4. Enkripsi: ciphertext = plaintext^e mod n
+5. Dekripsi: plaintext = ciphertext^d mod n
+
+Kenapa aman? Karena memfaktorkan n (yang sangat besar) menjadi p x q
+membutuhkan waktu BERPULUH-PULUH TAHUN bahkan untuk komputer tercepat!
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                         │
+  │                                                                  │
+  │  Bayangkan kamu punya kotak brankas dengan DUA kunci:           │
+  │  - Kunci PENGUNCIAN (kunci publik): siapa saja boleh punya,    │
+  │    boleh dipakai untuk MENGUNCI brankas                         │
+  │  - Kunci PEMBUKAAN (kunci privat): hanya kamu yang punya,      │
+  │    hanya bisa dipakai untuk MEMBUKA brankas                     │
+  │                                                                  │
+  │  Jadi siapa saja bisa mengunci pesan di dalam brankas menggunakan│
+  │  kunci publik, tapi hanya kamu yang bisa membukanya dengan      │
+  │  kunci privat.                                                   │
+  │                                                                  │
+  │  Rahasia keamanannya: kunci pembukaan bisa DIIHITUNG dari      │
+  │  kunci penguncian, TAPI perhitungannya butuh MEMFAKTORKAN      │
+  │  bilangan yang sangat besar, yang membutuhkan waktu             │
+  │  PULUHAN TAHUN.                                                 │
+  └──────────────────────────────────────────────────────────────────┘
+
+Contoh sederhana (bilangan kecil, mudah dipecahkan):
+  p = 61, q = 53
+  n = 61 x 53 = 3233
+  Kunci publik: (17, 3233)
+  Kunci privat: (2753, 3233)
+
+  Enkripsi huruf 'A' (ASCII 65):
+  ciphertext = 65^17 mod 3233 = 2790
+
+  Dekripsi:
+  plaintext = 2790^2753 mod 3233 = 65 = 'A'
+
+  Dalam praktik nyata, n tidak 4 digit tapi 600+ digit!
+  Memfaktorkan bilangan 600 digit membutuhkan milyaran tahun.
+
+Ini adalah masalah KEAMANAN yang diselesaikan dengan TEORI BILANGAN!
+Tanpa teori bilangan (cabang matematika murni), internet aman tidak akan
+ada. Setiap kali kamu membuka situs dengan HTTPS, algoritma serupa ini
+melindungi datamu. Transaksi perbankan online, WhatsApp, email terenkripsi
+— semuanya bergantung pada teori bilangan.
+
+
+MENGAPA MATEMATIKA PENTING DALAM PEMROGRAMAN?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang kita sudah melihat enam contoh. Mari kita rangkum pelajaran
+pentingnya:
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  MASALAH              →  ALGORITMA MATEMATIS                    │
+  │  ────────────────────────────────────────────────────────────── │
+  │  Mencari nama         →  Linear/Binary Search (aljabar)        │
+  │  Mengurutkan daftar   →  Bubble Sort (perbandingan)            │
+  │  Membuat jadwal       →  Graph Coloring (teori graf)           │
+  │  Mengompres teks      →  Huffman Coding (teori informasi)      │
+  │  Mencari rute         →  Dijkstra (teori graf + aljabar)       │
+  │  Mengenkripsi pesan   →  RSA (teori bilangan)                  │
+  │                                                                  │
+  │  Kesimpulan: SETIAP masalah, bahkan yang TIDAK berhubungan     │
+  │  dengan angka, bisa dimodelkan secara matematis. Dan begitu    │
+  │  masalahnya dimodelkan sebagai matematika, komputer bisa        │
+  │  menyelesaikannya dengan CEPAT.                                 │
+  │                                                                  │
+  │  Bukan karena kamu harus jago hitung, tapi karena cara         │
+  │  BERPIKIR matematis — mengurai masalah menjadi langkah-langkah │
+  │  logis yang bisa dijalankan oleh mesin — adalah KETERAMPILAN   │
+  │  FONDASIONAL dalam pemrograman.                                 │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+3.4 FISIKA DAN BATASAN KOMPUTASI
+================================================================================
+
+Di section sebelumnya, kita melihat bahwa matematika memberi kita ALAT
+untuk memecahkan masalah. Tapi matematika juga punya BATASAN, dan batasan
+itu berasal dari FISIKA. Komputer bukan mesin ajaib tanpa batas — komputer
+adalah mesin FISIK yang tunduk pada hukum-hukum alam. Dan hukum-hukum alam
+ini memengaruhi KEPUTUSAN PEMROGRAMAN yang kita buat setiap hari.
+
+Bagian ini BUKAN "tempelan" fisika yang tidak berhubungan dengan pemrograman.
+Bagian ini menjelaskan MENGAPA kita harus membuat keputusan pemrograman
+tertentu — mengapa int 32-bit, mengapa float tidak presisi, mengapa
+single-core tidak bisa lebih cepat. Semuanya bermuara pada FISIKA.
+
+
+MENGAPA INT 32-BIT? MENGAPA BUKAN 64-BIT ATAU 16-BIT?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Kamu mungkin bertanya-tanya: mengapa tipe data int di bahasa C biasanya
+32-bit? Kenapa tidak 16-bit yang lebih hemat memori? Atau 64-bit yang
+bisa menyimpan angka lebih besar? Jawabannya erat kaitannya dengan
+HARDWARE.
+
+Prosesor 32-bit memproses data 32-bit sekaligus. Apa artinya? Artinya:
+- Data bus-nya 32 kawat (bisa mentransfer 32 bit sekaligus)
+- Register-registernya masing-masing 32 bit
+- ALU-nya dirancang untuk mengoperasikan data 32-bit
+
+Jadi pilihan int = 32-bit BUKAN sembarangan. Ini DIOPTIMALKAN untuk
+hardware yang ada. Mari kita lihat apa yang terjadi kalau kita memilih
+berbeda:
+
+Jika kita pakai int 16-bit pada prosesor 32-bit:
+- Setengah kapasitas register terbuang! Register 32-bit hanya diisi
+  data 16-bit. 16 bit sisanya tidak terpakai.
+- Boros! Meskipun hemat memori, CPU tidak bekerja secara efisien.
+- Jangkauan int 16-bit hanya -32768 sampai 32767. Sangat kecil!
+  Bayangkan kamu ingin menyimpan populasi kota Jakarta (sekitar 10 juta).
+  int 16-bit TIDAK CUKUP.
+
+Jika kita pakai int 64-bit pada prosesor 32-bit:
+- Prosesor perlu 2 SIKLUS untuk memproses satu operasi! Karena register
+  hanya 32-bit, data 64-bit harus diproses dalam dua bagian: 32 bit
+  pertama di siklus pertama, 32 bit kedua di siklus kedua.
+- Lebih lambat! Keuntungannya: jangkauan jauh lebih besar.
+- Tapi untuk kebanyakan program, jangkauan int 32-bit (-2 milyar sampai
+  +2 milyar) sudah cukup.
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Pipeline: Masalah → Pilihan Tipe Data → Konsekuensi            │
+  │                                                                  │
+  │  Masalah: Programmer butuh angka besar (misal: menghitung       │
+  │  populasi dunia = 8 milyar)                                     │
+  │  → Algoritma: gunakan tipe data yang cukup besar               │
+  │  → Pilihan: gunakan long long (64-bit)                          │
+  │  → Implementasi: long long populasi = 8000000000LL;            │
+  │  → TAPI: pada prosesor 32-bit, operasi pada long long           │
+  │    membutuhkan 2 siklus, jadi LEBIH LAMBAT                      │
+  │  → Keputusan: gunakan int kalau cukup, long long kalau perlu   │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+MENGAPA FLOAT TIDAK PRESISI?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ini adalah salah satu kejutan terbesar bagi programmer pemula: komputer
+TIDAK bisa merepresentasikan bilangan desimal dengan tepat! Misalnya,
+0.1 + 0.2 di komputer TIDAK sama dengan 0.3. Hasilnya kira-kira
+0.30000000000000004. Kenapa?!
+
+Jawabannya ada di IEEE 754, standar representasi bilangan floating-point
+yang dipakai oleh hampir semua komputer. Standar ini menggunakan bit
+TERBATAS untuk merepresentasikan bilangan real. Dan "terbatas" artinya
+ada bilangan yang TIDAK bisa direpresentasikan dengan tepat.
+
+Masalahnya dimulai dari sini: 0.1 dalam biner = 0.00011001100110011...
+(berulang tanpa henti!), sama seperti 1/3 dalam desimal = 0.3333...
+(berulang tanpa henti). Karena float hanya punya 23 bit mantisa, bagian
+akhir dari deretan biner itu DIPOTONG. Jadi yang disimpan bukan 0.1
+yang tepat, melainkan 0.1 yang "kira-kira".
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  ANALOGI UNTUK ANAK SD:                                         │
+  │                                                                  │
+  │  Bayangkan kamu diminta menulis 1/3 dalam desimal, tapi kamu   │
+  │  hanya boleh menulis 5 digit: 0.33333. Itu BUKAN tepat 1/3!   │
+  │  0.33333 x 3 = 0.99999, bukan 1.00000.                        │
+  │                                                                  │
+  │  Nah, komputer mengalami hal yang sama dengan 0.1 dalam biner. │
+  │  Komputer cuma punya 23 "digit" (bit mantisa), jadi ia harus  │
+  │  "memotong" bilangan yang berulang tanpa henti. Hasilnya:      │
+  │  yang disimpan bukan 0.1 yang tepat, tapi "kira-kira 0.1".    │
+  └──────────────────────────────────────────────────────────────────┘
+
+Jadi 0.1 + 0.2 ≠ 0.3 di komputer! Ini BUKAN bug — ini KONSEKUENSI
+FISIKA dari keterbatasan bit. Dan ini punya implikasi SERIUS dalam
+pemrograman:
+
+PIPELINE: Masalah → Algoritma → Implementasi
+
+  Masalah: Hitung uang dengan presisi (misal: Rp 10.000,50)
+  → Algoritma: Jangan pakai float! Pakai integer saja.
+  → Solusi: Simpan dalam satuan SEN, bukan RUPIAH
+  → Implementasi: int harga = 1000050; /* artinya Rp 10.000,50 */
+  → Keuntungan: integer TEPAT, tidak ada masalah presisi!
+
+  Atau jika harus membandingkan float:
+  → JANGAN: if (x == 0.3) { ... }
+  → GUNAKAN: if (fabs(x - 0.3) < 0.0001) { ... }
+  → Artinya: "jika x mendekati 0.3 dalam toleransi kecil"
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  PELAJARAN PENTING BAGI PROGRAMMER:                             │
+  │                                                                  │
+  │  1. JANGAN PERNAH membandingkan float dengan ==                 │
+  │  2. Untuk uang, selalu pakai integer (simpan dalam satuan       │
+  │     terkecil, misalnya sen atau rupiah tanpa desimal)           │
+  │  3. Selalu sediakan TOLERANSI (epsilon) saat membandingkan      │
+  │     bilangan floating-point                                      │
+  │  4. Sadari bahwa float adalah APPROKSIMASI, bukan nilai tepat   │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+BATASAN FISIKA DALAM KOMPUTASI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Hukum Moore menyatakan bahwa jumlah transistor dalam chip prosesor
+meningkat dua kali lipat setiap sekitar 2 tahun. Hukum ini berlaku
+selama puluhan tahun, tapi mulai melambat karena BATASAN FISIKA:
+
+1. BATAS MINIATURISASI:
+   Transistor terkecil saat ini sekitar 3 nm (nanometer). Untuk
+   pembanding, diameter atom silikon sekitar 0.2 nm. Kita sudah sangat
+   dekat dengan batas atom! Kalau transistor dibuat lebih kecil dari
+   beberapa atom, efek kuantum mulai mengacaukan operasinya — elektron
+   bisa "menembus" dinding (quantum tunneling). Ini bukan masalah
+   teknik yang bisa diatasi, ini batasan HUKUM ALAM.
+
+2. BATAS KECEPATAN CAHAYA:
+   Sinyal listrik bergerak mendekati kecepatan cahaya. Pada frekuensi
+   3 GHz, dalam satu siklus clock, sinyal hanya bisa menempuh:
+     300.000.000 m/s / 3.000.000.000 Hz = 0,1 m = 10 cm
+   Jadi dalam satu detakan clock, sinyal hanya bisa berjalan sekitar
+   10 cm! Ini berarti chip prosesor TIDAK BOLEH terlalu besar, kalau
+   tidak, bagian ujung tidak bisa sinkron dengan bagian tengah.
+
+3. BATAS PANAS:
+   Semakin banyak transistor dan semakin cepat operasinya, semakin banyak
+   panas yang dihasilkan. Chip prosesor modern bisa menghasilkan panas
+   100-150 watt di area sebesar koin! Tanpa pendingin yang memadai, chip
+   akan meleleh. Ini disebut "thermal wall".
+
+4. BATAS DAYA (POWER WALL):
+   Daya listrik yang diperlukan sebanding dengan frekuensi dan jumlah
+   transistor. Ada batas berapa banyak daya yang bisa diberikan dan
+   dibuang sebagai panas sebelum chip rusak.
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  IMPLIKASI BAGI PROGRAMMER:                                     │
+  │                                                                  │
+  │  Karena single-core tidak bisa lebih cepat →                    │
+  │    kita butuh MULTI-THREADING (menjalankan banyak tugas         │
+  │    secara paralel di banyak core)                                │
+  │                                                                  │
+  │  Karena RAM terbatas →                                          │
+  │    kita harus MENGELOLA MEMORI dengan hati-hati (jangan boros!) │
+  │                                                                  │
+  │  Karena float tidak presisi →                                   │
+  │    kita harus BERHATI-HATI dengan perbandingan desimal          │
+  │    (gunakan integer untuk uang, gunakan epsilon untuk float)    │
+  │                                                                  │
+  │  Karena cache kecil →                                           │
+  │    kita harus menulis kode yang "CACHE-FRIENDLY"               │
+  │    (akses data secara berurutan, jangan melompat-lompat)       │
+  │                                                                  │
+  │  Setiap batasan fisika punya IMPLIKASI LANGSUNG pada cara       │
+  │  kita menulis kode!                                              │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+3.5 LOGIKA: JEMBATAN ANTARA MATEMATIKA DAN KODE
+================================================================================
+
+Kita sudah melihat bagaimana masalah non-matematika bisa dimodelkan secara
+matematis (section 3.3). Kita sudah melihat bagaimana fisika membatasi
+komputer (section 3.4). Sekarang kita sampai di JEMBATAN terakhir:
+bagaimana logika matematika diterjemahkan menjadi KODE PROGRAM yang bisa
+dijalankan komputer.
+
+Logika adalah jembatan karena ia berada DI ANTARA matematika dan kode.
+Logika matematika memberi kita CARA BERPIKIR yang sistematis. Bahasa C
+memberi kita CARA MENULIS yang bisa dimengerti komputer. Dan logika
+menghubungkan keduanya.
+
+
+LOGIKA PROPOSISIONAL → KODE PROGRAM
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Logika propositional mempelajari pernyataan yang bernilai benar atau salah.
+Dalam pemrograman, logika ini digunakan di mana-mana:
+
+  ┌─────────────────────────┬───────────────────────────────────┐
+  │ Logika Matematika       │ Kode C                            │
+  ├─────────────────────────┼───────────────────────────────────┤
+  │ Implikasi (P → Q)       │ if (P) { Q; }                    │
+  │ Konjungsi (P ∧ Q)       │ P && Q                            │
+  │ Disjungsi (P ∨ Q)       │ P || Q                            │
+  │ Negasi (¬P)             │ !P                                │
+  │ ∀x (untuk semua x)      │ for loop dengan pengecekan        │
+  │ ∃x (ada x)              │ for loop + flag + break           │
+  └─────────────────────────┴───────────────────────────────────┘
+
+Perhatikan bahwa SETIAP konsep logika punya padanan langsung dalam bahasa C.
+Ini BUKAN kebetulan — bahasa C dirancang agar konsep logika bisa
+diterjemahkan secara langsung menjadi kode. Dan di balik kode itu,
+transistor-transistor di CPU menjalankan operasi Boolean yang kita
+pelajari di section 3.1.
+
+
+PIPELINE LENGKAP: DARI MASALAH NYATA MENJADI PROGRAM
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Mari kita ikuti seluruh pipeline dari awal hingga akhir dengan contoh
+nyata yang bisa dimengerti siapa saja:
+
+
+═══════════════════════════════════════════════════════════════════
+CONTOH 1: MENCARI BILANGAN TERBESAR DALAM SEKUMPULAN ANGKA
+═══════════════════════════════════════════════════════════════════
+
+MASALAH:
+Kamu punya daftar nilai ujian: 75, 92, 88, 65, 95, 78. Kamu ingin tahu
+nilai tertingginya. Bagaimana caranya?
+
+ALGORITMA MATEMATIS (langkah demi langkah):
+1. Anggap elemen pertama (75) adalah yang terbesar sementara
+2. Bandingkan dengan elemen berikutnya:
+   - 92 > 75? Ya! Maka terbesar sekarang = 92
+   - 88 > 92? Tidak. Terbesar tetap 92
+   - 65 > 92? Tidak. Terbesar tetap 92
+   - 95 > 92? Ya! Maka terbesar sekarang = 95
+   - 78 > 95? Tidak. Terbesar tetap 95
+3. Semua elemen sudah diperiksa. Terbesar = 95
+
+RUMUS MATEMATIS: max = max(max(...max(a[0], a[1])..., a[n-2]), a[n-1])
+
+IMPLEMENTASI DALAM C:
+
+    int cari_maks(int nilai[], int n) {
+        int maks = nilai[0];           /* Langkah 1 */
+        int i;
+        for (i = 1; i < n; i++) {     /* Langkah 2 */
+            if (nilai[i] > maks) {
+                maks = nilai[i];       /* Perbarui jika lebih besar */
+            }
+        }
+        return maks;                    /* Langkah 3 */
+    }
+
+BAGAIMANA KOMPUTER MENGERJAKAN FUNGSI INI?
+
+Saat program berjalan, inilah yang terjadi di dalam komputer:
+
+1. Fungsi dipanggil: cari_maks(nilai, 6)
+2. CPU menyimpan parameter di register/stack:
+   - nilai → alamat awal array di RAM
+   - n → nilai 6
+3. CPU mengeksekusi baris "int maks = nilai[0]":
+   - CU mengirim alamat nilai[0] ke RAM
+   - RAM mengirim data (75) ke CPU
+   - CPU menyimpan 75 di register/lokasi stack untuk variabel "maks"
+4. Loop dimulai, i = 1:
+   - CPU membandingkan nilai[1] (92) dengan maks (75)
+   - ALU melakukan operasi perbandingan: 92 > 75 = TRUE
+   - CU menyimpan 92 ke lokasi "maks"
+5. i = 2: nilai[2] (88) > maks (92)? ALU: FALSE. Tidak ada perubahan.
+6. ... dan seterusnya sampai i = 5
+7. i = 4: nilai[4] (95) > maks (92)? ALU: TRUE. maks = 95.
+8. Loop selesai, return 95.
+
+Setiap langkah di atas adalah 1-3 siklus fetch-decode-execute!
+Total siklus untuk fungsi ini: sekitar 30-50 siklus.
+Pada prosesor 3 GHz: 50 siklus = sekitar 17 nanodetik. SECEPAT KILAT!
+
+
+═══════════════════════════════════════════════════════════════════
+CONTOH 2: MENGHITUNG LUAS LINGKARAN
+═══════════════════════════════════════════════════════════════════
+
+MASALAH:
+Hitung luas lingkaran dengan jari-jari r.
+
+ALGORITMA MATEMATIS:
+Luas = π x r²
+di mana π ≈ 3.14159 dan r = jari-jari
+
+URAIAN:
+1. π adalah konstanta matematika (rasio keliling/diameter lingkaran)
+2. r² = r x r (perkalian jari-jari dengan dirinya sendiri)
+3. Luas = π x r² (perkalian pi dengan kuadrat jari-jari)
+
+IMPLEMENTASI DALAM C:
+
+    #define PI 3.14159
+
+    float hitung_luas(float r) {
+        return PI * r * r;
+    }
+
+BAGAIMANA CPU MENGERJAKAN INI?
+
+1. Parameter r diterima, misalnya r = 7.0
+2. CPU mengalikan r x r: ALU melakukan 7.0 x 7.0 = 49.0
+   (Sebenarnya, untuk floating-point, ada unit khusus bernama FPU
+   yang menangani operasi desimal)
+3. CPU mengalikan PI x 49.0: FPU melakukan 3.14159 x 49.0 = 153.938
+4. Hasil 153.938 dikembalikan ke pemanggil
+
+
+═══════════════════════════════════════════════════════════════════
+CONTOH 3: MENUKAR NILAI DUA VARIABEL
+═══════════════════════════════════════════════════════════════════
+
+MASALAH:
+Kamu punya dua gelas: gelas A berisi jus jeruk, gelas B berisi susu.
+Kamu ingin menukar isinya: gelas A berisi susu, gelas B berisi jus jeruk.
+Bagaimana caranya?
+
+ALGORITMA MATEMATIS (menggunakan variabel sementara):
+1. Tuang jus jeruk dari A ke gelas cadangan C
+2. Tuang susu dari B ke A
+3. Tuang jus jeruk dari C ke B
+
+IMPLEMENTASI DALAM C:
+
+    void tukar(int *a, int *b) {
+        int temp = *a;    /* Langkah 1: simpan a ke temp */
+        *a = *b;          /* Langkah 2: salin b ke a */
+        *b = temp;        /* Langkah 3: salin temp ke b */
+    }
+
+ALTERNATIF: Menggunakan XOR (tanpa variabel sementara!)
+Algoritma matematika:
+  a = a XOR b
+  b = a XOR b   (sekarang b = nilai a semula)
+  a = a XOR b   (sekarang a = nilai b semula)
+
+Kenapa ini bekerja? Ini adalah sifat matematis XOR:
+  X XOR X = 0  (setiap bilangan XOR dirinya sendiri = 0)
+  X XOR 0 = X  (setiap bilangan XOR nol = dirinya sendiri)
+
+Bukti langkah demi langkah:
+  Misal a = 5 (0101), b = 3 (0011)
+
+  Langkah 1: a = 0101 XOR 0011 = 0110 (6)
+  Langkah 2: b = 0110 XOR 0011 = 0101 (5) ← ini nilai a semula!
+  Langkah 3: a = 0110 XOR 0101 = 0011 (3) ← ini nilai b semula!
+
+  Hasil: a = 3, b = 5. Berhasil ditukar!
+
+IMPLEMENTASI C:
+
+    void tukar_xor(int *a, int *b) {
+        *a = *a ^ *b;
+        *b = *a ^ *b;
+        *a = *a ^ *b;
+    }
+
+
+═══════════════════════════════════════════════════════════════════
+CONTOH 4: MENENTUKAN TAHUN KABISAT
+═══════════════════════════════════════════════════════════════════
+
+MASALAH:
+Tentukan apakah sebuah tahun adalah tahun kabisat.
+
+ATURAN MATEMATIS (dari kalender Gregorian):
+1. Tahun yang habis dibagi 4 = kabisat
+2. TAPI kalau habis dibagi 100 = BUKAN kabisat
+3. TAPI kalau habis dibagi 400 = kabisat lagi
+
+ALGORITMA:
+kabisat = (tahun % 4 == 0) AND (tahun % 100 != 0 OR tahun % 400 == 0)
+
+Uraian logika:
+- Harus habis dibagi 4
+- DAN (tidak habis dibagi 100 ATAU habis dibagi 400)
+
+IMPLEMENTASI C:
+
+    if ((tahun % 4 == 0) && (tahun % 100 != 0 || tahun % 400 == 0)) {
+        printf("Tahun kabisat\n");
+    } else {
+        printf("Bukan tahun kabisat\n");
+    }
+
+Verifikasi:
+- 2000: 2000%4==0 ✓, 2000%100==0 → cek 2000%400==0 ✓ → KABISAT ✓
+- 1900: 1900%4==0 ✓, 1900%100==0 → cek 1900%400!=0 ✗ → BUKAN ✓
+- 2024: 2024%4==0 ✓, 2024%100!=0 ✓ → KABISAT ✓
+- 2023: 2023%4!=0 ✗ → BUKAN ✓
+
+
+BENANG MERAH: MEMBANDINGKAN DUA STRING SECARA LOGIS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Kembali ke benang merah kita: nama "ADI". Bagaimana komputer
+membandingkan dua string secara logis? Ini penting untuk pengurutan
+dan pencarian yang kita pelajari di section 3.3.
+
+"ADI" vs "BUDI":
+  Bandingkan karakter pertama: 'A'(65) < 'B'(66) → ADI lebih dulu
+  Selesai! Tidak perlu lihat karakter berikutnya.
+
+"ADI" vs "ADA":
+  Bandingkan karakter pertama: 'A'(65) vs 'A'(65) → SAMA
+  Bandingkan karakter kedua: 'D'(68) vs 'D'(68) → SAMA
+  Bandingkan karakter ketiga: 'I'(73) vs 'A'(65) → 73 > 65
+  Jadi ADA lebih dulu daripada ADI
+
+"ADI" vs "ADIN":
+  Bandingkan karakter pertama: 'A' vs 'A' → SAMA
+  Bandingkan karakter kedua: 'D' vs 'D' → SAMA
+  Bandingkan karakter ketiga: 'I' vs 'I' → SAMA
+  "ADI" sudah habis, "ADIN" masih punya karakter
+  String yang lebih pendek lebih dulu → ADI lebih dulu daripada ADIN
+
+Ini adalah LOGIKA PERBANDINGAN yang diterapkan pada TEKS, bukan angka!
+Tapi karena teks direpresentasikan sebagai angka (kode ASCII), perbandingan
+teks sebenarnya adalah perbandingan angka. Dan perbandingan angka dilakukan
+oleh ALU menggunakan operasi Boolean. Jadi dari LOGIKA PERBANDINGAN TEKS
+sampai OPERASI BOOLEAN TRANSISTOR, semuanya terhubung!
+
+
+================================================================================
+RINGKASAN BAB 3
+================================================================================
+
+Di bab ini, kita telah mempelajari hal-hal berikut:
+
+1. ALJABAR BOOLEAN adalah fondasi dari semua keputusan di dalam program.
+   Operasi AND, OR, NOT, dan XOR dilakukan secara FISIK oleh transistor
+   di dalam CPU. Setiap kali kamu menulis if, else, atau while, di
+   baliknya ada operasi Boolean yang dilakukan oleh transistor.
+
+2. ARITMATIKA BINER adalah bahasa yang dipakai CPU. Penjumlahan biner,
+   complemen dua, overflow/underflow, modulus — semua ini adalah cara
+   CPU menghitung. Bahkan operasi pada TEKS (seperti hash code dan
+   perbandingan string) sebenarnya adalah operasi angka.
+
+3. SETIAP MASALAH, bahkan yang TIDAK berhubungan dengan angka, bisa
+   dimodelkan secara matematis dan diselesaikan dengan algoritma.
+   Contoh:
+   - Pencarian → algoritma linear search / binary search
+   - Pengurutan → bubble sort
+   - Jadwal → graph coloring
+   - Kompresi → Huffman coding
+   - Rute terpendek → algoritma Dijkstra
+   - Enkripsi → teori bilangan (RSA)
+
+4. FISIKA MENENTUKAN BATASAN komputer. Pilihan int 32-bit, float yang
+   tidak presisi, dan single-core yang tidak bisa lebih cepat — semuanya
+   berasal dari batasan fisika. Dan setiap batasan punya implikasi
+   langsung pada cara kita menulis kode.
+
+5. LOGIKA adalah jembatan antara masalah dan kode program. Logika
+   propositional (if-else, &&, ||, !) menghubungkan cara berpikir
+   matematis dengan bahasa pemrograman C. Dan di balik kode itu,
+   transistor menjalankan operasi Boolean.
+
+
+================================================================================
+JEMBATAN KE BAB 4
+================================================================================
+
+Kita sudah tahu BAGAIMANA mengurai masalah menjadi algoritma matematis.
+Kita sudah tahu bahwa algoritma bisa diterjemahkan menjadi kode C. Tapi
+pertanyaan besar masih belum terjawab: SAAT KAMU MENULIS 'int x = 42'
+ATAU 'char nama[] = "ADI"', APA YANG SEBENARNYA TERJADI?
+
+Bagaimana teks itu menjadi sesuatu yang bisa dijalankan CPU? Di mana
+nama variabel disimpan? Di mana nilainya? Apa itu bahasa mesin? Apa itu
+bahasa rakitan? Dan apakah semua tahapan penerjemahan ini memperlambat
+komputer?
+
+Semua ini akan dijawab di Bab 4. Di sana kita akan mengikuti perjalanan
+kode sumber dari teks yang kamu ketik, melalui preprocessor, compiler,
+assembler, dan linker, sampai menjadi program executable yang bisa
+dijalankan CPU. Dan kita akan melihat bagaimana nama variabel "ADI"
+yang kamu tulis di kode berubah menjadi alamat memori dan data biner
+yang disimpan di RAM.
+
+
+================================================================================
+LATIHAN SOAL BAB 3
+================================================================================
+
+1. Buatlah tabel kebenaran untuk ekspresi (A OR B) AND (NOT A OR B).
+   Apakah ekspresi ini bisa disederhanakan?
+
+2. Hitunglah 1101 + 1011 dalam biner, lalu verifikasi dalam desimal!
+
+3. Apa yang terjadi jika 200 + 100 dilakukan pada unsigned 8-bit?
+   (Petunjuk: 200 + 100 = 300, tapi 8-bit hanya sampai 255)
+
+4. Hitunglah 27 % 4 dan 27 / 4 dalam pembagian integer!
+
+5. Jelaskan mengapa prosesor tidak bisa terus ditingkatkan frekuensi
+   clocknya tanpa batas! Sebutkan minimal 3 batasan fisika.
+
+6. TANTANGAN: Ikuti pipeline MASALAH → ALGORITMA → IMPLEMENTASI untuk
+   masalah berikut: "Tentukan apakah sebuah angka adalah bilangan prima."
+   (Petunjuk: bilangan prima hanya habis dibagi 1 dan dirinya sendiri)
+
+7. TANTANGAN: Buatlah algoritma untuk mengurutkan 3 angka dari kecil
+   ke besar, lalu tuliskan implementasinya dalam bahasa C!
+
+8. TANTANGAN KONVERSI: Konversikan ekspresi logika berikut ke kode C:
+   "Jika (suhu > 30 ATAU kelembaban > 80) DAN bukan malam_hujan,
+    maka nyalakan AC"
+
+9. Kamu punya daftar buku di perpustakaan yang belum diurutkan.
+   Jelaskan langkah demi langkah bagaimana kamu akan mencari buku
+   berjudul "Sejarah Indonesia" menggunakan linear search dan
+   binary search! (Catatan: binary search butuh daftar terurut)
+
+10. Sebuah sekolah ingin membuat jadwal ujian agar tidak ada siswa
+    yang punya dua ujian bersamaan. Modelkan masalah ini sebagai
+    graph coloring! (Petunjuk: setiap ujian = titik, bentrokan = garis)
+
+11. Kamu ingin mengirim pesan "ADI PERGI KE SEKOLAH" secara rahasia.
+    Jelaskan bagaimana kamu bisa mengenkripsinya menggunakan operasi XOR
+    dengan kunci "K"! (Petunjuk: A XOR K = ?, D XOR K = ?, ...)
+
+12. TANTANGAN: Sebuah toko online ingin merekomendasikan produk ke
+    pelanggan berdasarkan riwayat pembelian. Jelaskan bagaimana
+    masalah REKOMENDASI ini bisa dimodelkan secara matematis!
+    (Petunjuk: pikirkan tentang "kesamaan" antara pelanggan dan
+    produk — apa yang membuat dua pelanggan "mirip"?)
+
+13. TANTANGAN: Mengapa 0.1 + 0.2 tidak sama dengan 0.3 di komputer?
+    Jelaskan menggunakan konsep representasi floating-point!
+    (Petunjuk: coba tuliskan 0.1 dalam biner — apakah berakhir?)

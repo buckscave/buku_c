@@ -1,0 +1,1496 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 15
+                  INPUT/OUTPUT FILE
+
+=======================================================================
+
+Selama ini, semua data yang kita olak di program HILANG begitu
+program selesai. Tulisan di editor? Hilang. Hasil perhitungan?
+Hilang. Kenapa? Karena data disimpan di RAM, dan RAM DIHAPUS
+saat program berhenti atau komputer dimatikan.
+
+Di bab ini, kamu akan belajar cara menyimpan data ke FILE di
+hard disk, sehingga data tetap ada MESKIPUN komputer dimatikan.
+Ini adalah fitur PALING PENTING untuk text editor kita -- tanpa
+ini, editor tidak berguna karena tulisanmu hilang setiap kali
+keluar!
+
+Di bab ini, kamu akan:
+- Memahami konsep file dan stream
+- Membuka, menulis, membaca, dan menutup file
+- Mengetahui mode akses file (baca, tulis, tambah)
+- Menggunakan fungsi file: fopen, fclose, fprintf, fscanf,
+  fputc, fgetc, fputs, fgets
+- Mendeteksi akhir file dengan feof() dan EOF
+- Menggunakan binary vs text mode
+- Mengatur posisi file dengan fseek, ftell, rewind
+- Menangani error dalam operasi file
+- Membuat Editor v1.0 yang BENAR-BENAR BERFUNGSI PENUH!
+
+
+-----------------------------------------------------------------------
+15.1 MENGAPA PERLU FILE?
+-----------------------------------------------------------------------
+
+Bayangkan kamu menulis cerita panjang di papan tulis. Ceritanya
+bagus! Tapi besok pagi, papan tulis sudah dihapus petugas
+kebersihan. Ceritamu GONE forever!
+
+Itulah yang terjadi dengan data di RAM. RAM itu seperti papan
+tulisan yang bisa dihapus kapan saja. Tapi FILE di hard disk
+itu seperti buku tulis -- tulisanmu tetap ada meskipun komputer
+dimatikan dan dinyalakan lagi.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| RAM = Papan tulis di kelas                                    |
+|   - Ditulis cepat, dibaca cepat                               |
+|   - Tapi bisa dihapus kapan saja                              |
+|   - Saat listrik mati, semua hilang                           |
+|                                                               |
+| Hard Disk = Buku tulis pribadi                                |
+|   - Tulisan tetap ada selamanya                               |
+|   - Bisa dibuka kembali kapan saja                            |
+|   - Aman meskip listrik mati                                  |
+|                                                               |
+| Operasi file = Menyalin dari papan tulis ke buku tulis,       |
+| atau menyalin dari buku tulis ke papan tulis.                 |
++---------------------------------------------------------------+
+
+Tanpa file:
+- Text editor tidak bisa menyimpan dokumen
+- Game tidak bisa menyimpan skor
+- Aplikasi tidak bisa menyimpan pengaturan
+
+Dengan file:
+- Semua data bisa disimpan dan dibaca kembali
+- Data bertahan selamanya (sampai kamu menghapusnya)
+
+
+-----------------------------------------------------------------------
+15.2 FILE DAN STREAM
+-----------------------------------------------------------------------
+
+Di bahasa C, kita tidak langsung mengakses file. Kita menggunakan
+perantara yang disebut STREAM (aliran).
+
+Stream adalah jembatan antara program dan file. Bayangkan stream
+seperti selang air -- air mengalir dari keran (file) ke ember
+(program), atau sebaliknya.
+
+    +----------+      Stream       +----------+
+    |          |  ==============>  |          |
+    |  FILE    |      baca        | PROGRAM  |
+    | (disk)   |  <==============  |  (RAM)   |
+    |          |      tulis       |          |
+    +----------+                   +----------+
+
+C menyediakan tiga stream standar yang OTOMATIS tersedia:
+
+    Stream     Kepanjangan         Fungsi
+    ------     -----------         ------
+    stdin      Standard Input      Input dari keyboard
+    stdout     Standard Output     Output ke layar
+    stderr     Standard Error      Output error ke layar
+
+Ketika kita menggunakan printf(), kita sebenarnya menulis ke
+stdout. Ketika kita menggunakan scanf(), kita membaca dari stdin.
+
+Sekarang kita akan belajar membuat stream SENDIRI yang terhubung
+ke file di hard disk. Caranya? Dengan FILE pointer.
+
+
+-----------------------------------------------------------------------
+15.3 MEMBUKA FILE: fopen()
+-----------------------------------------------------------------------
+
+Sebelum bisa membaca atau menulis file, kita harus MEMBUKA file
+terlebih dahulu. Caranya dengan fungsi fopen():
+
+    FILE *fopen(const char *nama_file, const char *mode);
+
+fopen() mengembalikan pointer ke FILE. Jika gagal (misalnya file
+tidak ditemukan), fopen() mengembalikan NULL.
+
+Contoh:
+
+    FILE *fp;
+    fp = fopen("catatan.txt", "r");   /* buka untuk dibaca */
+
+    if (fp == NULL)
+    {
+        printf("File tidak ditemukan!\n");
+        return 1;   /* kode error */
+    }
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Membuka file itu seperti membuka buku. Kamu harus:            |
+| 1. Tahu JUDUL bukunya (nama file)                            |
+| 2. Tahu MAU NGAPAIN: baca saja, tulis, atau tambah tulisan   |
+|    (mode akses)                                               |
+|                                                               |
+| Jika bukunya tidak ada, fopen mengembalikan NULL, artinya    |
+| "maaf, buku yang kamu cari tidak ada di perpustakaan!"       |
++---------------------------------------------------------------+
+
+Mode akses file:
+
+    Mode   Nama           Keterangan
+    ----   ----           -----------
+    "r"    Read           Baca saja. File HARUS sudah ada.
+    "w"    Write          Tulis. Jika file ada, isinya DIHAPUS.
+                           Jika belum ada, file DIBUAT.
+    "a"    Append         Tambah di akhir. File tidak dihapus.
+                           Jika belum ada, file DIBUAT.
+    "r+"   Read+Write     Baca dan tulis. File HARUS sudah ada.
+    "w+"   Write+Read     Tulis dan baca. File dihapus jika ada.
+    "a+"   Append+Read    Tambah dan baca. Tulis di akhir saja.
+
+DIAGRAM mode akses:
+
+    +---+-----------------------------------------------------+
+    | r | BUKA buku yang sudah ada, BACA saja                |
+    |   | [Buku sudah ada] --> [Baca]                        |
+    +---+-----------------------------------------------------+
+    | w | BUKU BARU! Hapus buku lama jika ada, TULIS         |
+    |   | [Buku baru/kosong] --> [Tulis dari awal]            |
+    +---+-----------------------------------------------------+
+    | a | BUKA buku, LANJUTKAN menulis di halaman terakhir    |
+    |   | [Buku sudah ada] --> [Tulis di akhir]               |
+    +---+-----------------------------------------------------+
+
+PERINGATAN PENTING tentang mode "w":
+Mode "w" MENGHAPUS seluruh isi file jika file sudah ada!
+Ini seperti menghapus semua tulisan di buku dan mulai dari
+halaman kosong. JANGAN gunakan "w" jika kamu hanya ingin
+menambahkan teks -- gunakan "a"!
+
+Contoh:
+
+    /* Buka file untuk dibaca */
+    FILE *fp_baca;
+    fp_baca = fopen("data.txt", "r");
+
+    /* Buka file untuk ditulis (isi lama dihapus!) */
+    FILE *fp_tulis;
+    fp_tulis = fopen("data.txt", "w");
+
+    /* Buka file untuk menambahkan teks di akhir */
+    FILE *fp_tambah;
+    fp_tambah = fopen("data.txt", "a");
+
+
+-----------------------------------------------------------------------
+15.4 MENULIS KE FILE: fprintf(), fputc(), fputs()
+-----------------------------------------------------------------------
+
+Setelah file dibuka dengan mode tulis, kita bisa menulis ke file.
+Ada tiga fungsi utama:
+
+A) fprintf() -- Menulis berformat (seperti printf, tapi ke file)
+
+    fprintf(fp, "Nama: %s, Umur: %d\n", nama, umur);
+
+    Perbedaan dengan printf:
+    printf("Halo");         --> menulis ke stdout (layar)
+    fprintf(fp, "Halo");    --> menulis ke fp (file)
+
+B) fputc() -- Menulis satu karakter ke file
+
+    fputc('A', fp);     /* menulis huruf A */
+    fputc('\n', fp);    /* menulis baris baru */
+
+C) fputs() -- Menulis string ke file (tanpa format)
+
+    fputs("Halo, dunia!\n", fp);
+
+    Catatan: fputs() TIDAK menambahkan \n secara otomatis
+    (berbeda dari puts() yang menambahkan \n).
+
+Contoh program lengkap -- menulis ke file:
+
+    /* Menulis ke file */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        FILE *fp;
+        int i;
+
+        fp = fopen("buah.txt", "w");
+        if (fp == NULL)
+        {
+            printf("Gagal membuka file untuk ditulis!\n");
+            return 1;
+        }
+
+        fprintf(fp, "Daftar Buah-Buahan\n");
+        fprintf(fp, "===================\n\n");
+
+        for (i = 1; i <= 5; i++)
+        {
+            fprintf(fp, "%d. Buah nomor %d\n", i, i);
+        }
+
+        fputs("\n--- Akhir daftar ---\n", fp);
+
+        fclose(fp);   /* JANGAN LUPA TUTUP FILE! */
+        printf("File buah.txt berhasil ditulis!\n");
+
+        return 0;
+    }
+
+Isi file buah.txt setelah program dijalankan:
+
+    Daftar Buah-Buahan
+    ===================
+
+    1. Buah nomor 1
+    2. Buah nomor 2
+    3. Buah nomor 3
+    4. Buah nomor 4
+    5. Buah nomor 5
+
+    --- Akhir daftar ---
+
+
+-----------------------------------------------------------------------
+15.5 MEMBACA DARI FILE: fscanf(), fgetc(), fgets()
+-----------------------------------------------------------------------
+
+Setelah file dibuka dengan mode baca, kita bisa membaca isinya.
+Ada tiga fungsi utama:
+
+A) fscanf() -- Membaca berformat (seperti scanf, tapi dari file)
+
+    int umur;
+    char nama[50];
+    fscanf(fp, "%s %d", nama, &umur);
+
+    Perbedaan dengan scanf:
+    scanf("%d", &x);         --> membaca dari stdin (keyboard)
+    fscanf(fp, "%d", &x);    --> membaca dari fp (file)
+
+B) fgetc() -- Membaca satu karakter dari file
+
+    int ch;
+    ch = fgetc(fp);     /* ch berisi satu karakter */
+
+    fgetc() mengembalikan int, bukan char, karena bisa
+    mengembalikan EOF jika sudah di akhir file.
+
+C) fgets() -- Membaca satu baris dari file
+
+    char baris[256];
+    fgets(baris, 256, fp);   /* baca maks 255 karakter */
+
+    fgets() membaca sampai:
+    1. Menemukan \n (termasuk \n di string hasil)
+    2. Sudah membaca n-1 karakter
+    3. Mencapai akhir file
+    Yang mana yang terlebih dahulu.
+
+    Jika sudah di akhir file, fgets() mengembalikan NULL.
+
+Contoh program -- membaca file baris per baris:
+
+    /* Membaca file baris per baris */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        FILE *fp;
+        char baris[256];
+        int nomor;
+
+        fp = fopen("buah.txt", "r");
+        if (fp == NULL)
+        {
+            printf("File buah.txt tidak ditemukan!\n");
+            return 1;
+        }
+
+        nomor = 1;
+        while (fgets(baris, 256, fp) != NULL)
+        {
+            printf("%3d: %s", nomor, baris);
+            nomor++;
+        }
+
+        fclose(fp);
+
+        return 0;
+    }
+
+Contoh program -- membaca karakter per karakter:
+
+    /* Membaca file karakter per karakter */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        FILE *fp;
+        int ch;
+        int jumlah_karakter;
+        int jumlah_baris;
+
+        fp = fopen("buah.txt", "r");
+        if (fp == NULL)
+        {
+            printf("File tidak ditemukan!\n");
+            return 1;
+        }
+
+        jumlah_karakter = 0;
+        jumlah_baris = 1;
+
+        ch = fgetc(fp);
+        while (ch != EOF)
+        {
+            jumlah_karakter++;
+            if (ch == '\n')
+            {
+                jumlah_baris++;
+            }
+            ch = fgetc(fp);
+        }
+
+        fclose(fp);
+
+        printf("Jumlah karakter: %d\n", jumlah_karakter);
+        printf("Jumlah baris   : %d\n", jumlah_baris);
+
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+15.6 MENUTUP FILE: fclose()
+-----------------------------------------------------------------------
+
+SETELAH selesai menggunakan file, kamu HARUS menutupnya dengan
+fclose():
+
+    fclose(fp);
+
+Kenapa harus ditutup?
+
+1. Data yang kamu tulis mungkin masih di BUFFER sementara,
+   belum benar-benar ditulis ke disk. fclose() memastikan
+   semua data di-buffer ditulis dulu ke file (ini disebut
+   "flush").
+
+2. Sistem operasi membatasi jumlah file yang bisa dibuka
+   bersamaan. Jika kamu tidak menutup file, kamu bisa
+   kehabisan "slot" file.
+
+3. File yang tidak ditutup bisa MENYEBABKAN KORUPSI DATA,
+   terutama jika program berhenti secara tidak normal.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Membuka file itu seperti membuka keran air. Menutup file     |
+| itu seperti MENUTUP keran air.                                |
+|                                                               |
+| Jika kamu lupa menutup keran air, air terus mengalir dan     |
+| membanjiri rumah! Jika kamu lupa menutup file, data bisa     |
+| hilang atau file bisa rusak.                                  |
+|                                                               |
+| SELALU tutup file setelah selesai!                            |
+|                                                               |
+| Aturannya: satu fopen() = satu fclose()                       |
++---------------------------------------------------------------+
+
+Pola yang BENAR:
+
+    FILE *fp;
+    fp = fopen("data.txt", "r");
+    if (fp == NULL)
+    {
+        /* tangani error */
+        return 1;
+    }
+
+    /* ... baca atau tulis file ... */
+
+    fclose(fp);   /* SELALU tutup! */
+
+
+-----------------------------------------------------------------------
+15.7 DETEKSI AKHIR FILE: feof() DAN EOF
+-----------------------------------------------------------------------
+
+Saat membaca file, kita perlu tahu kapan sudah sampai di akhir
+file. Ada dua cara:
+
+A) Memeriksa nilai kembalian fungsi baca
+
+Ini cara yang PALING UMUM dan PALING DIANJURKAN:
+
+    /* Cara 1: fgetc() mengembalikan EOF */
+    int ch;
+    ch = fgetc(fp);
+    while (ch != EOF)
+    {
+        /* proses ch */
+        ch = fgetc(fp);
+    }
+
+    /* Cara 2: fgets() mengembalikan NULL */
+    char baris[256];
+    while (fgets(baris, 256, fp) != NULL)
+    {
+        /* proses baris */
+    }
+
+    /* Cara 3: fscanf() mengembalikan jumlah item yang dibaca */
+    int x;
+    while (fscanf(fp, "%d", &x) == 1)
+    {
+        /* proses x */
+    }
+
+B) Menggunakan feof()
+
+feof() mengembalikan nilai nonzero JIKA sudah di akhir file:
+
+    int ch;
+    ch = fgetc(fp);
+    while (!feof(fp))
+    {
+        /* proses ch */
+        ch = fgetc(fp);
+    }
+
+PERINGATAN: feof() baru bernilai true SETELAH percobaan baca
+melewati akhir file. Jadi JANGAN pakai feof() sebelum membaca!
+Pola yang SALAH:
+
+    while (!feof(fp))      /* SALAH: cek dulu, baca nanti */
+    {
+        fgets(baris, 256, fp);   /* bisa membaca sampah */
+        /* proses baris */
+    }
+
+Pola yang BENAR: selalu baca DULU, lalu cek:
+
+    while (fgets(baris, 256, fp) != NULL)
+    {
+        /* proses baris */
+    }
+
+
+-----------------------------------------------------------------------
+15.8 BINARY VS TEXT MODE
+-----------------------------------------------------------------------
+
+Ada dua cara membuka file: mode teks dan mode biner.
+
+Mode teks (default):
+- File dibuka dengan "r", "w", "a", dll.
+- Karakter \n otomatis dikonversi sesuai sistem operasi
+  (di Windows, \n menjadi \r\n saat ditulis ke file)
+- Cocok untuk file yang berisi teks yang bisa dibaca manusia
+
+Mode biner (tambahkan 'b'):
+- File dibuka dengan "rb", "wb", "ab", dll.
+- Tidak ada konversi karakter -- data apa adanya
+- Cocok untuk file gambar, audio, atau data biner lainnya
+
+    Mode Teks       Mode Biner
+    ----------      ----------
+    "r"             "rb"        Baca
+    "w"             "wb"        Tulis
+    "a"             "ab"        Tambah
+    "r+"            "r+b"       Baca+tulis
+    "w+"            "w+b"       Tulis+baca
+    "a+"            "a+b"       Tambah+baca
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Mode teks seperti membaca buku cerita -- huruf-huruf yang     |
+| bisa kamu baca langsung.                                      |
+|                                                               |
+| Mode biner seperti membaca buku berkode rahasia -- isinya     |
+| berupa angka-angka yang hanya bisa dipahami oleh program      |
+| khusus. Kamu tidak bisa membacanya langsung.                  |
++---------------------------------------------------------------+
+
+Untuk text editor kita, mode teks sudah cukup karena kita
+menyimpan teks yang bisa dibaca manusia.
+
+
+-----------------------------------------------------------------------
+15.9 POSISI FILE: fseek(), ftell(), rewind()
+-----------------------------------------------------------------------
+
+Saat membaca file, C menyimpan POSISI saat ini (file position
+indicator). Kamu bisa mengatur posisi ini:
+
+A) fseek() -- Memindahkan posisi ke lokasi tertentu
+
+    int fseek(FILE *fp, long offset, int origin);
+
+    origin bisa berupa:
+    - SEEK_SET (0) : Dari AWAL file
+    - SEEK_CUR (1) : Dari POSISI saat ini
+    - SEEK_END (2) : Dari AKHIR file
+
+    offset adalah jumlah byte yang digeser.
+
+    Contoh:
+    fseek(fp, 0, SEEK_SET);     /* ke awal file */
+    fseek(fp, 0, SEEK_END);     /* ke akhir file */
+    fseek(fp, 10, SEEK_SET);    /* ke byte ke-10 dari awal */
+    fseek(fp, -5, SEEK_CUR);    /* mundur 5 byte dari posisi skrg */
+
+B) ftell() -- Mendapatkan posisi saat ini
+
+    long posisi;
+    posisi = ftell(fp);    /* posisi = byte ke-berapa dari awal */
+
+C) rewind() -- Kembali ke awal file
+
+    rewind(fp);   /* sama seperti fseek(fp, 0, SEEK_SET) */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Bayangkan kamu sedang membaca buku. Jari kamu menandai        |
+| halaman yang sedang kamu baca. Itulah file position!          |
+|                                                               |
+| fseek() = Membuka buku langsung ke halaman tertentu           |
+| ftell() = Melihat halaman berapa kamu sedang berada            |
+| rewind() = Kembali ke halaman pertama                         |
++---------------------------------------------------------------+
+
+Contoh: menghitung ukuran file
+
+    /* Menghitung ukuran file */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        FILE *fp;
+        long ukuran;
+
+        fp = fopen("buah.txt", "rb");
+        if (fp == NULL)
+        {
+            printf("File tidak ditemukan!\n");
+            return 1;
+        }
+
+        fseek(fp, 0, SEEK_END);      /* lompat ke akhir file */
+        ukuran = ftell(fp);          /* posisi = ukuran file */
+        fclose(fp);
+
+        printf("Ukuran file: %ld byte\n", ukuran);
+
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+15.10 ERROR HANDLING DALAM FILE I/O
+-----------------------------------------------------------------------
+
+Operasi file BISA GAGAL karena berbagai alasan. Kita HARUS
+menangani error ini agar program tidak crash.
+
+Penyebab error umum:
+- File tidak ditemukan (saat mode "r")
+- Tidak ada izin menulis (permission denied)
+- Disk penuh (saat menulis)
+- File sedang digunakan program lain
+- Nama file tidak valid
+
+Cara menangani error:
+
+A) Selalu cek nilai kembalian fopen()
+
+    FILE *fp;
+    fp = fopen("data.txt", "r");
+    if (fp == NULL)
+    {
+        printf("ERROR: Tidak bisa membuka file!\n");
+        return 1;
+    }
+
+B) Gunakan ferror() untuk mengecek error setelah operasi file
+
+    if (ferror(fp))
+    {
+        printf("ERROR: Terjadi kesalahan saat operasi file!\n");
+    }
+
+C) Gunakan perror() untuk menampilkan pesan error dari sistem
+
+    fp = fopen("tidak_ada.txt", "r");
+    if (fp == NULL)
+    {
+        perror("Gagal membuka file");
+        /* Output: Gagal membuka file: No such file or directory */
+    }
+
+    perror() menampilkan pesan error yang SESUAI dengan penyebab
+    error sebenarnya, karena ia membaca variabel errno.
+
+D) Gunakan clearerr() untuk menghapus tanda error
+
+    clearerr(fp);   /* reset error flag dan EOF flag */
+
+Contoh program dengan error handling lengkap:
+
+    /* Error handling dalam file I/O */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        FILE *fp;
+        char baris[256];
+        int nomor;
+
+        fp = fopen("data.txt", "r");
+        if (fp == NULL)
+        {
+            perror("Gagal membuka data.txt");
+            printf("Pastikan file data.txt ada di folder yang sama.\n");
+            return 1;
+        }
+
+        nomor = 1;
+        while (fgets(baris, 256, fp) != NULL)
+        {
+            printf("%d: %s", nomor, baris);
+            nomor++;
+        }
+
+        if (ferror(fp))
+        {
+            printf("\nERROR: Terjadi kesalahan saat membaca file!\n");
+        }
+
+        fclose(fp);
+
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+15.11 PROYEK TEXT EDITOR: SIMPAN DAN MUAT FILE
+-----------------------------------------------------------------------
+
+Inilah momen PALING PENTING dalam proyek kita! Editor tanpa
+kemampuan menyimpan file seperti menulis di pasir -- gelombang
+datang dan semuanya hilang.
+
+Di bab ini, editor kita menjadi versi 1.0 -- editor yang
+BENAR-BENAR BERFUNGSI PENUH! Kamu bisa:
+- Menyimpan dokumen ke file (:w)
+- Membuka file yang sudah ada (:e namafile)
+- Membuat file baru (:n)
+- Keluar dari editor (:q)
+- Simpan dan keluar (:wq)
+
+Perintah-perintah ini mirip dengan editor vi/vim yang terkenal
+di dunia Linux!
+
+FITUR BARU di Editor v1.0:
+
+1. Fungsi simpanFile()  -- menyimpan semua baris ke file
+2. Fungsi muatFile()   -- memuat file ke editor
+3. Fungsi baruFile()   -- membuat file baru (mengosongkan editor)
+4. Perintah :w, :q, :e, :wq, :n
+5. Error handling lengkap
+6. Indikator file tersimpan/belum tersimpan di status bar
+
+Berikut kode lengkap Editor v1.0:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 15                */
+    /*  Program: Editor Versi 1.0                  */
+    /*  Fitur: Simpan dan Muat File                */
+    /*    - Simpan dokumen ke file (:w)            */
+    /*    - Buka file (:e namafile)                */
+    /*    - File baru (:n)                         */
+    /*    - Keluar (:q)                            */
+    /*    - Simpan dan keluar (:wq)                */
+    /*    - Error handling                         */
+    /*    - Indikator tersimpan/belum              */
+    /*=============================================*/
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    #define VERSI "1.0"
+    #define KAPASITAS_AWAL 16
+    #define PANJANG_BARIS_AWAL 80
+
+    /* ----- Struct ----- */
+    struct Baris {
+        char *teks;
+        int panjang;
+        int kapasitas;
+    };
+
+    enum ModeEnum {
+        MODE_EDIT,
+        MODE_MENU,
+        MODE_PERINTAH
+    };
+
+    struct EditorState {
+        struct Baris **baris;
+        int jumlah_baris;
+        int kapasitas_baris;
+        int baris_kursor;
+        int kolom_kursor;
+        char nama_file[256];
+        int tersimpan;
+        int mode;
+    };
+
+    /* ----- Prototype Fungsi ----- */
+    struct Baris *buatBaris(const char *teks);
+    void hapusBaris(struct Baris *b);
+    void initEditor(struct EditorState *editor);
+    void freeEditor(struct EditorState *editor);
+    void tampilEditor(struct EditorState *editor);
+    void tampilStatusBar(struct EditorState *editor);
+    void tampilMenu(void);
+    void tampilPesan(const char *pesan);
+    int tambahBarisEditor(struct EditorState *editor, const char *teks);
+    void sisipKarakter(struct EditorState *editor, char ch);
+    void hapusKarakter(struct EditorState *editor);
+    int simpanFile(struct EditorState *editor);
+    int muatFile(struct EditorState *editor, const char *nama);
+    void baruFile(struct EditorState *editor);
+    void prosesPerintah(struct EditorState *editor, const char *perintah);
+    void jalankanEditor(void);
+
+    /* ----- Implementasi Fungsi Baris ----- */
+    struct Baris *buatBaris(const char *teks)
+    {
+        struct Baris *b;
+        int len;
+
+        b = (struct Baris *)malloc(sizeof(struct Baris));
+        if (b == NULL) return NULL;
+
+        len = (int)strlen(teks);
+        b->kapasitas = len + PANJANG_BARIS_AWAL;
+        b->teks = (char *)malloc((size_t)b->kapasitas);
+        if (b->teks == NULL)
+        {
+            free(b);
+            return NULL;
+        }
+
+        strcpy(b->teks, teks);
+        b->panjang = len;
+
+        return b;
+    }
+
+    void hapusBaris(struct Baris *b)
+    {
+        if (b != NULL)
+        {
+            if (b->teks != NULL) free(b->teks);
+            free(b);
+        }
+    }
+
+    /* ----- Fungsi Editor ----- */
+    void initEditor(struct EditorState *editor)
+    {
+        editor->kapasitas_baris = KAPASITAS_AWAL;
+        editor->baris = (struct Baris **)malloc(
+            (size_t)editor->kapasitas_baris * sizeof(struct Baris *));
+        editor->jumlah_baris = 0;
+        editor->baris_kursor = 0;
+        editor->kolom_kursor = 0;
+        strcpy(editor->nama_file, "[Tanpa Nama]");
+        editor->tersimpan = 1;
+        editor->mode = MODE_EDIT;
+
+        /* Buat satu baris kosong */
+        tambahBarisEditor(editor, "");
+    }
+
+    void freeEditor(struct EditorState *editor)
+    {
+        int i;
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            hapusBaris(editor->baris[i]);
+        }
+        free(editor->baris);
+        editor->jumlah_baris = 0;
+        editor->baris = NULL;
+    }
+
+    int tambahBarisEditor(struct EditorState *editor, const char *teks)
+    {
+        struct Baris *b;
+        struct Baris **baru;
+        int kap_baru;
+
+        /* Perlu resize? */
+        if (editor->jumlah_baris >= editor->kapasitas_baris)
+        {
+            kap_baru = editor->kapasitas_baris * 2;
+            baru = (struct Baris **)realloc(editor->baris,
+                (size_t)kap_baru * sizeof(struct Baris *));
+            if (baru == NULL) return 0;
+            editor->baris = baru;
+            editor->kapasitas_baris = kap_baru;
+        }
+
+        b = buatBaris(teks);
+        if (b == NULL) return 0;
+
+        editor->baris[editor->jumlah_baris] = b;
+        editor->jumlah_baris++;
+
+        return 1;
+    }
+
+    void sisipKarakter(struct EditorState *editor, char ch)
+    {
+        struct Baris *b;
+        char *baru;
+        int kap_baru;
+
+        if (editor->jumlah_baris == 0) return;
+
+        b = editor->baris[editor->baris_kursor];
+
+        /* Perlu resize baris? */
+        if (b->panjang + 1 >= b->kapasitas)
+        {
+            kap_baru = b->kapasitas * 2;
+            baru = (char *)realloc(b->teks, (size_t)kap_baru);
+            if (baru == NULL) return;
+            b->teks = baru;
+            b->kapasitas = kap_baru;
+        }
+
+        /* Geser karakter ke kanan */
+        if (editor->kolom_kursor < b->panjang)
+        {
+            memmove(b->teks + editor->kolom_kursor + 1,
+                    b->teks + editor->kolom_kursor,
+                    (size_t)(b->panjang - editor->kolom_kursor + 1));
+        }
+        else
+        {
+            b->teks[b->panjang + 1] = '\0';
+        }
+
+        b->teks[editor->kolom_kursor] = ch;
+        b->panjang++;
+        editor->kolom_kursor++;
+        editor->tersimpan = 0;
+    }
+
+    void hapusKarakter(struct EditorState *editor)
+    {
+        struct Baris *b;
+
+        if (editor->jumlah_baris == 0) return;
+
+        b = editor->baris[editor->baris_kursor];
+
+        if (editor->kolom_kursor > 0)
+        {
+            /* Hapus karakter di belakang kursor (backspace) */
+            memmove(b->teks + editor->kolom_kursor - 1,
+                    b->teks + editor->kolom_kursor,
+                    (size_t)(b->panjang - editor->kolom_kursor + 1));
+            b->panjang--;
+            editor->kolom_kursor--;
+            editor->tersimpan = 0;
+        }
+    }
+
+    /* ----- Fungsi Tampilan ----- */
+    void tampilEditor(struct EditorState *editor)
+    {
+        int i;
+        int mulai;
+        int selesai;
+        int baris_layar;
+
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+
+        printf("=== PENYUNTING TEKS v%s ===\n", VERSI);
+
+        baris_layar = 20;   /* jumlah baris yang ditampilkan */
+        if (editor->baris_kursor < baris_layar)
+        {
+            mulai = 0;
+        }
+        else
+        {
+            mulai = editor->baris_kursor - baris_layar + 5;
+        }
+
+        selesai = mulai + baris_layar;
+        if (selesai > editor->jumlah_baris)
+        {
+            selesai = editor->jumlah_baris;
+        }
+
+        for (i = mulai; i < selesai; i++)
+        {
+            if (i == editor->baris_kursor)
+            {
+                printf("> %3d | %s\n", i + 1,
+                    editor->baris[i]->teks);
+            }
+            else
+            {
+                printf("  %3d | %s\n", i + 1,
+                    editor->baris[i]->teks);
+            }
+        }
+
+        /* Baris kursor dengan indikator kolom */
+        printf("\n");
+        printf("       ");
+        for (i = 0; i < editor->kolom_kursor; i++)
+        {
+            printf(" ");
+        }
+        printf("^\n");
+
+        tampilStatusBar(editor);
+    }
+
+    void tampilStatusBar(struct EditorState *editor)
+    {
+        char status_simpan[20];
+
+        if (editor->tersimpan)
+        {
+            strcpy(status_simpan, "[TERSIMPAN]");
+        }
+        else
+        {
+            strcpy(status_simpan, "[BELUM SIMPAN]");
+        }
+
+        printf("--- %s | %s | Baris:%d Kolom:%d | "
+               "Total:%d baris | %s ---\n",
+            editor->nama_file, status_simpan,
+            editor->baris_kursor + 1,
+            editor->kolom_kursor + 1,
+            editor->jumlah_baris,
+            editor->mode == MODE_EDIT ? "EDIT" : "PERINTAH");
+    }
+
+    void tampilMenu(void)
+    {
+        printf("\n");
+        printf("+----------------------------------+\n");
+        printf("|     PERINTAH EDITOR              |\n");
+        printf("+----------------------------------+\n");
+        printf("| :w       Simpan file             |\n");
+        printf("| :q       Keluar editor           |\n");
+        printf("| :wq      Simpan dan keluar       |\n");
+        printf("| :e nama  Buka file               |\n");
+        printf("| :n       File baru               |\n");
+        printf("| :h       Tampilkan bantuan       |\n");
+        printf("+----------------------------------+\n");
+        printf("| Ketik : untuk mode perintah      |\n");
+        printf("| Tekan Enter untuk mode edit      |\n");
+        printf("+----------------------------------+\n");
+    }
+
+    void tampilPesan(const char *pesan)
+    {
+        printf("\n[INFO] %s\n", pesan);
+    }
+
+    /*===== FUNGSI FILE I/O -- FITUR UTAMA BAB INI =====*/
+
+    /*-----------------------------------------------
+      simpanFile: Menyimpan semua baris ke file
+
+      Mengembalikan:
+        1 jika berhasil
+        0 jika gagal
+    -----------------------------------------------*/
+    int simpanFile(struct EditorState *editor)
+    {
+        FILE *fp;
+        int i;
+        char nama_aktual[256];
+
+        /* Jika nama file belum ditentukan, minta user */
+        if (strcmp(editor->nama_file, "[Tanpa Nama]") == 0)
+        {
+            printf("Simpan sebagai: ");
+            fflush(stdout);
+            if (fgets(nama_aktual, 256, stdin) == NULL)
+            {
+                return 0;
+            }
+            /* Hapus newline di akhir */
+            nama_aktual[strlen(nama_aktual) - 1] = '\0';
+
+            if (strlen(nama_aktual) == 0)
+            {
+                tampilPesan("Nama file tidak boleh kosong!");
+                return 0;
+            }
+            strcpy(editor->nama_file, nama_aktual);
+        }
+
+        /* Buka file untuk ditulis */
+        fp = fopen(editor->nama_file, "w");
+        if (fp == NULL)
+        {
+            perror("Gagal menyimpan file");
+            return 0;
+        }
+
+        /* Tulis setiap baris ke file */
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            fputs(editor->baris[i]->teks, fp);
+            fputc('\n', fp);
+        }
+
+        /* Cek error setelah menulis */
+        if (ferror(fp))
+        {
+            printf("ERROR: Terjadi kesalahan saat menulis file!\n");
+            fclose(fp);
+            return 0;
+        }
+
+        fclose(fp);
+        editor->tersimpan = 1;
+
+        printf("File \"%s\" berhasil disimpan! (%d baris)\n",
+            editor->nama_file, editor->jumlah_baris);
+
+        return 1;
+    }
+
+    /*-----------------------------------------------
+      muatFile: Memuat file ke editor
+
+      Mengembalikan:
+        1 jika berhasil
+        0 jika gagal
+    -----------------------------------------------*/
+    int muatFile(struct EditorState *editor, const char *nama)
+    {
+        FILE *fp;
+        char buffer[1024];
+        int jumlah;
+
+        fp = fopen(nama, "r");
+        if (fp == NULL)
+        {
+            perror("Gagal membuka file");
+            return 0;
+        }
+
+        /* Bebaskan editor lama */
+        freeEditor(editor);
+
+        /* Inisialisasi ulang editor */
+        editor->kapasitas_baris = KAPASITAS_AWAL;
+        editor->baris = (struct Baris **)malloc(
+            (size_t)editor->kapasitas_baris * sizeof(struct Baris *));
+        editor->jumlah_baris = 0;
+        editor->baris_kursor = 0;
+        editor->kolom_kursor = 0;
+        strcpy(editor->nama_file, nama);
+        editor->tersimpan = 1;
+        editor->mode = MODE_EDIT;
+
+        /* Baca file baris per baris */
+        jumlah = 0;
+        while (fgets(buffer, 1024, fp) != NULL)
+        {
+            /* Hapus newline di akhir jika ada */
+            int len;
+            len = (int)strlen(buffer);
+            if (len > 0 && buffer[len - 1] == '\n')
+            {
+                buffer[len - 1] = '\0';
+            }
+
+            if (!tambahBarisEditor(editor, buffer))
+            {
+                printf("ERROR: Memori tidak cukup!\n");
+                fclose(fp);
+                return 0;
+            }
+            jumlah++;
+        }
+
+        /* Cek error saat membaca */
+        if (ferror(fp))
+        {
+            printf("ERROR: Terjadi kesalahan saat membaca file!\n");
+            fclose(fp);
+            return 0;
+        }
+
+        fclose(fp);
+
+        /* Jika file kosong, buat satu baris kosong */
+        if (editor->jumlah_baris == 0)
+        {
+            tambahBarisEditor(editor, "");
+        }
+
+        printf("File \"%s\" berhasil dimuat! (%d baris)\n",
+            nama, jumlah);
+
+        return 1;
+    }
+
+    /*-----------------------------------------------
+      baruFile: Membuat file baru (mengosongkan editor)
+    -----------------------------------------------*/
+    void baruFile(struct EditorState *editor)
+    {
+        freeEditor(editor);
+        initEditor(editor);
+        tampilPesan("File baru dibuat");
+    }
+
+    /*-----------------------------------------------
+      prosesPerintah: Memproses perintah dari user
+    -----------------------------------------------*/
+    void prosesPerintah(struct EditorState *editor, const char *perintah)
+    {
+        char nama_file[256];
+
+        if (strcmp(perintah, "w") == 0)
+        {
+            simpanFile(editor);
+        }
+        else if (strcmp(perintah, "q") == 0)
+        {
+            if (!editor->tersimpan)
+            {
+                printf("PERINGATAN: File belum disimpan!\n");
+                printf("Ketik :wq untuk simpan dan keluar, "
+                       "atau :q! untuk keluar tanpa simpan\n");
+                return;
+            }
+            /* Keluar -- ditangani di loop utama */
+            editor->mode = -1;   /* sinyal keluar */
+        }
+        else if (strcmp(perintah, "q!") == 0)
+        {
+            /* Keluar tanpa simpan */
+            editor->mode = -1;
+        }
+        else if (strcmp(perintah, "wq") == 0)
+        {
+            if (simpanFile(editor))
+            {
+                editor->mode = -1;   /* simpan sukses, keluar */
+            }
+        }
+        else if (strncmp(perintah, "e ", 2) == 0)
+        {
+            /* :e namafile -- buka file */
+            strcpy(nama_file, perintah + 2);
+            muatFile(editor, nama_file);
+        }
+        else if (strcmp(perintah, "n") == 0)
+        {
+            baruFile(editor);
+        }
+        else if (strcmp(perintah, "h") == 0)
+        {
+            tampilMenu();
+        }
+        else
+        {
+            printf("Perintah tidak dikenal: :%s\n", perintah);
+            printf("Ketik :h untuk bantuan\n");
+        }
+    }
+
+    /* ----- Loop Utama Editor ----- */
+    void jalankanEditor(void)
+    {
+        struct EditorState editor;
+        int ch;
+        char perintah[256];
+        int idx_perintah;
+
+        initEditor(&editor);
+
+        printf("=== PENYUNTING TEKS v%s ===\n", VERSI);
+        printf("Selamat datang! Ketik :h untuk bantuan\n\n");
+
+        while (editor.mode >= 0)
+        {
+            tampilEditor(&editor);
+
+            if (editor.mode == MODE_EDIT)
+            {
+                printf("\n> ");
+                ch = getchar();
+
+                if (ch == ':')
+                {
+                    /* Masuk mode perintah */
+                    editor.mode = MODE_PERINTAH;
+                    idx_perintah = 0;
+                    perintah[0] = '\0';
+                    printf(":");
+                    fflush(stdout);
+                    continue;
+                }
+
+                if (ch == '\n')
+                {
+                    /* Enter: baris baru */
+                    if (editor.baris_kursor < editor.jumlah_baris - 1)
+                    {
+                        editor.baris_kursor++;
+                    }
+                    else
+                    {
+                        tambahBarisEditor(&editor, "");
+                        editor.baris_kursor++;
+                    }
+                    editor.kolom_kursor = 0;
+                    editor.tersimpan = 0;
+                }
+                else if (ch == 127 || ch == 8)
+                {
+                    /* Backspace */
+                    hapusKarakter(&editor);
+                }
+                else if (ch == 27)
+                {
+                    /* Escape: masuk mode perintah */
+                    editor.mode = MODE_PERINTAH;
+                    idx_perintah = 0;
+                    perintah[0] = '\0';
+                    printf("\nMode perintah. Ketik perintah: ");
+                    fflush(stdout);
+                }
+                else
+                {
+                    /* Karakter biasa */
+                    sisipKarakter(&editor, (char)ch);
+                }
+            }
+            else if (editor.mode == MODE_PERINTAH)
+            {
+                /* Mode perintah: baca perintah */
+                ch = getchar();
+
+                if (ch == '\n')
+                {
+                    /* Eksekusi perintah */
+                    perintah[idx_perintah] = '\0';
+                    prosesPerintah(&editor, perintah);
+
+                    if (editor.mode >= 0)
+                    {
+                        editor.mode = MODE_EDIT;
+                    }
+                }
+                else if (ch == 27)
+                {
+                    /* Escape: batal, kembali ke mode edit */
+                    editor.mode = MODE_EDIT;
+                    tampilPesan("Batal");
+                }
+                else
+                {
+                    if (idx_perintah < 255)
+                    {
+                        perintah[idx_perintah] = (char)ch;
+                        idx_perintah++;
+                    }
+                }
+            }
+
+            /* Buang sisa input (flush stdin) */
+            while (ch != '\n' && ch != EOF)
+            {
+                ch = getchar();
+            }
+        }
+
+        freeEditor(&editor);
+        printf("\nTerima kasih telah menggunakan Penyunting Teks!\n");
+    }
+
+    /* ----- Fungsi Main ----- */
+    int main(int argc, char *argv[])
+    {
+        if (argc > 1)
+        {
+            /* Buka file dari argumen command line */
+            struct EditorState editor;
+            initEditor(&editor);
+
+            if (muatFile(&editor, argv[1]))
+            {
+                /* File berhasil dimuat, jalankan editor */
+                /* (Untuk kesederhanaan, panggil jalankanEditor
+                   yang membuat editor baru. Versi lengkap
+                   di Bab 16 akan menangani ini lebih baik.) */
+            }
+
+            freeEditor(&editor);
+        }
+
+        jalankanEditor();
+
+        return 0;
+    }
+
+Simpan dengan nama "editor10.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor10 editor10.c
+    ./editor10
+
+Coba ketik teks, lalu ketik : untuk masuk mode perintah,
+lalu ketik w dan Enter untuk menyimpan!
+
+Contoh interaksi:
+
+    === PENYUNTING TEKS v1.0 ===
+    Selamat datang! Ketik :h untuk bantuan
+
+    === PENYUNTING TEKS v1.0 ===
+    >   1 | Halo, ini editor buatanku!
+      2 | Aku bisa menyimpan file sekarang!
+      3 |
+
+          ^
+    --- [Tanpa Nama] | [BELUM SIMPAN] | Baris:3 Kolom:1 |
+        Total:3 baris | EDIT ---
+
+    > :w
+    Simpan sebagai: catatan.txt
+    File "catatan.txt" berhasil disimpan! (3 baris)
+
+    === PENYUNTING TEKS v1.0 ===
+    >   1 | Halo, ini editor buatanku!
+      2 | Aku bisa menyimpan file sekarang!
+      3 |
+
+          ^
+    --- catatan.txt | [TERSIMPAN] | Baris:3 Kolom:1 |
+        Total:3 baris | EDIT ---
+
+    > :wq
+    File "catatan.txt" berhasil disimpan! (3 baris)
+
+    Terima kasih telah menggunakan Penyunting Teks!
+
+Dan jika kamu membuka file catatan.txt di editor lain,
+kamu akan melihat tulisanmu masih ada! SAMA SEPERTI MAGIC!
+Tapi bukan magic -- itu ilmu komputer!
+
+EDITOR v1.0 - PENANDA SEJARAH!
+
+Editor kita sekarang adalah editor YANG BENAR-BENAR
+BERFUNGSI PENUH untuk pertama kalinya! Kamu bisa:
+
+1. Mengetik teks
+2. Menghapus karakter (backspace)
+3. Pindah baris (Enter)
+4. Menyimpan ke file (:w)
+5. Membuka file (:e nama)
+6. Membuat file baru (:n)
+7. Keluar (:q)
+8. Simpan dan keluar (:wq)
+9. Melihat posisi kursor
+10. Melihat status simpan
+
+Tentu saja masih ada kekurangan:
+- Belum bisa memindahkan kursor ke atas/bawah/kiri/kanan
+  (perlu library seperti ncurses)
+- Belum bisa mencari teks
+- Belum ada copy/paste
+
+Tapi untuk editor yang dibangun dari NOL hanya menggunakan
+standar ANSI C89, ini sudah LUAR BIASA!
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 15
+-----------------------------------------------------------------------
+
+1.  Apa perbedaan antara data di RAM dan data di file di hard
+    disk? Mengapa kita perlu menyimpan data ke file?
+
+2.  Apa yang dimaksud dengan "stream" dalam bahasa C? Sebutkan
+    tiga stream standar yang otomatis tersedia.
+
+3.  Jelaskan perbedaan antara mode "r", "w", dan "a" pada
+    fopen(). Apa yang terjadi pada file jika kita membuka
+    dengan mode "w" dan file sudah ada?
+
+4.  Tulis program yang meminta user memasukkan 5 nama teman,
+    lalu menyimpannya ke file "teman.txt" (satu nama per baris).
+    Gunakan fgets() untuk input dan fprintf() untuk menulis ke
+    file.
+
+5.  Tulis program yang membaca file "teman.txt" (dari soal 4)
+    dan menampilkan isinya ke layar dengan nomor baris.
+    Gunakan fgets() untuk membaca.
+
+6.  Mengapa kita HARUS selalu menutup file dengan fclose()
+    setelah selesai? Sebutkan minimal 3 alasan.
+
+7.  Apa perbedaan antara feof() dan EOF? Mengapa cara
+    while(fgets(...) != NULL) lebih dianjurkan daripada
+    while(!feof(fp))?
+
+8.  Tulis program yang menyalin isi satu file ke file lain.
+    Program menerima dua nama file dari user: file sumber
+    dan file tujuan. Gunakan fgetc() dan fputc().
+
+9.  Apa perbedaan antara mode teks dan mode biner? Kapan
+    sebaiknya menggunakan mode biner? Berikan contoh.
+
+10. Modifikasi editor v1.0 agar:
+    a) Menampilkan pesan konfirmasi "Yakin ingin keluar tanpa
+       menyimpan? (y/t)" saat user mengetik :q dan file belum
+       disimpan.
+    b) Menambahkan perintah :s (save as) yang selalu meminta
+       nama file baru, bahkan jika file sudah punya nama.
+    c) Menampilkan jumlah karakter dan ukuran file setelah
+       menyimpan.
+
+
+=======================================================================
+        AKHIR BAB 15 - SAMPAI JUMPA DI BAB 16!
+=======================================================================

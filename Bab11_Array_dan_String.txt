@@ -1,0 +1,1085 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 11
+                   ARRAY DAN STRING
+
+=======================================================================
+
+Di bab sebelumnya, kita menggunakan buffer char[] untuk menyimpan
+teks. Tapi selama ini kita memperlakukannya seperti "gudang besar"
+tanpa struktur. Sekarang, kita akan belajar mengatur data secara
+TERSTRUKTUR menggunakan array dan string -- dua konsep yang SANGAT
+penting dalam pemrograman C!
+
+Di bab ini, kamu akan:
+- Memahami array satu dimensi dan multidimensi
+- Mengirim array sebagai parameter fungsi
+- Memahami string dan null terminator
+- Menggunakan fungsi-fungsi string standar
+- Mengenal array of string untuk menyimpan banyak baris
+- Mentransformasi editor menjadi penyimpanan per-baris!
+
+
+-----------------------------------------------------------------------
+11.1 ARRAY SATU DIMENSI
+-----------------------------------------------------------------------
+
+Array adalah KUMPULAN data bertipe SAMA yang disimpan secara
+BERURUTAN dalam memori. Setiap data dalam array diakses menggunakan
+NOMOR INDEKS.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Array seperti LACI LEMARI BERNOMOR:                           |
+|                                                               |
+| +-------+-------+-------+-------+-------+                     |
+| | [0]   | [1]   | [2]   | [3]   | [4]   |                    |
+| | Baju   | Celana| Buku  | Pensil| Topi  |                    |
+| +-------+-------+-------+-------+-------+                     |
+|                                                               |
+| Setiap laci punya NOMOR (indeks). Untuk mengambil isi laci    |
+| ke-3, kamu bilang "laci nomor 2" (karena dimulai dari 0!).   |
+|                                                               |
+| PENTING: Indeks array di C SELALU dimulai dari 0, bukan 1!   |
+| Jika array berukuran 5, indeksnya 0, 1, 2, 3, 4.             |
+| BUKAN 1, 2, 3, 4, 5!                                         |
++---------------------------------------------------------------+
+
+A) Deklarasi array
+
+       int nilai[5];           /* 5 elemen bertipe int */
+       char huruf[26];         /* 26 elemen bertipe char */
+       float suhu[7];          /* 7 elemen bertipe float */
+
+B) Inisialisasi array
+
+       /* Inisialisasi saat deklarasi */
+       int nilai[5] = {85, 90, 78, 92, 88};
+
+       /* Inisialisasi sebagian (sisanya = 0) */
+       int data[10] = {1, 2, 3};   /* data[3]..data[9] = 0 */
+
+       /* Ukuran otomatis berdasarkan inisialisasi */
+       int angka[] = {10, 20, 30}; /* ukuran = 3 */
+
+C) Mengakses elemen array
+
+       nilai[0] = 85;          /* isi elemen pertama */
+       nilai[4] = 88;          /* isi elemen kelima */
+       printf("%d\n", nilai[2]); /* cetak elemen ketiga */
+
+Diagram memori:
+
+    int nilai[5] = {85, 90, 78, 92, 88};
+
+    Indeks:  [0]   [1]   [2]   [3]   [4]
+    Isi:      85    90    78    92    88
+    Alamat:  1000  1004  1008  1012  1016
+
+    (alamat bertambah 4 byte karena sizeof(int) = 4)
+
+PERINGATAN: Jangan mengakses indeks di LUAR batas array!
+
+    int nilai[5];
+    nilai[5] = 100;   /* SALAH! Indeks hanya 0-4 */
+    nilai[-1] = 50;   /* SALAH! Indeks tidak boleh negatif */
+
+Mengakses indeks di luar batas disebut "out of bounds" dan
+merupakan salah satu bug paling berbahaya di C -- compiler
+TIDAK akan memperingatkanmu!
+
+Contoh program:
+
+    /* Contoh array satu dimensi */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int nilai[5] = {85, 90, 78, 92, 88};
+        int i;
+        int total = 0;
+        float rata_rata;
+
+        printf("Daftar Nilai:\n");
+        for (i = 0; i < 5; i++)
+        {
+            printf("  Siswa %d: %d\n", i + 1, nilai[i]);
+            total += nilai[i];
+        }
+
+        rata_rata = (float)total / 5;
+
+        printf("\nTotal   : %d\n", total);
+        printf("Rata-rata: %.1f\n", rata_rata);
+
+        return 0;
+    }
+
+Output:
+
+    Daftar Nilai:
+      Siswa 1: 85
+      Siswa 2: 90
+      Siswa 3: 78
+      Siswa 4: 92
+      Siswa 5: 88
+
+    Total   : 433
+    Rata-rata: 86.6
+
+
+-----------------------------------------------------------------------
+11.2 ARRAY MULTIDIMENSI (2D)
+-----------------------------------------------------------------------
+
+Array 2D adalah array dari array -- seperti TABEL dengan BARIS
+dan KOLOM. Setiap elemen diakses dengan DUA indeks.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Array 2D seperti LEMARI LACI BERTINGKAT:                      |
+|                                                               |
+| Lantai 3: [3][0] [3][1] [3][2] [3][3]                        |
+| Lantai 2: [2][0] [2][1] [2][2] [2][3]                        |
+| Lantai 1: [1][0] [1][1] [1][2] [1][3]                        |
+| Lantai 0: [0][0] [0][1] [0][2] [0][3]                        |
+|                                                               |
+| Indeks pertama = lantai (baris)                               |
+| Indeks kedua   = laci (kolom)                                 |
+| Untuk mengambil item: sebut lantai dan nomor laci!            |
++---------------------------------------------------------------+
+
+A) Deklarasi array 2D
+
+       int matriks[3][4];   /* 3 baris, 4 kolom */
+
+B) Inisialisasi array 2D
+
+       int matriks[3][4] = {
+           { 1,  2,  3,  4},   /* baris 0 */
+           { 5,  6,  7,  8},   /* baris 1 */
+           { 9, 10, 11, 12}    /* baris 2 */
+       };
+
+Diagram:
+
+    matriks[3][4]:
+         [0] [1] [2] [3]
+    [0]:   1   2   3   4
+    [1]:   5   6   7   8
+    [2]:   9  10  11  12
+
+    matriks[1][2] = 7  (baris 1, kolom 2)
+
+Contoh program:
+
+    /* Contoh array 2D */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int matriks[3][3] = {
+            {1, 2, 3},
+            {4, 5, 6},
+            {7, 8, 9}
+        };
+        int baris;
+        int kolom;
+
+        printf("Isi matriks:\n");
+        for (baris = 0; baris < 3; baris++)
+        {
+            for (kolom = 0; kolom < 3; kolom++)
+            {
+                printf("%4d", matriks[baris][kolom]);
+            }
+            printf("\n");
+        }
+
+        return 0;
+    }
+
+Output:
+
+    Isi matriks:
+       1   2   3
+       4   5   6
+       7   8   9
+
+
+-----------------------------------------------------------------------
+11.3 ARRAY SEBAGAI PARAMETER FUNGSI
+-----------------------------------------------------------------------
+
+Array bisa dikirim ke fungsi sebagai parameter. BEDANYA dengan
+variabel biasa: array TIDAK dikirim sebagai fotokopi (pass by
+value), melainkan sebagai ALAMAT (pass by reference). Artinya,
+jika fungsi mengubah isi array, array ASLI juga berubah!
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Mengirim variabel biasa ke fungsi = memberi FOTOKOPI dokumen  |
+| (yang asli tidak berubah jika fotokopi dicoret).              |
+|                                                               |
+| Mengirim array ke fungsi = memberi ALAMAT gudang              |
+| (fungsi bisa masuk ke gudang dan mengubah isinya langsung!).  |
++---------------------------------------------------------------+
+
+Contoh:
+
+    /* Array sebagai parameter fungsi */
+    #include <stdio.h>
+
+    void cetakArray(int arr[], int ukuran)
+    {
+        int i;
+        for (i = 0; i < ukuran; i++)
+        {
+            printf("%d ", arr[i]);
+        }
+        printf("\n");
+    }
+
+    void kaliDua(int arr[], int ukuran)
+    {
+        int i;
+        for (i = 0; i < ukuran; i++)
+        {
+            arr[i] = arr[i] * 2;   /* mengubah array ASLI! */
+        }
+    }
+
+    int main(void)
+    {
+        int data[5] = {1, 2, 3, 4, 5};
+
+        printf("Sebelum: ");
+        cetakArray(data, 5);
+
+        kaliDua(data, 5);   /* mengubah data asli! */
+
+        printf("Sesudah: ");
+        cetakArray(data, 5);
+
+        return 0;
+    }
+
+Output:
+
+    Sebelum: 1 2 3 4 5
+    Sesudah: 2 4 6 8 10
+
+PERHATIKAN: Ukuran array TIDAK otomatis dikirim ke fungsi.
+Karena itu, kita harus mengirim ukuran sebagai parameter
+terpisah (int ukuran).
+
+Untuk array 2D, kita WAJIB menyebutkan ukuran kolom:
+
+    void cetakMatriks(int m[3][4])   /* kolom HARUS disebut */
+    {
+        /* ... */
+    }
+
+    /* Atau lebih umum: */
+    void cetakMatriks2(int baris, int kolom, int m[][50])
+    {
+        /* kolom harus berupa konstanta */
+    }
+
+
+-----------------------------------------------------------------------
+11.4 STRING DALAM C
+-----------------------------------------------------------------------
+
+String di C sebenarnya adalah ARRAY OF CHAR yang diakhiri dengan
+karakter NULL ('\0'). Karakter null ini adalah TANDA bahwa string
+sudah berakhir. Tanpa '\0', C tidak tahu di mana string berhenti!
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| String itu seperti KALIMAT dengan TITIK di akhir.             |
+| "Saya belajar C." -- kalimat ini punya titik yang menandai    |
+| akhir kalimat. Tanpa titik, pembaca tidak tahu kapan kalimat  |
+| selesai dan bisa terus membaca ke kata yang bukan bagian      |
+| kalimat!                                                      |
+|                                                               |
+| Dalam C, '\0' (karakter null) adalah "titik" itu. Ia         |
+| menandai AKHIR string. Tanpa '\0', program bisa mencetak      |
+| sampah setelah isi string yang sebenarnya!                    |
++---------------------------------------------------------------+
+
+Diagram string "Halo" dalam memori:
+
+    Indeks:  [0]  [1]  [2]  [3]  [4]
+    Isi:      'H'  'a'  'l'  'o'  '\0'
+
+    String "Halo" membutuhkan array 5 elemen (4 huruf + 1 null)!
+
+A) Deklarasi dan inisialisasi string
+
+       char nama[20] = "Budi";     /* otomatis ditambah '\0' */
+       char salam[] = "Halo";      /* ukuran otomatis = 5 */
+       char huruf[] = {'H','i','\0'}; /* manual, harus ada '\0' */
+
+   PERHATIKAN: "Budi" terlihat 4 huruf, tapi sebenarnya
+   membutuhkan 5 byte karena ada '\0' di akhir!
+
+B) Membaca string
+
+       char nama[50];
+       scanf("%s", nama);           /* tanpa &, satu kata */
+       scanf("%49s", nama);         /* aman: batasi 49 karakter */
+       fgets(nama, 50, stdin);      /* aman: satu baris */
+
+C) Menampilkan string
+
+       printf("%s\n", nama);        /* cetak string */
+       puts(nama);                  /* cetak + newline otomatis */
+
+D) Mengakses karakter individual
+
+       char salam[] = "Halo";
+       printf("%c\n", salam[0]);  /* H */
+       printf("%c\n", salam[1]);  /* a */
+       salam[0] = 'h';            /* jadi "halo" */
+
+E) Mengubah string karakter per karakter
+
+       /* Mengubah semua huruf menjadi huruf besar */
+       char teks[] = "halo";
+       int i;
+       for (i = 0; teks[i] != '\0'; i++)
+       {
+           if (teks[i] >= 'a' && teks[i] <= 'z')
+           {
+               teks[i] = teks[i] - 32;  /* jadi huruf besar */
+           }
+       }
+       /* sekarang teks = "HALO" */
+
+PERINGATAN: TIDAK BISA langsung menyalin string dengan = !
+
+    char a[20] = "Halo";
+    char b[20];
+    b = a;          /* SALAH! Tidak bisa assign array */
+    strcpy(b, a);   /* BENAR! Gunakan strcpy */
+
+
+-----------------------------------------------------------------------
+11.5 FUNGSI-FUNGSI STRING
+-----------------------------------------------------------------------
+
+C menyediakan pustaka <string.h> yang berisi fungsi-fungsi untuk
+mengolah string. Berikut yang paling penting:
+
+    #include <string.h>   /* di bagian atas program */
+
+A) strlen() -- Menghitung panjang string
+
+   Mengembalikan jumlah karakter SEBELUM '\0'.
+
+       char s[] = "Halo";
+       printf("%d\n", strlen(s));   /* 4, BUKAN 5 */
+
+B) strcpy() -- Menyalin string
+
+   Menyalin seluruh isi string sumber ke string tujuan.
+
+       char asal[] = "Halo";
+       char tujuan[20];
+       strcpy(tujuan, asal);
+       /* tujuan sekarang berisi "Halo" */
+
+   PERINGATAN: tujuan HARUS cukup besar! Jika tidak, terjadi
+   buffer overflow!
+
+C) strncpy() -- Menyalin string dengan batasan
+
+   Lebih aman karena membatasi jumlah karakter yang disalin.
+
+       char asal[] = "Halo Dunia";
+       char tujuan[6];
+       strncpy(tujuan, asal, 5);
+       tujuan[5] = '\0';   /* WAJIB tambahkan null secara manual */
+       /* tujuan = "Halo " */
+
+D) strcat() -- Menggabungkan string
+
+   Menambahkan string sumber ke AKHIR string tujuan.
+
+       char s1[30] = "Halo ";
+       char s2[] = "Dunia";
+       strcat(s1, s2);
+       /* s1 sekarang = "Halo Dunia" */
+
+E) strncat() -- Menggabungkan string dengan batasan
+
+       char s1[30] = "Halo ";
+       char s2[] = "Dunia";
+       strncat(s1, s2, 3);
+       /* s1 = "Halo Dun" (hanya 3 karakter dari s2) */
+
+F) strcmp() -- Membandingkan dua string
+
+   Mengembalikan:
+   - 0   jika string SAMA PERSIS
+   - <0  jika string pertama LEBIH KECIL (alfabetis)
+   - >0  jika string pertama LEBIH BESAR
+
+       if (strcmp(s1, s2) == 0)
+       {
+           printf("Kedua string sama!\n");
+       }
+
+   PERINGATAN: JANGAN bandingkan string dengan == !
+   s1 == s2 membandingkan ALAMAT, bukan ISI!
+
+G) strncmp() -- Membandingkan n karakter pertama
+
+       if (strncmp(s1, s2, 3) == 0)
+       {
+           printf("3 karakter pertama sama!\n");
+       }
+
+Contoh program:
+
+    /* Contoh fungsi string */
+    #include <stdio.h>
+    #include <string.h>
+
+    int main(void)
+    {
+        char nama[50] = "Budi";
+        char salam[100] = "Halo, ";
+        char salinan[50];
+        int panjang;
+
+        panjang = strlen(nama);
+        printf("Panjang '%s': %d\n", nama, panjang);
+
+        strcpy(salinan, nama);
+        printf("Salinan: %s\n", salinan);
+
+        strcat(salam, nama);
+        printf("Gabungan: %s\n", salam);
+
+        if (strcmp(nama, "Budi") == 0)
+        {
+            printf("Nama sama dengan Budi!\n");
+        }
+
+        return 0;
+    }
+
+Output:
+
+    Panjang 'Budi': 4
+    Salinan: Budi
+    Gabungan: Halo, Budi
+    Nama sama dengan Budi!
+
+
+-----------------------------------------------------------------------
+11.6 ARRAY OF STRING
+-----------------------------------------------------------------------
+
+Array of string adalah array yang setiap elemennya adalah string.
+Ini sangat berguna untuk menyimpan BANYAK BARIS teks!
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Array of string seperti BUKU TULIS yang tiap halamannya       |
+| berisi satu baris tulisan.                                    |
+|                                                               |
+| Halaman 0: "Baris pertama"                                   |
+| Halaman 1: "Baris kedua"                                     |
+| Halaman 2: "Baris ketiga"                                    |
+|                                                               |
+| Atau seperti daftar nama di absen kelas:                      |
+| baris[0] = "Budi Santoso"                                    |
+| baris[1] = "Ani Widya"                                       |
+| baris[2] = "Citra Dewi"                                      |
++---------------------------------------------------------------+
+
+Dua cara membuat array of string:
+
+A) Array 2D of char (cara yang paling umum)
+
+       char nama[5][30];   /* 5 string, masing-masing maks 30 */
+
+       strcpy(nama[0], "Budi Santoso");
+       strcpy(nama[1], "Ani Widya");
+
+       printf("%s\n", nama[0]);     /* Budi Santoso */
+       printf("%c\n", nama[0][0]);  /* B (huruf pertama) */
+
+Diagram memori:
+
+    nama[5][30]:
+       [0]: "Budi Santoso\0                 " (30 kolom)
+       [1]: "Ani Widya\0                    " (30 kolom)
+       [2]: "                               " (kosong)
+       [3]: "                               " (kosong)
+       [4]: "                               " (kosong)
+
+B) Inisialisasi langsung
+
+       char hari[7][10] = {
+           "Senin",
+           "Selasa",
+           "Rabu",
+           "Kamis",
+           "Jumat",
+           "Sabtu",
+           "Minggu"
+       };
+
+       int i;
+       for (i = 0; i < 7; i++)
+       {
+           printf("%s\n", hari[i]);
+       }
+
+Contoh program: daftar belanja
+
+    /* Array of string */
+    #include <stdio.h>
+    #include <string.h>
+
+    #define MAX_ITEM 20
+    #define PANJANG_ITEM 50
+
+    int main(void)
+    {
+        char daftar[MAX_ITEM][PANJANG_ITEM];
+        int jumlah = 0;
+        int i;
+
+        /* Tambahkan item ke daftar */
+        strcpy(daftar[0], "Beras 5 kg");
+        strcpy(daftar[1], "Minyak goreng 2 liter");
+        strcpy(daftar[2], "Gula pasir 1 kg");
+        strcpy(daftar[3], "Telur 1 rak");
+        jumlah = 4;
+
+        /* Tampilkan daftar */
+        printf("=== DAFTAR BELANJA ===\n");
+        for (i = 0; i < jumlah; i++)
+        {
+            printf("%2d. %s\n", i + 1, daftar[i]);
+        }
+        printf("Total: %d item\n", jumlah);
+
+        return 0;
+    }
+
+Output:
+
+    === DAFTAR BELANJA ===
+     1. Beras 5 kg
+     2. Minyak goreng 2 liter
+     3. Gula pasir 1 kg
+     4. Telur 1 rak
+    Total: 4 item
+
+
+-----------------------------------------------------------------------
+11.7 PROYEK TEXT EDITOR: MENYIMPAN BARIS-BARIS TEKS
+-----------------------------------------------------------------------
+
+Inilah TRANSFORMASI BESAR yang sudah lama kita tunggu! Sejak
+Bab 6, editor kita menggunakan char buffer[] tunggal -- semua
+teks disimpan dalam satu array panjang. Sekarang kita akan
+mengubahnya menjadi array of string, di mana SETIAP BARIS
+disimpan sebagai string TERPISAH!
+
+Mengapa perlu diubah?
+
+    Sebelumnya (buffer tunggal):       Sekarang (per baris):
+    +----------------------------+    +----------------------------+
+    | "Halo\nDunia\nBaris3\n"   |    | baris[0] = "Halo"         |
+    | Semua menumpuk jadi satu   |    | baris[1] = "Dunia"        |
+    | Sulit menghapus 1 baris    |    | baris[2] = "Baris3"       |
+    | Sulit menyisipkan baris    |    | Mudah hapus/sisip baris   |
+    +----------------------------+    +----------------------------+
+
+Fitur editor versi 0.7:
+- Buffer char[] menjadi char baris[][MAX_PANJANG_BARIS]
+- Setiap baris teks disimpan sebagai string terpisah
+- Fungsi untuk menambah baris baru
+- Fungsi untuk menghapus baris
+- Fungsi untuk mencari teks (strstr)
+- Fungsi untuk menghitung baris dan karakter
+- Tampilkan editor dengan nomor baris (seperti cat -n)
+
+Berikut kode lengkap editor versi 0.7:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 11                */
+    /*  Program: Editor Versi 0.7                  */
+    /*  Fitur: Array of String, cari teks          */
+    /*    - Buffer per baris                       */
+    /*    - Tambah/hapus baris                     */
+    /*    - Cari teks dalam buffer                 */
+    /*    - Nomor baris otomatis                   */
+    /*=============================================*/
+
+    #include <stdio.h>
+    #include <string.h>
+
+    #define MAX_BARIS 50
+    #define MAX_PANJANG_BARIS 200
+    #define VERSI "0.7"
+
+    /* Deklarasi fungsi */
+    void tampilPembuka(void);
+    void tampilMenu(void);
+    void tampilBaris(char baris[][MAX_PANJANG_BARIS],
+        int jumlah);
+    void tampilStatusBar(int jumlah_baris,
+        int total_karakter);
+    int hitungTotalKarakter(
+        char baris[][MAX_PANJANG_BARIS], int jumlah);
+    void cariTeks(char baris[][MAX_PANJANG_BARIS],
+        int jumlah);
+    void tambahBaris(char baris[][MAX_PANJANG_BARIS],
+        int *jumlah);
+    void hapusBaris(char baris[][MAX_PANJANG_BARIS],
+        int *jumlah);
+
+    int main(void)
+    {
+        char baris[MAX_BARIS][MAX_PANJANG_BARIS];
+        int jumlah_baris = 0;
+        int pilihan;
+        int total_karakter;
+
+        /* Inisialisasi: semua baris kosong */
+        baris[0][0] = '\0';
+
+        /* Tampilkan pembuka */
+        tampilPembuka();
+
+        /* Loop utama */
+        while (1)
+        {
+            tampilMenu();
+            scanf("%d", &pilihan);
+
+            /* Bersihkan sisa input */
+            while (getchar() != '\n')
+            {
+                /* kosong */
+            }
+
+            switch (pilihan)
+            {
+                case 1:
+                    /* Tambah baris */
+                    tambahBaris(baris, &jumlah_baris);
+                    break;
+
+                case 2:
+                    /* Tampilkan isi */
+                    tampilBaris(baris, jumlah_baris);
+                    break;
+
+                case 3:
+                    /* Cari teks */
+                    cariTeks(baris, jumlah_baris);
+                    break;
+
+                case 4:
+                    /* Hapus baris */
+                    hapusBaris(baris, &jumlah_baris);
+                    break;
+
+                case 5:
+                    /* Status */
+                    total_karakter = hitungTotalKarakter(
+                        baris, jumlah_baris);
+                    tampilStatusBar(jumlah_baris,
+                        total_karakter);
+                    break;
+
+                case 6:
+                    /* Keluar */
+                    printf("\nKeluar dari editor...\n");
+                    if (jumlah_baris > 0)
+                    {
+                        printf("PERINGATAN: Teks belum ");
+                        printf("disimpan!\n");
+                    }
+                    printf("Terima kasih! (v%s)\n", VERSI);
+                    break;
+
+                default:
+                    printf("\nPilihan tidak valid!\n");
+                    break;
+            }
+
+            if (pilihan == 6)
+            {
+                break;
+            }
+        }
+
+        return 0;
+    }
+
+    /*----- Definisi Fungsi -----*/
+
+    void tampilPembuka(void)
+    {
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi %s                  \n", VERSI);
+        printf("=============================\n");
+        printf("  Kapasitas: %d baris\n", MAX_BARIS);
+        printf("  Per baris : %d karakter\n",
+            MAX_PANJANG_BARIS - 1);
+        printf("\n");
+    }
+
+    void tampilMenu(void)
+    {
+        printf("\n=== MENU UTAMA ===\n");
+        printf("1. Tambah baris teks\n");
+        printf("2. Tampilkan semua baris\n");
+        printf("3. Cari teks\n");
+        printf("4. Hapus baris\n");
+        printf("5. Lihat status\n");
+        printf("6. Keluar\n");
+        printf("\nPilihan: ");
+    }
+
+    /* Menambah baris baru ke editor */
+    void tambahBaris(char baris[][MAX_PANJANG_BARIS],
+        int *jumlah)
+    {
+        if (*jumlah >= MAX_BARIS)
+        {
+            printf("\n[PERINGATAN: Maksimum %d baris!]\n",
+                MAX_BARIS);
+            return;
+        }
+
+        printf("\n--- Tambah Baris ---\n");
+        printf("Ketik baris baru (max %d karakter):\n",
+            MAX_PANJANG_BARIS - 1);
+        printf("> ");
+
+        fgets(baris[*jumlah], MAX_PANJANG_BARIS, stdin);
+
+        /* Hapus newline di akhir jika ada */
+        if (strlen(baris[*jumlah]) > 0 &&
+            baris[*jumlah][strlen(baris[*jumlah]) - 1] == '\n')
+        {
+            baris[*jumlah][strlen(baris[*jumlah]) - 1] = '\0';
+        }
+
+        (*jumlah)++;
+        printf("Baris ke-%d ditambahkan.\n", *jumlah);
+    }
+
+    /* Menampilkan semua baris dengan nomor baris */
+    void tampilBaris(char baris[][MAX_PANJANG_BARIS],
+        int jumlah)
+    {
+        int i;
+
+        printf("\n--- Isi Editor ---\n");
+
+        if (jumlah == 0)
+        {
+            printf("(Editor kosong)\n");
+            return;
+        }
+
+        for (i = 0; i < jumlah; i++)
+        {
+            printf("%3d | %s\n", i + 1, baris[i]);
+        }
+
+        printf("\n--- Akhir (%d baris) ---\n", jumlah);
+    }
+
+    /* Mencari teks dalam semua baris */
+    void cariTeks(char baris[][MAX_PANJANG_BARIS],
+        int jumlah)
+    {
+        char cari[MAX_PANJANG_BARIS];
+        int i;
+        int ditemukan = 0;
+
+        printf("\n--- Cari Teks ---\n");
+
+        if (jumlah == 0)
+        {
+            printf("Editor kosong!\n");
+            return;
+        }
+
+        printf("Masukkan teks yang dicari: ");
+        fgets(cari, MAX_PANJANG_BARIS, stdin);
+
+        /* Hapus newline di akhir */
+        if (strlen(cari) > 0 &&
+            cari[strlen(cari) - 1] == '\n')
+        {
+            cari[strlen(cari) - 1] = '\0';
+        }
+
+        printf("\nHasil pencarian '%s':\n", cari);
+
+        for (i = 0; i < jumlah; i++)
+        {
+            if (strstr(baris[i], cari) != NULL)
+            {
+                printf("  Baris %d: %s\n", i + 1, baris[i]);
+                ditemukan++;
+            }
+        }
+
+        if (ditemukan == 0)
+        {
+            printf("  Teks tidak ditemukan.\n");
+        }
+        else
+        {
+            printf("  Ditemukan di %d baris.\n", ditemukan);
+        }
+    }
+
+    /* Menghapus baris tertentu */
+    void hapusBaris(char baris[][MAX_PANJANG_BARIS],
+        int *jumlah)
+    {
+        int nomor;
+        int i;
+
+        printf("\n--- Hapus Baris ---\n");
+
+        if (*jumlah == 0)
+        {
+            printf("Editor kosong!\n");
+            return;
+        }
+
+        tampilBaris(baris, *jumlah);
+
+        printf("Masukkan nomor baris yang dihapus (1-%d): ",
+            *jumlah);
+        scanf("%d", &nomor);
+
+        while (getchar() != '\n')
+        {
+            /* kosong */
+        }
+
+        if (nomor < 1 || nomor > *jumlah)
+        {
+            printf("Nomor baris tidak valid!\n");
+            return;
+        }
+
+        /* Geser baris ke bawah untuk menutup yang dihapus */
+        for (i = nomor - 1; i < *jumlah - 1; i++)
+        {
+            strcpy(baris[i], baris[i + 1]);
+        }
+
+        (*jumlah)--;
+        baris[*jumlah][0] = '\0';
+
+        printf("Baris %d berhasil dihapus!\n", nomor);
+    }
+
+    /* Menghitung total karakter di semua baris */
+    int hitungTotalKarakter(
+        char baris[][MAX_PANJANG_BARIS], int jumlah)
+    {
+        int total = 0;
+        int i;
+
+        for (i = 0; i < jumlah; i++)
+        {
+            total += strlen(baris[i]);
+        }
+
+        return total;
+    }
+
+    /* Menampilkan status bar */
+    void tampilStatusBar(int jumlah_baris,
+        int total_karakter)
+    {
+        printf("\n--- Status Editor ---\n");
+        printf("Jumlah baris    : %d / %d\n",
+            jumlah_baris, MAX_BARIS);
+        printf("Total karakter  : %d\n", total_karakter);
+        printf("Sisa baris      : %d\n",
+            MAX_BARIS - jumlah_baris);
+        printf("Versi editor    : %s\n", VERSI);
+    }
+
+Simpan dengan nama "editor07.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor07 editor07.c
+    ./editor07
+
+Contoh interaksi:
+
+    =============================
+      PENYUNTING TEKS SEDERHANA
+      Versi 0.7
+    =============================
+      Kapasitas: 50 baris
+      Per baris : 199 karakter
+
+
+    === MENU UTAMA ===
+    1. Tambah baris teks
+    2. Tampilkan semua baris
+    3. Cari teks
+    4. Hapus baris
+    5. Lihat status
+    6. Keluar
+
+    Pilihan: 1
+
+    --- Tambah Baris ---
+    Ketik baris baru (max 199 karakter):
+    > Belajar bahasa C itu menyenangkan
+    Baris ke-1 ditambahkan.
+
+    Pilihan: 1
+    > Array dan string sangat berguna
+    Baris ke-2 ditambahkan.
+
+    Pilihan: 1
+    > Fungsi membuat kode jadi rapi
+    Baris ke-3 ditambahkan.
+
+    Pilihan: 2
+
+    --- Isi Editor ---
+      1 | Belajar bahasa C itu menyenangkan
+      2 | Array dan string sangat berguna
+      3 | Fungsi membuat kode jadi rapi
+
+    --- Akhir (3 baris) ---
+
+    Pilihan: 3
+
+    --- Cari Teks ---
+    Masukkan teks yang dicari: bahasa
+
+    Hasil pencarian 'bahasa':
+      Baris 1: Belajar bahasa C itu menyenangkan
+      Ditemukan di 1 baris.
+
+    Pilihan: 5
+
+    --- Status Editor ---
+    Jumlah baris    : 3 / 50
+    Total karakter  : 76
+    Sisa baris      : 47
+    Versi editor    : 0.7
+
+    Pilihan: 6
+
+    Keluar dari editor...
+    PERINGATAN: Teks belum disimpan!
+    Terima kasih! (v0.7)
+
+PERHATIKAN perubahan besar dari v0.6 ke v0.7:
+
+1. STRUKTUR DATA: Dari buffer tunggal (char[]) menjadi
+   array of string (char baris[][MAX_PANJANG_BARIS]).
+
+2. HAPUS BARIS: Sekarang MUDAH! Cukup geser baris ke bawah.
+   Dengan buffer tunggal, menghapus satu baris sangat sulit.
+
+3. CARI TEKS: Menggunakan strstr() untuk mencari substring
+   di setiap baris.
+
+4. NOMOR BARIS: Otomatis, karena setiap baris sudah terpisah!
+
+5. FUNGSI hitungTotalKarakter: Menggunakan strlen() untuk
+   menghitung panjang setiap baris.
+
+Editor kita semakin mirip editor sungguhan! Setiap baris
+ditangani secara terpisah, pencarian teks bisa dilakukan,
+dan baris bisa dihapus tanpa merusak baris lain.
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 11
+-----------------------------------------------------------------------
+
+1. Apa perbedaan antara array dan variabel biasa? Mengapa array
+   berguna untuk menyimpan banyak data bertipe sama?
+
+2. Jika int nilai[10] dideklarasikan, berapa indeks yang VALID
+   untuk array ini? Apa yang terjadi jika kita mengakses
+   nilai[10]?
+
+3. Apa itu karakter null ('\0') dan mengapa ia PENTING dalam
+   string? Apa yang terjadi jika string tidak diakhiri dengan
+   null terminator?
+
+4. Jelaskan mengapa kode berikut SALAH dan bagaimana cara
+   memperbaikinya:
+   a) char s1[5] = "Halo";  char s2[5];  s2 = s1;
+   b) if (s1 == s2) { ... }  /* membandingkan string */
+   c) char s[3] = "Halo";   /* inisialisasi string */
+
+5. Tulis program yang membaca 5 nama dari keyboard menggunakan
+   fgets(), menyimpannya dalam array of string, lalu menampilkan
+   semuanya dengan nomor urut.
+
+6. Apa output dari kode berikut?
+   a) strlen("Hello")          b) strlen("")
+   c) strcmp("abc", "abd")     d) strcmp("abc", "abc")
+   e) strncmp("Hello", "Help", 3)
+
+7. Tulis fungsi void balikString(char str[]) yang membalik urutan
+   karakter dalam string. Contoh: "Halo" menjadi "olaH".
+   Petunjuk: gunakan strlen() dan pertukaran karakter dari ujung.
+
+8. Apa perbedaan antara strcpy() dan strncpy()? Mengapa strncpy()
+   lebih aman? Apa yang HARUS dilakukan setelah menggunakan
+   strncpy()?
+
+9. Modifikasi program editor07.c:
+   a) Tambahkan fungsi void sisipBaris() yang menyisipkan baris
+      baru pada posisi tertentu (bukan hanya di akhir).
+      Petunjuk: geser baris dari bawah ke atas, lalu sisipkan
+      baris baru di posisi yang diinginkan.
+   b) Tambahkan pilihan menu "7. Sisip baris" yang memanggil
+      fungsi tersebut.
+   c) Tambahkan fungsi void ubahBaris() yang mengubah isi baris
+      tertentu.
+
+10. Tulis program yang memiliki array of string berisi daftar
+    buah. Program harus bisa:
+    a) Menampilkan semua buah
+    b) Menambah buah baru
+    c) Mencari buah berdasarkan nama (gunakan strstr)
+    d) Menghapus buah dari daftar
+    e) Menghitung total huruf dari semua nama buah
+    Gunakan fungsi terpisah untuk setiap tugas!
+
+
+=======================================================================
+            AKHIR BAB 11 - SAMPAI JUMPA DI BAB 12!
+=======================================================================

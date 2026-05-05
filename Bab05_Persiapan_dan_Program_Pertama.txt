@@ -1,0 +1,460 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 5
+        PERSIAPAN DAN PROGRAM PERTAMA
+
+=======================================================================
+
+Pada Bab 1 sampai 4, kamu sudah belajar cara kerja komputer dari
+dalam -- mulai dari bilangan biner, komponen komputer, hubungan
+matematika-fisika-pemrograman, sampai proses kompilasi. Sekarang,
+saatnya kita benar-benar MENULIS program!
+
+Di bab ini, kamu akan:
+- Menginstal compiler C
+- Menulis program pertamamu: Hello World
+- Mengkompilasi dan menjalankan program
+- Memahami struktur dasar program C
+- Memulai PROYEK BESAR kita: Text Editor!
+
+
+-----------------------------------------------------------------------
+5.1 MENGINSTAL COMPILER C
+-----------------------------------------------------------------------
+
+Compiler adalah program yang menerjemahkan kode C menjadi kode mesin
+yang bisa dimengerti komputer. Tanpa compiler, kode C hanyalah teks
+biasa -- seperti surat yang belum diterjemahkan dari bahasa asing.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Bayangkan kamu menulis surat dalam bahasa Indonesia, tapi     |
+| penerima surat hanya bisa membaca bahasa Jawa. Kamu butuh    |
+| seorang "penerjemah" agar suratmu bisa dipahami. Compiler    |
+| itulah penerjemahnya! Kode C = surat dalam bahasa Indonesia. |
+| Kode mesin = surat dalam bahasa Jawa. Compiler = penerjemah. |
++---------------------------------------------------------------+
+
+Ada beberapa compiler C yang bisa kamu gunakan:
+
+A) GCC (GNU Compiler Collection)
+   - Compiler paling populer di dunia
+   - Sudah terinstal di Linux dan macOS
+   - Untuk Windows, gunakan MinGW
+
+B) MinGW (Minimalist GNU for Windows)
+   - Versi GCC untuk Windows
+   - Cara instalasi:
+     1. Buka https://sourceforge.net/projects/mingw/
+     2. Download installer
+     3. Install, pastikan centang "mingw32-gcc-g++"
+     4. Tambahkan folder bin ke PATH sistem
+
+C) TCC (Tiny C Compiler)
+   - Compiler kecil dan cepat
+   - Cocok untuk pemula
+   - Download di: https://bellard.org/tcc/
+
+Cara mengecek apakah compiler sudah terinstal, buka Terminal
+(Linux/macOS) atau Command Prompt (Windows), lalu ketik:
+
+    gcc --version
+
+Jika muncul nomor versi, berarti compiler sudah siap!
+
+Untuk pengguna Windows yang baru belajar, kami sarankan menginstal
+MinGW. Untuk pengguna Linux, cukup ketik:
+
+    sudo apt-get install gcc        (Ubuntu/Debian)
+    sudo dnf install gcc            (Fedora)
+
+Selain compiler, kamu juga butuh EDITOR TEKS untuk menulis kode.
+Bisa menggunakan Notepad (Windows), nano/vim (Linux), atau editor
+lain seperti VS Code. TAPI... tahukah kamu? Nanti di akhir buku
+ini, kamu akan membuat editor teksmu sendiri!
+
+
+-----------------------------------------------------------------------
+5.2 MENULIS PROGRAM PERTAMA: HELLO WORLD
+-----------------------------------------------------------------------
+
+Tradisi di dunia pemrograman: program pertama yang ditulis selalu
+menampilkan teks "Hello, World!". Tradisi ini dimulai oleh Brian
+Kernighan pada tahun 1972. Mari kita ikuti tradisi ini!
+
+Buka editor teksmu, lalu ketik kode berikut ini persis seperti
+yang tertulis:
+
+    /* Program pertamaku: Hello World */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        printf("Hello, World!\n");
+        return 0;
+    }
+
+Simpan file ini dengan nama "hello.c". Ingat, file program C
+selalu berakhiran .c
+
+Sekarang, mari kita bahas BARIS PER BARIS:
+
+
+BARIS 1: /* Program pertamaku: Hello World */
+
+Ini adalah KOMENTAR. Komentar adalah catatan untuk pembaca program
+(manusia), bukan untuk komputer. Apapun yang ditulis di antara /*
+dan */ akan diabaikan oleh compiler.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Komentar itu seperti catatan kecil yang kamu tempel di buku   |
+| tulismu. Misalnya, kamu menulis "ini jawaban soal nomor 3"    |
+| di pinggir halaman. Catatan itu membantu kamu memahami        |
+| tulisanmu sendiri, tapi guru tidak akan menilai catatan       |
+| tersebut -- hanya isi jawabannya yang dinilai.                |
++---------------------------------------------------------------+
+
+PENTING: Dalam ANSI C89, komentar hanya boleh menggunakan /* */
+tidak boleh menggunakan // (itu baru diperbolehkan di C99).
+
+
+BARIS 2: #include <stdio.h>
+
+Ini adalah PERINTAH PREPROCESSOR. Preprocessor adalah program yang
+memproses kode sebelum dikompilasi. #include berarti "sisipkan
+isi file stdio.h ke sini". File stdio.h berisi deklarasi fungsi-
+fungsi input/output standar (STanDard Input Output), seperti
+printf(). Tanpa #include ini, compiler tidak mengenal printf.
+
+
+BARIS 3: (baris kosong)
+
+Baris kosong boleh ditulis untuk memisahkan bagian-bagian program,
+agar lebih mudah dibaca. Compiler mengabaikan baris kosong.
+
+
+BARIS 4: int main(void)
+
+Ini adalah FUNGSI UTAMA (main function). Setiap program C HARUS
+memiliki fungsi bernama main -- di sinilah program dimulai!
+
+- "int" artinya fungsi ini menghasilkan bilangan bulat (integer)
+- "main" adalah nama fungsinya
+- "void" artinya fungsi ini tidak menerima masukan apapun
+- Tanda kurung () menandakan ini adalah fungsi
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Fungsi main itu seperti PINTU UTAMA rumah. Ketika seseorang   |
+| datang ke rumahmu, mereka pasti masuk melalui pintu utama.    |
+| Begitu juga komputer -- ketika menjalankan program, ia pasti  |
+| mulai dari fungsi main.                                       |
++---------------------------------------------------------------+
+
+
+BARIS 5: {
+
+Kurung kurawal buka menandakan AWAL isi fungsi main. Semua kode
+di antara { dan } adalah "tubuh" fungsi main.
+
+
+BARIS 6: printf("Hello, World!\n");
+
+Ini adalah PERINTAH untuk mencetak teks ke layar.
+- "printf" adalah nama fungsi cetak (print formatted)
+- Tanda kurung () berisi apa yang akan dicetak
+- Tanda kutip " " mengapit teks yang akan dicetak
+- \n adalah karakter baru (newline) -- seperti menekan Enter
+- Titik koma ; adalah penanda AKHIR perintah
+
+PENTING: Setiap perintah di C HARUS diakhiri dengan titik koma ;
+Lupa titik koma adalah kesalahan paling umum pemula!
+
+
+BARIS 7: return 0;
+
+"return 0" artinya fungsi main mengembalikan nilai 0 ke sistem
+operasi. Nilai 0 berarti "program berjalan dengan sukses, tidak
+ada error". Jika program error, biasanya mengembalikan nilai bukan 0.
+
+
+BARIS 8: }
+
+Kurung kurawal tutup menandakan AKHIR isi fungsi main.
+
+
+-----------------------------------------------------------------------
+5.3 MENGKOMPILASI DAN MENJALANKAN PROGRAM
+-----------------------------------------------------------------------
+
+Setelah menyimpan file hello.c, saatnya mengkompilasi dan
+menjalankannya. Buka Terminal/Command Prompt, lalu ketik:
+
+Langkah 1 - Kompilasi:
+
+    gcc -o hello hello.c
+
+Penjelasan:
+- "gcc"        : panggil compiler GCC
+- "-o hello"   : nama file hasil kompilasi (output) adalah "hello"
+- "hello.c"    : nama file sumber (source code)
+
+Jika tidak ada pesan error, berarti kompilasi berhasil! Compiler
+sudah menerjemahkan kode C menjadi program yang bisa dijalankan.
+
+Langkah 2 - Jalankan program:
+
+    ./hello          (di Linux/macOS)
+    hello.exe        (di Windows)
+
+Jika berhasil, di layar akan muncul:
+
+    Hello, World!
+
+Selamat! Kamu baru saja menjalankan program C pertamamu!
+
++---------------------------------------------------------------+
+| TIPS: Jika muncul pesan error, baca baik-baik pesan tersebut. |
+| Compiler selalu memberitahu BARIS berapa yang bermasalah.     |
+| Kesalahan paling umum:                                        |
+| - Lupa titik koma ;                                           |
+| - Lupa kurung kurawal }                                       |
+| - Salah eja (printf ditulis print)                            |
+| - Lupa tanda kutip "                                          |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+5.4 STRUKTUR DASAR PROGRAM C
+-----------------------------------------------------------------------
+
+Setiap program C memiliki struktur yang teratur, seperti rumah
+yang memiliki bagian-bagian tertentu. Berikut adalah struktur
+umum program C:
+
+    +-------------------------------------------+
+    |  1. Perintah Preprocessor (#include, dll) |
+    +-------------------------------------------+
+    |  2. Deklarasi global (konstanta, tipe)    |
+    +-------------------------------------------+
+    |  3. Fungsi main()                         |
+    |     {                                     |
+    |       4. Deklarasi variabel lokal         |
+    |       5. Perintah-perintah (statements)   |
+    |       6. return                           |
+    |     }                                     |
+    +-------------------------------------------+
+    |  7. Fungsi-fungsi lain (opsional)         |
+    +-------------------------------------------+
+
+Penjelasan tiap bagian:
+
+1) PERINTAH PREPROCESSOR
+   Dimulai dengan tanda #. Ditulis sebelum fungsi main.
+   Contoh: #include <stdio.h>, #define MAX 100
+
+2) DEKLARASI GLOBAL
+   Hal-hal yang berlaku di seluruh program.
+   Contoh: konstanta, deklarasi fungsi
+
+3) FUNGSI main()
+   Wajib ada! Di sinilah eksekusi program dimulai.
+
+4) DEKLARASI VARIABEL LOKAL
+   Dalam ANSI C89, SEMUA variabel harus dideklarasikan di AWAL
+   blok fungsi, sebelum perintah apapun. Ini sangat penting!
+
+   BENAR (ANSI C89):              SALAH (bukan C89):
+   int main(void)                 int main(void)
+   {                              {
+       int a;                         int a;
+       int b;                         a = 5;
+       a = 5;                         int b;  /* ERROR! */
+       b = 10;                        b = 10;
+       ...                            ...
+   }                              }
+
+5) PERINTAH-PERINTAH
+   Instruksi yang akan dijalankan program.
+
+6) RETURN
+   Mengembalikan nilai dari fungsi main ke sistem operasi.
+
+7) FUNGSI-FUNGSI LAIN
+   Program bisa memiliki fungsi tambahan selain main.
+   Kita akan mempelajarinya di Bab 10.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Struktur program C itu seperti menulis surat resmi:           |
+| - Preprocessor = kop surat (info dasar)                       |
+| - Fungsi main  = isi surat (pesan utama)                      |
+| - Variabel     = data-data yang disebut di surat              |
+| - Return       = tanda tangan penutup                         |
+| Semua harus ada di tempat yang benar!                         |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+5.5 PROYEK TEXT EDITOR: PENGENALAN DAN VISI
+-----------------------------------------------------------------------
+
+Selamat datang di PROYEK BESAR kita! Sepanjang Bagian II buku ini,
+kita akan membangun sebuah PENYUNTING TEKS (Text Editor) sederhana
+dari nol. Text editor adalah program yang bisa dipakai untuk
+menulis dan mengedit teks -- seperti Notepad di Windows atau nano
+di Linux.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Text editor itu seperti buku tulis digital. Kalau buku tulis  |
+| biasa kamu pakai untuk menulis dengan tangan, text editor     |
+| dipakai untuk menulis dengan keyboard. Dan yang serunya,      |
+| kamu akan membuat "buku tulis digital" versimu sendiri!       |
++---------------------------------------------------------------+
+
+Apa saja fitur yang akan kita bangun?
+
+    Bab 5  : Pesan selamat datang editor (HELLO WORLD editor)
+    Bab 6  : Variabel untuk menyimpan data editor
+    Bab 7  : Operator untuk menghitung posisi dan manipulasi
+    Bab 8  : Membaca tombol keyboard, menampilkan ke layar
+    Bab 9  : Menu editor dan navigasi kursor
+    Bab 10 : Memecah kode editor menjadi fungsi-fungsi
+    Bab 11 : Menyimpan banyak baris teks
+    Bab 12 : Manipulasi teks yang lebih efisien
+    Bab 13 : Mengorganisasi data editor dengan struct
+    Bab 14 : Buffer yang bisa tumbuh dan menyusut
+    Bab 15 : Membuka dan menyimpan file
+    Bab 16 : Memecah editor menjadi beberapa file
+
+Bayangkan: di akhir buku, kamu akan punya text editor BUKAN
+hasil download, tapi hasil BUAT SENDIRI! Keren, kan?
+
+Untuk sekarang, mari kita mulai dengan langkah pertama: membuat
+program yang menampilkan pesan selamat datang editor.
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 5                 */
+    /*  Program: Editor Versi 0.1                  */
+    /*  Fitur: Menampilkan pesan selamat datang    */
+    /*=============================================*/
+
+    #include <stdio.h>
+
+    int main(void)
+    {
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi 0.1                  \n");
+        printf("=============================\n");
+        printf("\n");
+        printf("Selamat datang di editor buatanmu!\n");
+        printf("Editor ini akan terus berkembang\n");
+        printf("seiring kamu belajar bab demi bab.\n");
+        printf("\n");
+        printf("Saat ini editor belum bisa menerima\n");
+        printf("input. Tapi nanti, di bab-bab\n");
+        printf("berikutnya, editor ini akan bisa:\n");
+        printf("- Membaca tombol dari keyboard\n");
+        printf("- Menampilkan teks ke layar\n");
+        printf("- Menyimpan dan membuka file\n");
+        printf("\n");
+        printf("Tetap semangat belajar!\n");
+
+        return 0;
+    }
+
+Simpan dengan nama "editor01.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor01 editor01.c
+    ./editor01
+
+Output di layar:
+
+    =============================
+      PENYUNTING TEKS SEDERHANA
+      Versi 0.1
+    =============================
+
+    Selamat datang di editor buatanmu!
+    Editor ini akan terus berkembang
+    seiring kamu belajar bab demi bab.
+
+    Saat ini editor belum bisa menerima
+    input. Tapi nanti, di bab-bab
+    berikutnya, editor ini akan bisa:
+    - Membaca tombol dari keyboard
+    - Menampilkan teks ke layar
+    - Menyimpan dan membuka file
+
+    Tetap semangat belajar!
+
+Hebat! Itu adalah cikal bakal text editormu. Meskipun masih
+sangat sederhana, setiap bangunan besar dimulai dari batu
+bata pertama. Dan ini batu bata pertamamu!
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 5
+-----------------------------------------------------------------------
+
+1. Apa fungsi compiler dalam pemrograman? Jelaskan dengan
+   analogimu sendiri!
+
+2. Apa perbedaan antara komentar /* */ dan kode program biasa?
+   Mengapa komentar penting?
+
+3. Tulis program C yang menampilkan namamu, kelas, dan hobi
+   masing-masing di baris yang berbeda. Kompilasi dan jalankan!
+
+4. Apa yang terjadi jika kamu lupa menulis titik koma (;) di
+   akhir perintah printf? Coba lakukan dan perhatikan pesan
+   error dari compiler!
+
+5. Dalam ANSI C89, mengapa semua variabel harus dideklarasikan
+   di awal blok fungsi?
+
+6. Modifikasi program editor01.c agar menampilkan jumlah fitur
+   yang akan dibangun (ada 12 fitur dari Bab 5 sampai 16).
+   Tampilkan dalam format yang rapi.
+
+7. Apa arti "return 0" dalam fungsi main? Apa yang terjadi
+   jika kamu menulis "return 1"?
+
+8. Jelaskan fungsi dari #include <stdio.h>. Apa yang terjadi
+   jika baris ini dihapus?
+
+9. Buat program yang menampilkan pola bintang segitiga siku-siku:
+
+    *
+    **
+    ***
+    ****
+    *****
+   (Petunjuk: gunakan beberapa perintah printf)
+
+10. Tulis program yang menampilkan kotak menggunakan karakter
+    # seperti berikut:
+
+    ##########
+    #        #
+    #  HALO  #
+    #        #
+    ##########
+
+    Ganti "HALO" dengan namamu sendiri.
+
+
+=======================================================================
+              AKHIR BAB 5 - SAMPAI JUMPA DI BAB 6!
+=======================================================================

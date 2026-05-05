@@ -1,0 +1,1818 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 16
+              PREPROCESSOR DAN MULTI-FILE
+
+=======================================================================
+
+Selama 15 bab, semua kode program kita ditulis dalam SATU file
+saja. Program kecil tidak masalah. Tapi bayangkan program yang
+punya RIBUAN baris kode -- mencari fungsi di satu file raksasa
+pasti sangat membingungkan!
+
+Di bab terakhir ini, kamu akan belajar memecah program besar
+menjadi banyak file kecil yang rapi. Kamu juga akan belajar
+tentang "preprocessor" -- asisten yang menyiapkan kode SEBELUM
+dikompilasi.
+
+Ini adalah bab PENUTUP. Di akhir bab ini, editor kita akan
+menjadi proyek multi-file yang PROFESIONAL!
+
+Di bab ini, kamu akan:
+- Memahami apa itu preprocessor dan cara kerjanya
+- Menggunakan #include, #define, dan kondisional kompilasi
+- Membuat dan menggunakan header file (.h)
+- Memecah program menjadi banyak file .c
+- Berbagi variabel dan fungsi antar file dengan extern
+- Membuat Makefile untuk kompilasi otomatis
+- Membangun Editor v1.1 versi multi-file yang PROFESIONAL
+
+
+-----------------------------------------------------------------------
+16.1 PREPROCESSOR: APA DAN MENGAPA?
+-----------------------------------------------------------------------
+
+Preprocessor adalah program yang memproses kode sumber SEBELUM
+dikompilasi. Semua perintah preprocessor dimulai dengan tanda #.
+
+Alur kompilasi lengkap:
+
+    +-----------+     +------------+     +----------+     +--------+
+    | Kode      |     | Preprosesor|     | Kompiler |     | Object |
+    | Sumber    | --> |            | --> |          | --> |  Code  |
+    | (.c)      |     | #include   |     | C -> ASM |     |  (.o)  |
+    |           |     | #define    |     |          |     |        |
+    +-----------+     | #ifdef     |     +----------+     +--------+
+                      +------------+          |
+                                              v
+                                        +----------+     +--------+
+                                        | Linker   | --> | Program|
+                                        |          |     | (.exe) |
+                                        | gabung   |     |        |
+                                        | library  |     +--------+
+                                        +----------+
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Preprocessor itu seperti ASISTEN DAPUR. Sebelum koki (kompiler)|
+| mulai memasak, asisten menyiapkan semua bahan:                |
+|                                                               |
+| - #include = Menyediakan resep dari buku resep lain           |
+| - #define  = Menyiapkan bahan dengan label (gula=satu sendok) |
+| - #ifdef   = "Kalau pelanggan minta pedas, tambahkan cabai"  |
+|                                                               |
+| Setelah asisten selesai, baru koki memasak kode yang sudah    |
+| disiapkan!                                                    |
++---------------------------------------------------------------+
+
+Semua perintah preprocessor:
+1. Dimulai dengan #
+2. Tidak diakhiri dengan ; (titik koma)
+3. Diproses SEBELUM kompilasi
+4. Bisa mengubah kode sumber sebelum dilihat compiler
+
+
+-----------------------------------------------------------------------
+16.2 #include - MENYERTAKAN FILE HEADER
+-----------------------------------------------------------------------
+
+#include menyisipkan isi file lain ke dalam kode kita. Ada
+dua bentuk:
+
+A) #include <namafile.h>
+   -- Mencari file di direktori STANDAR sistem
+   -- Digunakan untuk header library standar
+
+    #include <stdio.h>     /* I/O standar */
+    #include <stdlib.h>    /* utilitas umum */
+    #include <string.h>    /* fungsi string */
+    #include <math.h>      /* fungsi matematika */
+
+B) #include "namafile.h"
+   -- Mencari file di direktori PROYEK dulu
+   -- Jika tidak ketemu, baru cari di direktori standar
+   -- Digunakan untuk header buatan sendiri
+
+    #include "editor.h"    /* header proyek kita */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Tanda < > seperti meminjam buku dari PERPUSTAKAAN KOTA       |
+| (buku standar yang semua orang bisa pakai).                  |
+|                                                               |
+| Tanda " " seperti mengambil buku dari RAK KAMAR SENDIRI     |
+| (buku pribadi yang kamu buat sendiri).                       |
+|                                                               |
+| Kalau buku tidak ada di rak kamar, baru cari di perpustakaan|
+| kota.                                                        |
++---------------------------------------------------------------+
+
+Apa isi file header? File header biasanya berisi:
+- Deklarasi fungsi (prototype)
+- Definisi konstanta (#define)
+- Definisi tipe (struct, typedef)
+- Deklarasi variabel eksternal (extern)
+
+File header TIDAK berisi:
+- Definisi fungsi (isi fungsi)
+- Definisi variabel (alokasi memori)
+
+
+-----------------------------------------------------------------------
+16.3 #define - MAKRO TANPA PARAMETER DAN DENGAN PARAMETER
+-----------------------------------------------------------------------
+
+A) Makro tanpa parameter (konstanta)
+
+    #define PI 3.14159
+    #define MAX_BARIS 100
+    #define VERSI "1.1"
+    #define SALAH 0
+    #define BENAR 1
+
+    Setelah #define, compiler akan MENGGANTI setiap kemunculan
+    nama makro dengan nilainya. Contoh:
+
+    int data[MAX_BARIS];   /* menjadi: int data[100]; */
+    printf("v%s", VERSI);  /* menjadi: printf("v%s", "1.1"); */
+
+    Kenapa pakai #define, bukan variabel?
+    - #define TIDAK menggunakan memori (hanya substitusi teks)
+    - Tidak bisa diubah secara tidak sengaja
+    - Mudah diubah di satu tempat
+
+B) Makro dengan parameter (seperti fungsi, tapi lebih cepat)
+
+    #define MAKS(a, b)  ((a) > (b) ? (a) : (b))
+    #define MIN(a, b)   ((a) < (b) ? (a) : (b))
+    #define KUADRAT(x)  ((x) * (x))
+
+    Penggunaan:
+
+    int besar = MAKS(10, 20);   /* menjadi: ((10) > (20) ? (10) : (20)) */
+    int kecil = MIN(5, 3);      /* menjadi: ((5) < (3) ? (5) : (3)) */
+    int hasil = KUADRAT(4);     /* menjadi: ((4) * (4)) */
+
+PERINGATAN PENTING: Selalu gunakan tanda kurung di sekitar
+parameter makro! Tanpa tanda kurung, bisa terjadi bug aneh:
+
+    #define KUADRAT_BURUK(x)  x * x
+
+    KUADRAT_BURUK(2 + 3)
+    /* Dikembangkan menjadi: 2 + 3 * 2 + 3 = 2 + 6 + 3 = 11 */
+    /* Padahal yang kita mau: (2+3) * (2+3) = 25 */
+
+    #define KUADRAT_BAIK(x)   ((x) * (x))
+
+    KUADRAT_BAIK(2 + 3)
+    /* Dikembangkan menjadi: ((2 + 3) * (2 + 3)) = 25 */
+
+
+-----------------------------------------------------------------------
+16.4 KONDISIONAL KOMPILASI: #ifdef, #ifndef, #if, #elif, #else, #endif
+-----------------------------------------------------------------------
+
+Kondisional kompilasi memungkinkan kita menyertakan atau
+mengabaikan bagian kode BERDASARKAN kondisi tertentu.
+
+A) #ifdef dan #ifndef
+
+    #ifdef DEBUG
+        printf("Mode debug aktif!\n");
+    #endif
+
+    #ifndef VERSI
+        #define VERSI "1.0"
+    #endif
+
+    #ifdef = "jika SUDAH didefinisikan"
+    #ifndef = "jika BELUM didefinisikan"
+
+B) #if, #elif, #else, #endif
+
+    #if VERSI_MAJOR == 2
+        /* kode untuk versi 2 */
+    #elif VERSI_MAJOR == 1
+        /* kode untuk versi 1 */
+    #else
+        /* kode untuk versi lain */
+    #endif
+
+C) Kegunaan praktis:
+
+1) Kompilasi debug:
+
+    #ifdef DEBUG
+        #define LOG(msg) printf("[DEBUG] %s:%d: %s\n", \
+                          __FILE__, __LINE__, msg)
+    #else
+        #define LOG(msg)   /* tidak ada log di mode release */
+    #endif
+
+    Kompilasi dengan debug:
+        gcc -DDEBUG -o program program.c
+
+    Kompilasi tanpa debug:
+        gcc -o program program.c
+
+2) Kode platform-spesifik:
+
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+
+3) Include guard (akan dibahas di bagian 16.7)
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Kondisional kompilasi seperti saklar otomatis di rumah.       |
+|                                                               |
+| #ifdef LAMPU_MENYALA   = "Kalau saklar lampu ON..."          |
+|     nyalakanLampu();     = "...nyalakan lampu"               |
+| #else                   = "Kalau tidak..."                   |
+|     matikanLampu();      = "...matikan lampu"                |
+| #endif                  = "Selesai cek saklar"               |
+|                                                               |
+| Kompilator hanya mengkompilasi bagian yang saklarnya ON.     |
+| Bagian yang OFF diabaikan seolah-olah tidak ada.             |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+16.5 #pragma DAN OPERATOR # DAN ##
+-----------------------------------------------------------------------
+
+A) #pragma -- Instruksi khusus untuk compiler
+
+    #pragma adalah perintah khusus yang artinya berbeda-beda
+    di setiap compiler. Yang paling umum:
+
+    #pragma once   /* Include guard (tidak standar C89, tapi
+                       didukung banyak compiler) */
+
+    Karena #pragma tidak standar, lebih baik gunakan include
+    guard tradisional (#ifndef) yang akan kita pelajari nanti.
+
+B) Operator # (Stringizing)
+
+    Mengubah parameter makro menjadi string literal:
+
+    #define STRINGIFY(x)  #x
+
+    STRINGIFY(halo)    /* menjadi: "halo" */
+    STRINGIFY(123)     /* menjadi: "123" */
+
+C) Operator ## (Token Pasting)
+
+    Menggabungkan dua token menjadi satu:
+
+    #define GABUNG(a, b)  a##b
+
+    int GABUNG(var, 1) = 10;   /* menjadi: int var1 = 10; */
+
+
+-----------------------------------------------------------------------
+16.6 HEADER FILE (.h) - ATURAN DAN BEST PRACTICES
+-----------------------------------------------------------------------
+
+Header file (.h) adalah "kontrak" yang memberitahu file lain
+tentang apa yang tersedia. Aturan penting:
+
+APA YANG MASUK file .h:
+    - Deklarasi fungsi (prototype)
+    - Definisi struct, union, enum
+    - Konstanta (#define)
+    - Deklarasi variabel extern
+    - Typedef
+
+APA YANG TIDAK MASUK file .h:
+    - Definisi fungsi (isi fungsi) -- kecuali inline
+    - Definisi variabel (alokasi memori)
+    - Kode executable
+
+Contoh header file yang baik:
+
+    /* editor.h -- Header utama editor */
+    #ifndef EDITOR_H
+    #define EDITOR_H
+
+    /* Konstanta */
+    #define VERSI "1.1"
+    #define MAX_KAPASITAS 1024
+
+    /* Tipe data */
+    struct Baris {
+        char *teks;
+        int panjang;
+        int kapasitas;
+    };
+
+    enum ModeEnum {
+        MODE_EDIT,
+        MODE_MENU,
+        MODE_PERINTAH
+    };
+
+    /* Prototype fungsi */
+    struct Baris *buatBaris(const char *teks);
+    void hapusBaris(struct Baris *b);
+    void initEditor(struct EditorState *editor);
+
+    /* Variabel eksternal */
+    extern int editor_berjalan;
+
+    #endif   /* EDITOR_H */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Header file itu seperti MENU RESTORAN. Menu menampilkan:     |
+| - Nama makanan yang tersedia (nama fungsi)                   |
+| - Deskripsi singkat (parameter dan tipe kembalian)           |
+|                                                               |
+| Menu TIDAK berisi resep lengkap (isi fungsi).               |
+| Resep lengkap ada di DAPUR (file .c).                        |
+|                                                               |
+| Pelanggan (file .c lain) cukup membaca menu untuk tahu       |
+| makanan apa yang bisa dipesan, tanpa perlu tahu cara masak!  |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+16.7 INCLUDE GUARD - MENCEGAH DUPLIKASI INCLUDE
+-----------------------------------------------------------------------
+
+Jika file A.h di-include oleh B.c dan C.c, dan D.c meng-include
+BOTH B.h dan C.h yang keduanya meng-include A.h, maka A.h akan
+di-include DUA KALI! Ini bisa menyebabkan error kompilasi
+(karena struct atau #define didefinisikan dua kali).
+
+Solusi: INCLUDE GUARD.
+
+    #ifndef NAMA_FILE_H
+    #define NAMA_FILE_H
+
+    /* ... isi header ... */
+
+    #endif   /* NAMA_FILE_H */
+
+Cara kerjanya:
+
+    Pertama kali di-include:
+      NAMA_FILE_H belum didefinisikan
+      --> #ifdef bernilai true
+      --> #define NAMA_FILE_H (sekarang sudah didefinisikan)
+      --> Isi header diproses
+
+    Kedua kali di-include:
+      NAMA_FILE_H SUDAH didefinisikan
+      --> #ifdef bernilai false
+      --> Isi header DIABAIKAN
+
+Diagram:
+
+    +-----+     +-----+
+    | A.h | --> | B.c |   A.h diproses (NAMA_FILE_H belum ada)
+    +-----+     +-----+
+    +-----+     +-----+
+    | A.h | --> | C.c |   A.h diproses (NAMA_FILE_H belum ada)
+    +-----+     +-----+
+
+    D.c meng-include B.h dan C.h:
+    A.h di-include dari B.h --> diproses (NAMA_FILE_H didefinisikan)
+    A.h di-include dari C.h --> DIABAIKAN (NAMA_FILE_H sudah ada!)
+
+Aturan penamaan include guard:
+- Gunakan nama unik, biasanya nama file dalam huruf besar
+- Ganti titik dengan underscore
+- Contoh: editor.h --> EDITOR_H
+- Contoh: file_io.h --> FILE_IO_H
+
+
+-----------------------------------------------------------------------
+16.8 MEMECAH PROGRAM MENJADI BANYANG FILE
+-----------------------------------------------------------------------
+
+Sekarang kita akan memecah editor menjadi beberapa file!
+
+Struktur file proyek:
+
+    editor/
+    |-- editor.h       (header utama)
+    |-- editor.c       (fungsi utama editor)
+    |-- tampil.c       (fungsi tampilan)
+    |-- buffer.c       (fungsi manajemen baris)
+    |-- file_io.c      (fungsi baca/tulis file)
+    |-- util.c         (fungsi utilitas)
+    |-- main.c         (fungsi main)
+    |-- Makefile       (otomatisasi kompilasi)
+
+Cara kompilasi multi-file:
+
+    gcc -c editor.c   -o editor.o
+    gcc -c tampil.c   -o tampil.o
+    gcc -c buffer.c   -o buffer.o
+    gcc -c file_io.c  -o file_io.o
+    gcc -c util.c     -o util.o
+    gcc -c main.c     -o main.o
+    gcc editor.o tampil.o buffer.o file_io.o util.o main.o -o editor
+
+Penjelasan:
+- gcc -c = Kompilasi ke object file (.o), tanpa linking
+- Langkah terakhir = Link semua .o menjadi program
+
+Atau, lebih sederhana (biar gcc yang urus):
+
+    gcc -o editor editor.c tampil.c buffer.c file_io.c util.c main.c
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Membuat program multi-file seperti membangun rumah:           |
+|                                                               |
+| editor.h  = GAMBAR RUMAH (denah yang semua pekerja baca)     |
+| main.c    = PEMILIK RUMAH (memanggil semua bagian)           |
+| editor.c  = TUKANG UTAMA (mengatur konstruksi)               |
+| tampil.c  = TUKANG CAT (mengurus tampilan)                   |
+| buffer.c  = TUKANG BATU (membangun struktur data)            |
+| file_io.c = TUKANG PIPA (mengurus aliran data)               |
+| util.c    = TUKANG SERBAGUNA (pekerjaan kecil lainnya)       |
+| Makefile  = MANDOR (mengatur siapa mengerjakan apa)          |
+|                                                               |
+| Setiap tukang fokus pada tugasnya sendiri.                   |
+| Semua tukang merujuk ke gambar yang sama (editor.h).         |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+16.9 VARIABEL DAN FUNGSI EKSTERNAL: extern
+-----------------------------------------------------------------------
+
+Dalam program multi-file, kadang kita perlu berbagi variabel
+atau fungsi antar file.
+
+A) extern -- Mendeklarasikan variabel yang didefinisikan di file lain
+
+    Di file A.c:                     Di file B.c:
+    int jumlah = 0;  /* definisi */   extern int jumlah;  /* deklarasi */
+
+    "Definisi" = memesan memori (HANYA SEKALI)
+    "Deklarasi" = memberitahu bahwa variabel itu ada di file lain
+
+B) Fungsi otomatis extern
+
+    Fungsi secara default bisa dipanggil dari file lain,
+    asalkan prototype-nya dideklarasikan (misalnya via header).
+
+    Di file A.c:                     Di file B.c:
+    int tambah(int a, int b)         /* di header: */
+    {                                int tambah(int a, int b);
+        return a + b;
+    }
+
+C) static -- Membatasi ke file tersebut saja
+
+    static int hitung = 0;  /* hanya terlihat di file ini */
+    static void helper(void) { /* hanya bisa dipanggil di file ini */ }
+
+    static membuat variabel/fungsi PRIVATE untuk file tersebut.
+
+
+-----------------------------------------------------------------------
+16.10 MAKEFILE SEDERHANA - OTOMATISASI KOMPILASI
+-----------------------------------------------------------------------
+
+Mengetik perintah gcc panjang setiap kali kompilasi itu
+MEMBUANG WAKTU. Makefile memecahkan masalah ini!
+
+Makefile adalah file yang berisi ATURAN untuk membangun program.
+Program "make" membaca Makefile dan menjalankan perintah yang
+tepat.
+
+Format aturan Makefile:
+
+    target: dependensi
+    <TAB> perintah
+
+PERINGATAN: Perintah HARUS diawali dengan TAB, bukan spasi!
+
+Makefile untuk editor kita:
+
+    # Makefile untuk Penyunting Teks v1.1
+    CC = gcc
+    CFLAGS = -Wall -Wextra -ansi -pedantic
+    OBJS = editor.o tampil.o buffer.o file_io.o util.o main.o
+    TARGET = editor
+
+    all: $(TARGET)
+
+    $(TARGET): $(OBJS)
+        $(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+
+    editor.o: editor.c editor.h
+        $(CC) $(CFLAGS) -c editor.c
+
+    tampil.o: tampil.c editor.h
+        $(CC) $(CFLAGS) -c tampil.c
+
+    buffer.o: buffer.c editor.h
+        $(CC) $(CFLAGS) -c buffer.c
+
+    file_io.o: file_io.c editor.h
+        $(CC) $(CFLAGS) -c file_io.c
+
+    util.o: util.c editor.h
+        $(CC) $(CFLAGS) -c util.c
+
+    main.o: main.c editor.h
+        $(CC) $(CFLAGS) -c main.c
+
+    clean:
+        rm -f $(OBJS) $(TARGET)
+
+    run: $(TARGET)
+        ./$(TARGET)
+
+Cara menggunakan:
+
+    make           # kompilasi semua
+    make run       # kompilasi dan jalankan
+    make clean     # hapus file object dan program
+    make editor.o  # kompilasi hanya editor.c
+
+Keuntungan Makefile:
+1. Hanya mengkompilasi file yang BERUBAH (cepat!)
+2. Satu perintah untuk kompilasi seluruh proyek
+3. Tim bisa menggunakan aturan yang sama
+
+
+-----------------------------------------------------------------------
+16.11 PROYEK TEXT EDITOR: VERSI AKHIR MULTI-FILE
+-----------------------------------------------------------------------
+
+Inilah PUNCAK proyek kita! Kita akan memecah editor menjadi
+7 file + 1 Makefile. Ini adalah versi yang PROFESIONAL!
+
+Setiap file punya TANGGUNG JAWAB yang jelas:
+
+    +-------------------------------------------------------+
+    |                    editor.h                           |
+    |  (Header utama: struct, enum, konstanta, prototype)   |
+    +-------------------------------------------------------+
+          |           |          |          |          |
+          v           v          v          v          v
+    +----------+ +---------+ +--------+ +---------+ +--------+
+    | editor.c | |tampil.c | |buffer.c| |file_io.c| | util.c |
+    |init,free | |tampilan | |baris   | |simpan   | |pencari |
+    |loop      | |status   | |karakter| |muat     | |hitung  |
+    +----------+ +---------+ +--------+ +---------+ +--------+
+          |           |          |          |          |
+          +-----------+----------+----------+----------+
+                              |
+                              v
+                       +-----------+
+                       |  main.c   |
+                       | (startup) |
+                       +-----------+
+
+Berikut kode LENGKAP untuk SEMUA file:
+
+============================================================
+FILE 1: editor.h  (Header Utama)
+============================================================
+
+    /* editor.h -- Header utama Penyunting Teks */
+    /* Deklarasi struct, enum, konstanta, dan prototype fungsi */
+
+    #ifndef EDITOR_H
+    #define EDITOR_H
+
+    /* ----- Konstanta ----- */
+    #define VERSI_MAJOR 1
+    #define VERSI_MINOR 1
+    #define VERSI_STRING "1.1"
+
+    #define KAPASITAS_AWAL 16
+    #define PANJANG_BARIS_AWAL 80
+    #define PANJANG_NAMA_FILE 256
+    #define PANJANG_PERINTAH 256
+    #define PANJANG_BUFFER_BACA 1024
+    #define BARIS_LAYAR 20
+
+    /* Flag khusus untuk mode */
+    #define MODE_KELUAR (-1)
+
+    /* ----- Tipe Data ----- */
+    struct Baris {
+        char *teks;
+        int panjang;
+        int kapasitas;
+    };
+
+    enum ModeEnum {
+        MODE_EDIT,
+        MODE_MENU,
+        MODE_PERINTAH
+    };
+
+    struct EditorState {
+        struct Baris **baris;
+        int jumlah_baris;
+        int kapasitas_baris;
+        int baris_kursor;
+        int kolom_kursor;
+        char nama_file[PANJANG_NAMA_FILE];
+        int tersimpan;
+        int mode;
+    };
+
+    /* ----- Prototype Fungsi ----- */
+
+    /* editor.c */
+    void initEditor(struct EditorState *editor);
+    void freeEditor(struct EditorState *editor);
+    void jalankanEditor(int argc, char *argv[]);
+
+    /* tampil.c */
+    void tampilEditor(struct EditorState *editor);
+    void tampilStatusBar(struct EditorState *editor);
+    void tampilMenu(void);
+    void tampilPesan(const char *pesan);
+    void bersihkanLayar(void);
+
+    /* buffer.c */
+    struct Baris *buatBaris(const char *teks);
+    void hapusBaris(struct Baris *b);
+    int tambahBarisEditor(struct EditorState *editor, const char *teks);
+    int sisipBarisEditor(struct EditorState *editor, int posisi,
+                         const char *teks);
+    void hapusBarisEditor(struct EditorState *editor, int posisi);
+    void sisipKarakter(struct EditorState *editor, char ch);
+    void hapusKarakter(struct EditorState *editor);
+    void gabungBaris(struct EditorState *editor, int baris1, int baris2);
+
+    /* file_io.c */
+    int simpanFile(struct EditorState *editor);
+    int muatFile(struct EditorState *editor, const char *nama);
+    void baruFile(struct EditorState *editor);
+    int simpanFileSebagai(struct EditorState *editor, const char *nama);
+
+    /* util.c */
+    int hitungKarakter(struct EditorState *editor);
+    int cariKarakter(struct EditorState *editor, char ch,
+                     int *baris_hasil, int *kolom_hasil);
+    int cariTeks(struct EditorState *editor, const char *cari,
+                 int *baris_hasil, int *kolom_hasil);
+    void prosesPerintah(struct EditorState *editor,
+                        const char *perintah);
+
+    #endif   /* EDITOR_H */
+
+============================================================
+FILE 2: editor.c  (Fungsi Utama Editor)
+============================================================
+
+    /* editor.c -- Fungsi utama editor */
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include "editor.h"
+
+    void initEditor(struct EditorState *editor)
+    {
+        editor->kapasitas_baris = KAPASITAS_AWAL;
+        editor->baris = (struct Baris **)malloc(
+            (size_t)editor->kapasitas_baris * sizeof(struct Baris *));
+        if (editor->baris == NULL)
+        {
+            fprintf(stderr, "ERROR: Memori tidak cukup!\n");
+            exit(1);
+        }
+
+        editor->jumlah_baris = 0;
+        editor->baris_kursor = 0;
+        editor->kolom_kursor = 0;
+        strcpy(editor->nama_file, "[Tanpa Nama]");
+        editor->tersimpan = 1;
+        editor->mode = MODE_EDIT;
+
+        /* Buat satu baris kosong */
+        tambahBarisEditor(editor, "");
+    }
+
+    void freeEditor(struct EditorState *editor)
+    {
+        int i;
+
+        if (editor->baris == NULL) return;
+
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            hapusBaris(editor->baris[i]);
+        }
+        free(editor->baris);
+        editor->baris = NULL;
+        editor->jumlah_baris = 0;
+    }
+
+    void jalankanEditor(int argc, char *argv[])
+    {
+        struct EditorState editor;
+        int ch;
+        char perintah[PANJANG_PERINTAH];
+        int idx_perintah;
+
+        initEditor(&editor);
+
+        /* Muat file jika ada argumen command line */
+        if (argc > 1)
+        {
+            muatFile(&editor, argv[1]);
+        }
+
+        printf("=== PENYUNTING TEKS v%s ===\n", VERSI_STRING);
+        printf("Selamat datang! Ketik :h untuk bantuan\n\n");
+
+        while (editor.mode != MODE_KELUAR)
+        {
+            tampilEditor(&editor);
+
+            if (editor.mode == MODE_EDIT)
+            {
+                printf("\n> ");
+                fflush(stdout);
+                ch = getchar();
+
+                if (ch == ':')
+                {
+                    /* Masuk mode perintah */
+                    editor.mode = MODE_PERINTAH;
+                    idx_perintah = 0;
+                    perintah[0] = '\0';
+                    continue;
+                }
+
+                if (ch == '\n')
+                {
+                    /* Enter: baris baru */
+                    if (editor.baris_kursor < editor.jumlah_baris - 1)
+                    {
+                        editor.baris_kursor++;
+                    }
+                    else
+                    {
+                        tambahBarisEditor(&editor, "");
+                        editor.baris_kursor++;
+                    }
+                    editor.kolom_kursor = 0;
+                    editor.tersimpan = 0;
+                }
+                else if (ch == 127 || ch == 8)
+                {
+                    /* Backspace */
+                    hapusKarakter(&editor);
+                }
+                else if (ch == 27)
+                {
+                    /* Escape: masuk mode perintah */
+                    editor.mode = MODE_PERINTAH;
+                    idx_perintah = 0;
+                    perintah[0] = '\0';
+                }
+                else
+                {
+                    /* Karakter biasa */
+                    if (ch != EOF)
+                    {
+                        sisipKarakter(&editor, (char)ch);
+                    }
+                }
+            }
+            else if (editor.mode == MODE_PERINTAH)
+            {
+                /* Mode perintah: baca perintah */
+                printf(":");
+                fflush(stdout);
+
+                idx_perintah = 0;
+                perintah[0] = '\0';
+
+                while (1)
+                {
+                    ch = getchar();
+                    if (ch == '\n' || ch == EOF)
+                    {
+                        perintah[idx_perintah] = '\0';
+                        break;
+                    }
+                    if (ch == 27)
+                    {
+                        /* Escape: batal */
+                        perintah[0] = '\0';
+                        break;
+                    }
+                    if (idx_perintah < PANJANG_PERINTAH - 1)
+                    {
+                        perintah[idx_perintah] = (char)ch;
+                        idx_perintah++;
+                    }
+                }
+
+                if (strlen(perintah) > 0)
+                {
+                    prosesPerintah(&editor, perintah);
+                }
+                else
+                {
+                    tampilPesan("Batal");
+                }
+
+                if (editor.mode != MODE_KELUAR)
+                {
+                    editor.mode = MODE_EDIT;
+                }
+            }
+
+            /* Buang sisa input */
+            if (ch != '\n' && ch != EOF)
+            {
+                while (getchar() != '\n')
+                    ;
+            }
+        }
+
+        freeEditor(&editor);
+        printf("\nTerima kasih telah menggunakan Penyunting Teks v%s!\n",
+            VERSI_STRING);
+    }
+
+============================================================
+FILE 3: tampil.c  (Fungsi Tampilan)
+============================================================
+
+    /* tampil.c -- Fungsi tampilan editor */
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include "editor.h"
+
+    void bersihkanLayar(void)
+    {
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+    }
+
+    void tampilEditor(struct EditorState *editor)
+    {
+        int i;
+        int mulai;
+        int selesai;
+
+        bersihkanLayar();
+
+        printf("=== PENYUNTING TEKS v%s ===\n", VERSI_STRING);
+
+        /* Hitung rentang baris yang ditampilkan */
+        if (editor->baris_kursor < BARIS_LAYAR)
+        {
+            mulai = 0;
+        }
+        else
+        {
+            mulai = editor->baris_kursor - BARIS_LAYAR + 5;
+        }
+
+        selesai = mulai + BARIS_LAYAR;
+        if (selesai > editor->jumlah_baris)
+        {
+            selesai = editor->jumlah_baris;
+        }
+
+        /* Tampilkan setiap baris */
+        for (i = mulai; i < selesai; i++)
+        {
+            if (i == editor->baris_kursor)
+            {
+                printf("> %3d | %s\n", i + 1,
+                    editor->baris[i]->teks);
+            }
+            else
+            {
+                printf("  %3d | %s\n", i + 1,
+                    editor->baris[i]->teks);
+            }
+        }
+
+        /* Indikator posisi kursor */
+        printf("\n");
+        printf("       ");
+        for (i = 0; i < editor->kolom_kursor; i++)
+        {
+            printf(" ");
+        }
+        printf("^\n");
+
+        tampilStatusBar(editor);
+    }
+
+    void tampilStatusBar(struct EditorState *editor)
+    {
+        char status_simpan[20];
+        char nama_tampil[PANJANG_NAMA_FILE];
+        int len;
+        int i;
+
+        if (editor->tersimpan)
+        {
+            strcpy(status_simpan, "[TERSIMPAN]");
+        }
+        else
+        {
+            strcpy(status_simpan, "[MODIFIKASI]");
+        }
+
+        /* Potong nama file jika terlalu panjang */
+        strncpy(nama_tampil, editor->nama_file, 30);
+        nama_tampil[30] = '\0';
+
+        len = (int)strlen(nama_tampil);
+        for (i = 0; i < 30 - len; i++)
+        {
+            /* padding */
+        }
+
+        printf("--- %s %s | Baris:%d Kolom:%d | "
+               "Total:%d baris | %s ---\n",
+            nama_tampil, status_simpan,
+            editor->baris_kursor + 1,
+            editor->kolom_kursor + 1,
+            editor->jumlah_baris,
+            editor->mode == MODE_EDIT ? "EDIT" : "PERINTAH");
+    }
+
+    void tampilMenu(void)
+    {
+        printf("\n");
+        printf("+------------------------------------------+\n");
+        printf("|       PERINTAH PENYUNTING TEKS           |\n");
+        printf("+------------------------------------------+\n");
+        printf("| :w           Simpan file                 |\n");
+        printf("| :q           Keluar editor               |\n");
+        printf("| :wq          Simpan dan keluar           |\n");
+        printf("| :q!          Keluar tanpa simpan         |\n");
+        printf("| :e <nama>    Buka file                   |\n");
+        printf("| :n           File baru                   |\n");
+        printf("| :s <nama>    Simpan sebagai              |\n");
+        printf("| :f <teks>    Cari teks                   |\n");
+        printf("| :c           Hitung karakter              |\n");
+        printf("| :h           Tampilkan bantuan           |\n");
+        printf("+------------------------------------------+\n");
+        printf("| Tekan : untuk masuk mode perintah        |\n");
+        printf("| Tekan Escape untuk batal                 |\n");
+        printf("+------------------------------------------+\n");
+    }
+
+    void tampilPesan(const char *pesan)
+    {
+        printf("\n[INFO] %s\n", pesan);
+    }
+
+============================================================
+FILE 4: buffer.c  (Fungsi Manajemen Baris/Karakter)
+============================================================
+
+    /* buffer.c -- Fungsi manajemen baris dan karakter */
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include "editor.h"
+
+    /* ----- Fungsi Baris ----- */
+
+    struct Baris *buatBaris(const char *teks)
+    {
+        struct Baris *b;
+        int len;
+
+        b = (struct Baris *)malloc(sizeof(struct Baris));
+        if (b == NULL) return NULL;
+
+        len = (int)strlen(teks);
+        b->kapasitas = len + PANJANG_BARIS_AWAL;
+        b->teks = (char *)malloc((size_t)b->kapasitas);
+        if (b->teks == NULL)
+        {
+            free(b);
+            return NULL;
+        }
+
+        strcpy(b->teks, teks);
+        b->panjang = len;
+
+        return b;
+    }
+
+    void hapusBaris(struct Baris *b)
+    {
+        if (b != NULL)
+        {
+            if (b->teks != NULL)
+            {
+                free(b->teks);
+            }
+            free(b);
+        }
+    }
+
+    int tambahBarisEditor(struct EditorState *editor, const char *teks)
+    {
+        struct Baris *b;
+        struct Baris **baru;
+        int kap_baru;
+
+        /* Perlu resize? */
+        if (editor->jumlah_baris >= editor->kapasitas_baris)
+        {
+            kap_baru = editor->kapasitas_baris * 2;
+            baru = (struct Baris **)realloc(editor->baris,
+                (size_t)kap_baru * sizeof(struct Baris *));
+            if (baru == NULL) return 0;
+            editor->baris = baru;
+            editor->kapasitas_baris = kap_baru;
+        }
+
+        b = buatBaris(teks);
+        if (b == NULL) return 0;
+
+        editor->baris[editor->jumlah_baris] = b;
+        editor->jumlah_baris++;
+
+        return 1;
+    }
+
+    int sisipBarisEditor(struct EditorState *editor, int posisi,
+                         const char *teks)
+    {
+        struct Baris *b;
+        int i;
+
+        if (posisi < 0 || posisi > editor->jumlah_baris)
+        {
+            return 0;
+        }
+
+        /* Tambah di akhir dulu, lalu geser */
+        if (!tambahBarisEditor(editor, ""))
+        {
+            return 0;
+        }
+
+        /* Geser baris ke bawah */
+        for (i = editor->jumlah_baris - 1; i > posisi; i--)
+        {
+            editor->baris[i] = editor->baris[i - 1];
+        }
+
+        /* Buat baris baru di posisi yang dikosongkan */
+        b = buatBaris(teks);
+        if (b == NULL) return 0;
+
+        hapusBaris(editor->baris[posisi]);
+        editor->baris[posisi] = b;
+
+        return 1;
+    }
+
+    void hapusBarisEditor(struct EditorState *editor, int posisi)
+    {
+        int i;
+
+        if (posisi < 0 || posisi >= editor->jumlah_baris)
+        {
+            return;
+        }
+
+        hapusBaris(editor->baris[posisi]);
+
+        /* Geser baris ke atas */
+        for (i = posisi; i < editor->jumlah_baris - 1; i++)
+        {
+            editor->baris[i] = editor->baris[i + 1];
+        }
+
+        editor->jumlah_baris--;
+
+        /* Pastikan selalu ada minimal satu baris */
+        if (editor->jumlah_baris == 0)
+        {
+            tambahBarisEditor(editor, "");
+        }
+
+        /* Sesuaikan kursor */
+        if (editor->baris_kursor >= editor->jumlah_baris)
+        {
+            editor->baris_kursor = editor->jumlah_baris - 1;
+        }
+    }
+
+    void gabungBaris(struct EditorState *editor, int baris1, int baris2)
+    {
+        struct Baris *b1;
+        struct Baris *b2;
+        char *baru;
+        int kap_baru;
+
+        if (baris1 < 0 || baris1 >= editor->jumlah_baris) return;
+        if (baris2 < 0 || baris2 >= editor->jumlah_baris) return;
+
+        b1 = editor->baris[baris1];
+        b2 = editor->baris[baris2];
+
+        /* Resize baris1 jika perlu */
+        kap_baru = b1->panjang + b2->panjang + PANJANG_BARIS_AWAL;
+        if (kap_baru > b1->kapasitas)
+        {
+            baru = (char *)realloc(b1->teks, (size_t)kap_baru);
+            if (baru == NULL) return;
+            b1->teks = baru;
+            b1->kapasitas = kap_baru;
+        }
+
+        /* Gabungkan teks */
+        strcat(b1->teks, b2->teks);
+        b1->panjang = b1->panjang + b2->panjang;
+
+        /* Hapus baris2 */
+        hapusBarisEditor(editor, baris2);
+    }
+
+    /* ----- Fungsi Karakter ----- */
+
+    void sisipKarakter(struct EditorState *editor, char ch)
+    {
+        struct Baris *b;
+        char *baru;
+        int kap_baru;
+
+        if (editor->jumlah_baris == 0) return;
+
+        b = editor->baris[editor->baris_kursor];
+
+        /* Perlu resize baris? */
+        if (b->panjang + 2 >= b->kapasitas)
+        {
+            kap_baru = b->kapasitas * 2;
+            baru = (char *)realloc(b->teks, (size_t)kap_baru);
+            if (baru == NULL) return;
+            b->teks = baru;
+            b->kapasitas = kap_baru;
+        }
+
+        /* Geser karakter ke kanan untuk menyisipkan */
+        if (editor->kolom_kursor < b->panjang)
+        {
+            memmove(b->teks + editor->kolom_kursor + 1,
+                    b->teks + editor->kolom_kursor,
+                    (size_t)(b->panjang - editor->kolom_kursor + 1));
+        }
+        else
+        {
+            b->teks[b->panjang + 1] = '\0';
+        }
+
+        b->teks[editor->kolom_kursor] = ch;
+        b->panjang++;
+        editor->kolom_kursor++;
+        editor->tersimpan = 0;
+    }
+
+    void hapusKarakter(struct EditorState *editor)
+    {
+        struct Baris *b;
+
+        if (editor->jumlah_baris == 0) return;
+
+        b = editor->baris[editor->baris_kursor];
+
+        if (editor->kolom_kursor > 0)
+        {
+            /* Hapus karakter di belakang kursor (backspace) */
+            memmove(b->teks + editor->kolom_kursor - 1,
+                    b->teks + editor->kolom_kursor,
+                    (size_t)(b->panjang - editor->kolom_kursor + 1));
+            b->panjang--;
+            editor->kolom_kursor--;
+            editor->tersimpan = 0;
+        }
+    }
+
+============================================================
+FILE 5: file_io.c  (Fungsi Baca/Tulis File)
+============================================================
+
+    /* file_io.c -- Fungsi input/output file */
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+    #include "editor.h"
+
+    /*-----------------------------------------------
+      simpanFile: Menyimpan semua baris ke file
+      Mengembalikan 1 jika berhasil, 0 jika gagal
+    -----------------------------------------------*/
+    int simpanFile(struct EditorState *editor)
+    {
+        char nama_aktual[PANJANG_NAMA_FILE];
+
+        /* Jika nama file belum ditentukan, minta user */
+        if (strcmp(editor->nama_file, "[Tanpa Nama]") == 0)
+        {
+            printf("Simpan sebagai: ");
+            fflush(stdout);
+            if (fgets(nama_aktual, PANJANG_NAMA_FILE, stdin) == NULL)
+            {
+                return 0;
+            }
+
+            /* Hapus newline di akhir */
+            nama_aktual[strlen(nama_aktual) - 1] = '\0';
+
+            if (strlen(nama_aktual) == 0)
+            {
+                tampilPesan("Nama file tidak boleh kosong!");
+                return 0;
+            }
+
+            strcpy(editor->nama_file, nama_aktual);
+        }
+
+        return simpanFileSebagai(editor, editor->nama_file);
+    }
+
+    /*-----------------------------------------------
+      simpanFileSebagai: Menyimpan ke nama file tertentu
+    -----------------------------------------------*/
+    int simpanFileSebagai(struct EditorState *editor, const char *nama)
+    {
+        FILE *fp;
+        int i;
+
+        fp = fopen(nama, "w");
+        if (fp == NULL)
+        {
+            perror("Gagal menyimpan file");
+            return 0;
+        }
+
+        /* Tulis setiap baris ke file */
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            fputs(editor->baris[i]->teks, fp);
+            fputc('\n', fp);
+        }
+
+        /* Cek error setelah menulis */
+        if (ferror(fp))
+        {
+            fprintf(stderr, "ERROR: Gagal menulis ke file!\n");
+            fclose(fp);
+            return 0;
+        }
+
+        fclose(fp);
+
+        strcpy(editor->nama_file, nama);
+        editor->tersimpan = 1;
+
+        printf("File \"%s\" berhasil disimpan! (%d baris)\n",
+            nama, editor->jumlah_baris);
+
+        return 1;
+    }
+
+    /*-----------------------------------------------
+      muatFile: Memuat file ke editor
+      Mengembalikan 1 jika berhasil, 0 jika gagal
+    -----------------------------------------------*/
+    int muatFile(struct EditorState *editor, const char *nama)
+    {
+        FILE *fp;
+        char buffer[PANJANG_BUFFER_BACA];
+        int jumlah;
+        int len;
+
+        fp = fopen(nama, "r");
+        if (fp == NULL)
+        {
+            perror("Gagal membuka file");
+            return 0;
+        }
+
+        /* Bebaskan editor lama */
+        freeEditor(editor);
+
+        /* Inisialisasi ulang */
+        editor->kapasitas_baris = KAPASITAS_AWAL;
+        editor->baris = (struct Baris **)malloc(
+            (size_t)editor->kapasitas_baris * sizeof(struct Baris *));
+        if (editor->baris == NULL)
+        {
+            fclose(fp);
+            fprintf(stderr, "ERROR: Memori tidak cukup!\n");
+            return 0;
+        }
+
+        editor->jumlah_baris = 0;
+        editor->baris_kursor = 0;
+        editor->kolom_kursor = 0;
+        strcpy(editor->nama_file, nama);
+        editor->tersimpan = 1;
+        editor->mode = MODE_EDIT;
+
+        /* Baca file baris per baris */
+        jumlah = 0;
+        while (fgets(buffer, PANJANG_BUFFER_BACA, fp) != NULL)
+        {
+            /* Hapus newline di akhir jika ada */
+            len = (int)strlen(buffer);
+            if (len > 0 && buffer[len - 1] == '\n')
+            {
+                buffer[len - 1] = '\0';
+            }
+            /* Hapus carriage return jika ada (Windows) */
+            len = (int)strlen(buffer);
+            if (len > 0 && buffer[len - 1] == '\r')
+            {
+                buffer[len - 1] = '\0';
+            }
+
+            if (!tambahBarisEditor(editor, buffer))
+            {
+                fprintf(stderr, "ERROR: Memori tidak cukup!\n");
+                fclose(fp);
+                return 0;
+            }
+            jumlah++;
+        }
+
+        /* Cek error saat membaca */
+        if (ferror(fp))
+        {
+            fprintf(stderr, "ERROR: Gagal membaca file!\n");
+            fclose(fp);
+            return 0;
+        }
+
+        fclose(fp);
+
+        /* Jika file kosong, buat satu baris kosong */
+        if (editor->jumlah_baris == 0)
+        {
+            tambahBarisEditor(editor, "");
+        }
+
+        printf("File \"%s\" berhasil dimuat! (%d baris)\n",
+            nama, jumlah);
+
+        return 1;
+    }
+
+    /*-----------------------------------------------
+      baruFile: Membuat file baru
+    -----------------------------------------------*/
+    void baruFile(struct EditorState *editor)
+    {
+        freeEditor(editor);
+        initEditor(editor);
+        tampilPesan("File baru dibuat");
+    }
+
+============================================================
+FILE 6: util.c  (Fungsi Utilitas)
+============================================================
+
+    /* util.c -- Fungsi utilitas editor */
+    #include <stdio.h>
+    #include <string.h>
+    #include "editor.h"
+
+    /*-----------------------------------------------
+      hitungKarakter: Menghitung total karakter di editor
+    -----------------------------------------------*/
+    int hitungKarakter(struct EditorState *editor)
+    {
+        int total;
+        int i;
+
+        total = 0;
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            total += editor->baris[i]->panjang;
+        }
+
+        return total;
+    }
+
+    /*-----------------------------------------------
+      cariKarakter: Mencari karakter pertama yang cocok
+      Mengembalikan 1 jika ditemukan, 0 jika tidak
+    -----------------------------------------------*/
+    int cariKarakter(struct EditorState *editor, char ch,
+                     int *baris_hasil, int *kolom_hasil)
+    {
+        int i;
+        int j;
+        struct Baris *b;
+
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            b = editor->baris[i];
+            for (j = 0; j < b->panjang; j++)
+            {
+                if (b->teks[j] == ch)
+                {
+                    *baris_hasil = i;
+                    *kolom_hasil = j;
+                    return 1;
+                }
+            }
+        }
+
+        return 0;
+    }
+
+    /*-----------------------------------------------
+      cariTeks: Mencari teks di editor
+      Mengembalikan 1 jika ditemukan, 0 jika tidak
+    -----------------------------------------------*/
+    int cariTeks(struct EditorState *editor, const char *cari,
+                 int *baris_hasil, int *kolom_hasil)
+    {
+        int i;
+        char *pos;
+        int len_cari;
+
+        len_cari = (int)strlen(cari);
+        if (len_cari == 0) return 0;
+
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            pos = strstr(editor->baris[i]->teks, cari);
+            if (pos != NULL)
+            {
+                *baris_hasil = i;
+                *kolom_hasil = (int)(pos - editor->baris[i]->teks);
+                return 1;
+            }
+        }
+
+        return 0;
+    }
+
+    /*-----------------------------------------------
+      prosesPerintah: Memproses perintah dari user
+    -----------------------------------------------*/
+    void prosesPerintah(struct EditorState *editor,
+                        const char *perintah)
+    {
+        int brs;
+        int kol;
+        int total;
+
+        if (strcmp(perintah, "w") == 0)
+        {
+            simpanFile(editor);
+        }
+        else if (strcmp(perintah, "q") == 0)
+        {
+            if (!editor->tersimpan)
+            {
+                printf("PERINGATAN: File belum disimpan!\n");
+                printf("Ketik :wq untuk simpan dan keluar,\n");
+                printf("atau :q! untuk keluar tanpa simpan.\n");
+                return;
+            }
+            editor->mode = MODE_KELUAR;
+        }
+        else if (strcmp(perintah, "q!") == 0)
+        {
+            editor->mode = MODE_KELUAR;
+        }
+        else if (strcmp(perintah, "wq") == 0)
+        {
+            if (simpanFile(editor))
+            {
+                editor->mode = MODE_KELUAR;
+            }
+        }
+        else if (strncmp(perintah, "e ", 2) == 0)
+        {
+            muatFile(editor, perintah + 2);
+        }
+        else if (strcmp(perintah, "n") == 0)
+        {
+            baruFile(editor);
+        }
+        else if (strncmp(perintah, "s ", 2) == 0)
+        {
+            /* :s nama -- simpan sebagai */
+            simpanFileSebagai(editor, perintah + 2);
+        }
+        else if (strcmp(perintah, "c") == 0)
+        {
+            /* :c -- hitung karakter */
+            total = hitungKarakter(editor);
+            printf("Total karakter: %d (dalam %d baris)\n",
+                total, editor->jumlah_baris);
+        }
+        else if (strncmp(perintah, "f ", 2) == 0)
+        {
+            /* :f teks -- cari teks */
+            if (cariTeks(editor, perintah + 2, &brs, &kol))
+            {
+                printf("Ditemukan di baris %d, kolom %d\n",
+                    brs + 1, kol + 1);
+                editor->baris_kursor = brs;
+                editor->kolom_kursor = kol;
+            }
+            else
+            {
+                printf("Teks \"%s\" tidak ditemukan.\n",
+                    perintah + 2);
+            }
+        }
+        else if (strcmp(perintah, "h") == 0)
+        {
+            tampilMenu();
+        }
+        else
+        {
+            printf("Perintah tidak dikenal: :%s\n", perintah);
+            printf("Ketik :h untuk bantuan\n");
+        }
+    }
+
+============================================================
+FILE 7: main.c  (Fungsi Main)
+============================================================
+
+    /* main.c -- Fungsi utama program */
+    #include <stdio.h>
+    #include "editor.h"
+
+    int main(int argc, char *argv[])
+    {
+        printf("Memulai Penyunting Teks v%s...\n", VERSI_STRING);
+        jalankanEditor(argc, argv);
+        return 0;
+    }
+
+============================================================
+FILE 8: Makefile
+============================================================
+
+    # Makefile untuk Penyunting Teks v1.1
+    # Cara pakai:
+    #   make        = kompilasi semua
+    #   make run    = kompilasi dan jalankan
+    #   make clean  = hapus file hasil kompilasi
+    #   make edit   = buka file di editor (jika ada argumen)
+
+    CC = gcc
+    CFLAGS = -Wall -Wextra -ansi -pedantic
+    OBJS = editor.o tampil.o buffer.o file_io.o util.o main.o
+    TARGET = editor
+
+    all: $(TARGET)
+
+    $(TARGET): $(OBJS)
+        $(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+
+    editor.o: editor.c editor.h
+        $(CC) $(CFLAGS) -c editor.c
+
+    tampil.o: tampil.c editor.h
+        $(CC) $(CFLAGS) -c tampil.c
+
+    buffer.o: buffer.c editor.h
+        $(CC) $(CFLAGS) -c buffer.c
+
+    file_io.o: file_io.c editor.h
+        $(CC) $(CFLAGS) -c file_io.c
+
+    util.o: util.c editor.h
+        $(CC) $(CFLAGS) -c util.c
+
+    main.o: main.c editor.h
+        $(CC) $(CFLAGS) -c main.c
+
+    clean:
+        rm -f $(OBJS) $(TARGET)
+
+    run: $(TARGET)
+        ./$(TARGET)
+
+Cara mengkompilasi dan menjalankan:
+
+    $ make
+    gcc -Wall -Wextra -ansi -pedantic -c editor.c
+    gcc -Wall -Wextra -ansi -pedantic -c tampil.c
+    gcc -Wall -Wextra -ansi -pedantic -c buffer.c
+    gcc -Wall -Wextra -ansi -pedantic -c file_io.c
+    gcc -Wall -Wextra -ansi -pedantic -c util.c
+    gcc -Wall -Wextra -ansi -pedantic -c main.c
+    gcc -Wall -Wextra -ansi -pedantic -o editor editor.o tampil.o \
+        buffer.o file_io.o util.o main.o
+
+    $ make run
+    ./editor
+
+    $ ./editor catatan.txt
+    Memulai Penyunting Teks v1.1...
+    File "catatan.txt" berhasil dimuat! (3 baris)
+    === PENYUNTING TEKS v1.1 ===
+    Selamat datang! Ketik :h untuk bantuan
+
+
+-----------------------------------------------------------------------
+REFLEKSI PERJALANAN: DARI HELLO WORLD MENJADI TEXT EDITOR
+-----------------------------------------------------------------------
+
+Selamat! Kamu telah menyelesaikan seluruh perjalanan belajar
+bahasa C! Mari kita lihat seberapa jauh kamu sudah datang:
+
+    Bab 5 : Editor v0.1 -- Pesan selamat datang
+            Hanya printf("Halo, dunia!")
+            Kamu belajar: #include, main, printf
+
+    Bab 6 : Editor v0.2 -- Variabel editor
+            Menyimpan data di variabel
+            Kamu belajar: int, char, float, variabel, konstanta
+
+    Bab 7 : Editor v0.3 -- Operator untuk posisi kursor
+            Menghitung posisi kursor
+            Kamu belajar: +, -, *, /, %, ++, --, operator perbandingan
+
+    Bab 8 : Editor v0.4 -- Editor interaktif
+            Membaca dari keyboard!
+            Kamu belajar: getchar, putchar, printf, scanf, fgets
+
+    Bab 9 : Editor v0.5 -- Menu dan loop utama
+            Editor punya menu dan berulang!
+            Kamu belajar: if, else, switch, while, for, do-while
+
+    Bab 10: Editor v0.6 -- Modularisasi fungsi
+            Kode dipecah jadi fungsi-fungsi
+            Kamu belajar: fungsi, parameter, return, prototype
+
+    Bab 11: Editor v0.7 -- Array of string
+            Editor punya banyak baris!
+            Kamu belajar: array, string, array 2 dimensi
+
+    Bab 12: Editor v0.8 -- Pointer untuk efisiensi
+            Akses data lebih efisien
+            Kamu belajar: pointer, &, *, pointer arithmetic
+
+    Bab 13: Editor v0.9 -- Struct (Baris, EditorState, enum)
+            Data terorganisir rapi!
+            Kamu belajar: struct, typedef, enum, union
+
+    Bab 14: Editor v0.10 -- Alokasi memori dinamis
+            Editor bisa menampung teks sepuasnya!
+            Kamu belajar: malloc, calloc, realloc, free
+
+    Bab 15: Editor v1.0 -- Simpan dan muat file
+            Editor BENAR-BENAR BERFUNGSI PENUH!
+            Kamu belajar: fopen, fclose, fprintf, fgets, file I/O
+
+    Bab 16: Editor v1.1 -- Versi multi-file
+            Editor PROFESIONAL dengan struktur rapi!
+            Kamu belajar: preprocessor, header, multi-file, Makefile
+
+Perjalananmu dalam bentuk diagram:
+
+    v0.1          v0.4           v0.7           v1.0
+    Halo!  ----->  Bisa  ------>  Banyak ------>  Bisa
+    Dunia         Ketik          Baris          Simpan!
+      |             |              |              |
+      v             v              v              v
+    v0.2          v0.5           v0.8           v1.1
+    Variabel -->  Menu   ----->  Pointer ---->  MULTI-
+    Editor        & Loop         Efisien        FILE!
+                     |              |
+                     v              v
+                   v0.6           v0.9
+                   Fungsi  ---->  Struct
+                   Modular        Rapi
+                                      |
+                                      v
+                                   v0.10
+                                   Memori
+                                   Dinamis
+
+Dari SATU baris kode printf menjadi PROYEK dengan 7 file,
+puluhan fungsi, dan kemampuan menyimpan/membuka file -- itu
+adalah kemajuan yang LUAR BIASA!
+
+Apa yang telah kamu pelajari di seluruh buku ini:
+
+1.  Dasar program C (main, printf, kompilasi)
+2.  Variabel dan tipe data (int, char, float, double)
+3.  Operator (aritmatika, perbandingan, logika)
+4.  Input/Output dasar (printf, scanf, getchar, putchar)
+5.  Percabangan (if, else, switch)
+6.  Perulangan (while, for, do-while)
+7.  Fungsi (definisi, parameter, return, prototype)
+8.  Array dan string (array 1D, 2D, operasi string)
+9.  Pointer (deklarasi, dereferensi, pointer arithmetic)
+10. Struct dan tipe data buatan (struct, enum, typedef)
+11. Alokasi memori dinamis (malloc, realloc, free)
+12. File I/O (fopen, fclose, fprintf, fgets, fseek)
+13. Preprocessor (#include, #define, #ifdef)
+14. Multi-file programming (header, extern, Makefile)
+
+Ini adalah FONDASI yang KUAT untuk menjadi programmer!
+Dari sini, kamu bisa melanjutkan ke:
+- Mempelajari library ncurses untuk tampilan terminal yang lebih baik
+- Mempelajari GTK atau Qt untuk membuat aplikasi GUI
+- Mempelajari jaringan untuk membuat program yang terhubung internet
+- Mempelajari algoritma dan struktur data yang lebih kompleks
+- Mempelajari bahasa lain seperti Python, Java, atau Rust
+
+Ingat: SETIAP program besar dimulai dari satu baris kode.
+Kamu sudah membuktikan itu dengan membangun text editor
+dari nol! Teruslah belajar dan jangan pernah berhenti berkarya!
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 16
+-----------------------------------------------------------------------
+
+1.  Apa itu preprocessor? Jelaskan perbedaannya dengan compiler.
+    Kapan preprocessor dijalankan dibandingkan compiler?
+
+2.  Apa perbedaan antara #include <stdio.h> dan
+    #include "editor.h"? Kapan sebaiknya menggunakan masing-masing?
+
+3.  Jelaskan apa itu makro dengan parameter. Mengapa kita harus
+    menggunakan tanda kurung di sekitar parameter makro?
+    Berikan contoh bug yang terjadi tanpa tanda kurung.
+
+4.  Apa itu kondisional kompilasi? Sebutkan tiga kegunaan
+    praktis dari #ifdef/#ifndef.
+
+5.  Apa yang boleh dan tidak boleh dimasukkan ke dalam header
+    file (.h)? Jelaskan mengapa.
+
+6.  Apa itu include guard? Mengapa kita membutuhkannya?
+    Tulis contoh include guard untuk file "buffer.h".
+
+7.  Jelaskan perbedaan antara deklarasi dan definisi variabel.
+    Apa peran keyword extern dalam program multi-file?
+
+8.  Apa perbedaan antara keyword static pada variabel global
+    dan variabel lokal? Bagaimana static mempengaruhi
+    visibilitas fungsi antar file?
+
+9.  Tulis Makefile sederhana untuk program yang terdiri dari
+    tiga file: main.c, hitung.c, dan tampil.c. Semua file
+    menggunakan header "program.h". Jelaskan setiap bagian
+    dari Makefile tersebut.
+
+10. Modifikasi editor v1.1 agar:
+    a) Menambahkan file "pencarian.c" yang berisi fungsi
+       cariMaju() dan cariMundur() untuk pencarian maju
+       dan mundur.
+    b) Menambahkan perintah :r namafile di util.c yang
+       membaca file lain dan menyisipkan isinya di baris
+       kursor saat ini.
+    c) Menambahkan kondisional kompilasi #ifdef DEBUG
+       di editor.c yang mencetak pesan "malloc: X byte"
+       setiap kali memori dialokasikan.
+
+
+=======================================================================
+     AKHIR BAB 16 -- SELAMAT! KAMU TELAH MENYELESAIKAN BUKU INI!
+=======================================================================
+
+    Kamu telah berpetualang dari "Halo, Dunia!" menjadi
+    pembangun text editor multi-file yang profesional.
+
+    Perjalananmu belum selesai -- ini baru awal!
+    Teruslah belajar, teruslah berkarya, dan teruslah
+    menulis kode yang membuat dunia lebih baik!
+
+    Sampai jumpa di petualangan pemrograman berikutnya!
+
+=======================================================================

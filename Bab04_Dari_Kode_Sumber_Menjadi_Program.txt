@@ -1,0 +1,1813 @@
+================================================================================
+BAB 4: DARI KODE SUMBER MENJADI PROGRAM
+================================================================================
+
+    "Menulis kode sumber seperti menulis resep masakan. Tapi komputer
+     tidak bisa membaca resep — dia hanya mengerti bahasa mesin (0 dan 1).
+     Compiler adalah 'koki penerjemah' yang mengubah resepmu menjadi
+     hidangan siap saji yang bisa langsung dimakan komputer."
+
+--------------------------------------------------------------------------------
+
+Di Bab 3, kita sudah tahu bagaimana mengurai masalah menjadi algoritma
+dan menuliskannya dalam kode C. Kita sudah belajar bahwa algoritma adalah
+langkah-langkah terstruktur untuk menyelesaikan masalah, dan kode C adalah
+cara kita menuliskan algoritma itu agar bisa dibaca manusia. Tapi saat kamu
+menulis 'char nama[] = "ADI"', APA YANG SEBENARNYA TERJADI di dalam komputer?
+Bagaimana teks itu menjadi sesuatu yang bisa dijalankan CPU? Di mana nama
+variabel disimpan? Di mana nilainya? Apakah semua tahapan penerjemahan ini
+memperlambat komputer?
+
+Bab ini menjawab SEMUANYA. Kita akan mengikuti perjalanan sebuah baris kode
+dari teks yang bisa dibaca manusia, melalui mesin penerjemah yang disebut
+compiler, sampai menjadi sinyal listrik yang mengalir di dalam chip CPU.
+Ini adalah bab yang PALING PENTING di seluruh Bagian I, karena di sinilah
+semua pengetahuan dari Bab 1 (listrik dan bit), Bab 2 (komponen komputer),
+dan Bab 3 (algoritma dan logika) BERSATU menjadi satu gambaran utuh.
+
+
+4.1 APA ITU KODE SUMBER?
+--------------------------
+
+Kode sumber (source code) adalah TEKS yang ditulis oleh programmer
+menggunakan bahasa pemrograman. Kode sumber ini ditulis menggunakan
+aturan dan sintaks tertentu yang bisa dipahami oleh MANUSIA (programmer),
+tetapi BELUM bisa dipahami langsung oleh KOMPUTER.
+
+Contoh kode sumber C sederhana — kode yang akan menjadi benang merah
+kita sepanjang bab ini:
+
+    #include <stdio.h>
+
+    int main(void) {
+        char nama[] = "ADI";
+        printf("Nama: %s\n", nama);
+        return 0;
+    }
+
+Kode ini terlihat sederhana, bukan? Hanya empat baris di dalam main().
+Tapi perjalanannya LUAR BIASA. Kode ini akan melewati empat tahap
+penerjemahan, berubah bentuk berkali-kali, sampai akhirnya menjadi
+sinyal listrik 0 dan 1 yang mengalir melalui jutaan transistor di dalam
+CPU-mu. Di akhir bab ini, kamu akan memahami SETIAP LANGKAH perjalanan
+ini — dari teks "ADI" sampai bit-bit yang tersimpan di RAM.
+
+Bagi kita yang memahami bahasa C, kode tersebut jelas: ia menyimpan
+nama "ADI" lalu mencetaknya ke layar. Tapi bagi komputer, teks tersebut
+hanyalah sekumpulan karakter yang TIDAK BERARTI — komputer hanya memahami
+bahasa mesin (angka 0 dan 1).
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan kamu menulis surat dalam bahasa          │
+  │  Indonesia, tapi penerima hanya bisa membaca bahasa Morse.   │
+  │  Suratmu (kode sumber) sudah berisi pesan yang jelas,        │
+  │  tapi penerima (komputer) tidak bisa membacanya.             │
+  │  Kamu butuh seorang PENERJEMAH yang mengubah suratmu         │
+  │  menjadi bahasa Morse (bahasa mesin).                        │
+  │                                                              │
+  │  Penerjemah itu adalah COMPILER.                             │
+  └──────────────────────────────────────────────────────────────┘
+
+
+4.2 BAHASA MESIN: BAHASA IBU CPU (DETAIL SANGAT PENTING)
+-----------------------------------------------------------
+
+Sebelum kita membahas compiler, kita harus memahami BAHASA APA yang
+sebenarnya dipahami oleh CPU. Tanpa memahami bahasa mesin, kamu tidak
+akan bisa memahami MENGAPA compiler diperlukan dan APA YANG dilakukannya.
+
+Bahasa mesin adalah urutan angka biner yang LANGSUNG dipahami oleh CPU.
+Ini bukan bahasa yang "mirip" dengan apa yang dipahami CPU — ini SATU-
+SATUNYA bahasa yang benar-benar dipahami CPU. Semua bahasa pemrograman
+lain, termasuk C, Python, dan Java, PADA AKHIRNYA harus dikonversi ke
+bahasa mesin sebelum bisa dijalankan.
+
+Setiap instruksi mesin terdiri dari dua bagian utama:
+
+  OPCODE (Operation Code) = kode operasi, yaitu "APA yang harus dilakukan"
+  OPERAND = data yang dioperasikan, yaitu "APA YANG dioperasikan"
+
+Analoginya, bayangkan kamu memberi perintah: "AMBIL buku". "AMBIL" adalah
+opcode (apa yang harus dilakukan), dan "buku" adalah operand (objek yang
+dioperasikan). Tanpa opcode, CPU tidak tahu apa yang harus dilakukan. Tanpa
+operand, CPU tidak tahu apa yang harus dilakukan operasinya.
+
+Contoh instruksi mesin x86 yang nyata:
+
+  10111000 00000101 00000000 00000000 00000000
+
+Instruksi ini terdiri dari:
+  OPCODE: 10111000 = MOV (pindahkan data ke register)
+  OPERAND: register EAX, nilai 5 (direpresentasikan oleh byte-byte berikutnya)
+
+Arti lengkapnya: "Masukkan angka 5 ke register EAX"
+
+Tentu saja, angka biner di atas hampir mustahil dibaca manusia. Oleh karena
+itu, kita biasanya menulisnya dalam heksadesimal:
+
+  B8 05 00 00 00
+
+B8 = opcode MOV ke EAX
+05 00 00 00 = nilai 5 dalam format little-endian (4 byte)
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  TABEL INSTRUKSI MESIN DASAR x86 (DISEDERHANAKAN)            │
+  │                                                              │
+  │  Operasi        Opcode        Contoh          Arti           │
+  │                 (biner)       lengkap                         │
+  │  ──────────── ──────────── ──────────────── ───────────────  │
+  │  MOV reg, imm  10111000      B8 05 00 00 00  EAX = 5        │
+  │  ADD reg, imm  10000011      83 C0 03        EAX = EAX + 3  │
+  │                11000000                                     │
+  │  SUB reg, imm  10000011      83 E8 02        EAX = EAX - 2  │
+  │                11101000                                     │
+  │  CMP reg, imm  10000011      83 F8 05        Bandingkan     │
+  │                11111000                      EAX dengan 5    │
+  │  JMP rel8      11101001      E9 xx xx xx xx  Lompat ke       │
+  │                                              alamat xx       │
+  │  RET           11000011      C3              Kembali ke      │
+  │                                              pemanggil       │
+  │  PUSH reg      01010000      50              Simpan EAX      │
+  │                                              ke stack        │
+  │  POP reg       01011000      58              Ambil dari      │
+  │                                              stack ke EAX    │
+  └──────────────────────────────────────────────────────────────┘
+
+Perhatikan bahwa setiap operasi memiliki PATTERN BIT yang unik. CPU
+tidak "membaca" opcode seperti manusia membaca kata. CPU menggunakan
+RANGKAIAN LISTRIK untuk MENGDEKODE setiap opcode menjadi sinyal kontrol
+yang sesuai. Ini membawa kita ke pertanyaan yang sangat penting.
+
+
+PIPELINE: MASALAH — BAGAIMANA CPU MEMAHAMI INSTRUKSI?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Bagaimana CPU tahu bahwa B8 berarti "MOV EAX"? Bagaimana
+sekolah rangkaian logika bisa "memahami" angka-angka ini?
+
+ALGORITMA: CPU menggunakan DECODER INSTRUKSI — rangkaian logika yang
+menerima opcode dan menghasilkan sinyal kontrol yang sesuai. Decoder
+bukan program, bukan software — dia adalah RANGKAIAN LISTRIK FISIK
+yang dibangun ke dalam chip CPU.
+
+IMPLEMENTASI: Decoder adalah rangkaian kombinasional dari gerbang AND,
+OR, dan NOT. Ketika bit-bit B8 (10111000) masuk ke decoder, rangkaian
+logika mengaktifkan jalur sinyal yang sesuai dengan operasi "MOV ke EAX".
+Tidak ada "program" di dalam decoder. Decoder di-HARDWIRE ke dalam CPU
+saat diproduksi — artinya koneksi listriknya sudah ditetapkan secara
+permanen dan tidak bisa diubah.
+
+Bayangkan gerbang tol yang otomatis. Setiap kartu electronic mempunyai
+kode tertentu. Ketika kartu tersebut ditempelkan ke scanner, rangkaian
+listrik di dalam scanner membaca kode itu dan secara otomatis membuka
+pintu tertentu. Tidak ada "program" yang memutuskan untuk membuka pintu —
+itu murni reaksi rangkaian listrik terhadap sinyal listrik. Begitu pula
+decoder instruksi di dalam CPU.
+
+Setiap arsitektur CPU punya bahasa mesinnya SENDIRI:
+  - x86 (Intel/AMD, di kebanyakan laptop dan desktop): satu set instruksi
+  - ARM (di HP, tablet, Raspberry Pi): set instruksi yang berbeda
+  - RISC-V (arsitektur open-source yang sedang naik daun): set instruksi
+    yang berbeda lagi
+
+Inilah mengapa program yang dikompilasi untuk Windows x86 TIDAK bisa
+langsung berjalan di HP ARM — bahasa mesinnya berbeda! Ini seperti
+mengirim surat berbahasa Indonesia ke orang yang hanya bisa baca bahasa
+Mandarin. Isinya mungkin sama, tapi bahasanya salah.
+
+
+BENANG MERAH: BAHASA MESIN UNTUK MENYIMPAN 'A' (65) KE MEMORI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Kode C kita menyimpan string "ADI" di dalam variabel nama[]. Huruf
+pertama adalah 'A', yang memiliki kode ASCII 65 (atau 0x41 dalam
+heksadesimal). Dalam bahasa mesin x86, menyimpan nilai 65 ke memori
+stack terlihat seperti ini:
+
+  mov BYTE PTR [ebp-1], 65    → kode mesin: C6 45 FF 41
+
+Mari kita urai:
+  C6 45 FF = opcode untuk "MOV BYTE PTR [ebp+offset], immediate"
+  41 = nilai yang disimpan, yaitu 0x41 = 65 desimal = huruf 'A'
+
+Instruksi ini menyimpan nilai 65 (= 0x41, huruf 'A') ke alamat [ebp-1]
+di dalam stack. CPU tidak tahu itu huruf 'A'. CPU tidak tahu itu bagian
+dari nama "ADI". Bagi CPU, ini hanya angka 65 yang disimpan di alamat
+tertentu di memori. TERSERAH program yang membacanya apakah menganggapnya
+sebagai angka 65, huruf 'A', atau apapun.
+
+Ini adalah konsep yang SANGAT PENTING: di level mesin, TIDAK ADA
+perbedaan antara angka 65 dan huruf 'A'. Keduanya adalah pola bit yang
+SAMA: 01000001. Apakah itu "angka" atau "huruf" hanyalah INTERPRETASI
+manusia — komputer tidak peduli.
+
+
+4.3 BAHASA RAKITAN (ASSEMBLY): VERSI YANG BISA DIBACA (DIPERLUAS)
+--------------------------------------------------------------------
+
+Bahasa rakitan (assembly) adalah representasi TEKS dari bahasa mesin.
+Setiap baris assembly berkorespondensi dengan SATU instruksi mesin —
+hubungannya 1:1. Artinya, setiap baris assembly bisa diterjemahkan
+langsung menjadi satu set angka biner yang dipahami CPU, dan sebaliknya.
+Tidak ada "terjemahan bebas" — hubungannya persis seperti kata per kata.
+
+Format umum satu baris assembly:
+
+  LABEL: MNEMONIK OPERAND1, OPERAND2    ; komentar
+
+  - LABEL: nama untuk menandai posisi baris ini (opsional)
+  - MNEMONIK: singkatan bahasa Inggris untuk operasi (MOV, ADD, SUB, dll.)
+  - OPERAND: data yang dioperasikan
+  - KOMENTAR: catatan untuk programmer (diawali titik koma)
+
+Contoh program assembly yang menghitung (5 + 3 - 2) x 1 = 6:
+
+  start:
+      mov     eax, 5          ; eax = 5
+      add     eax, 3          ; eax = eax + 3 = 8
+      mov     ebx, eax        ; ebx = eax = 8
+      sub     ebx, 2          ; ebx = ebx - 2 = 6
+      mov     eax, ebx        ; eax = ebx = 6
+      ret                     ; kembalikan eax (hasil = 6)
+
+Perhatikan: setiap baris melakukan SATU operasi saja. Tidak ada "x = 5 + 3"
+seperti di C. Di assembly, kamu harus memuat 5 dulu, lalu tambahkan 3,
+lalu pindahkan ke register lain, dan seterusnya. Setiap langkah kecil
+harus ditulis secara EKSPLISIT.
+
+Untuk memahami assembly, kamu perlu tahu REGISTER utama x86. Register
+adalah memori super kecil (biasanya 32 bit atau 64 bit) yang berada
+LANGSUNG di dalam CPU. Mengakses register jauh lebih cepat daripada
+mengakses RAM — register bisa diakses dalam pikodetik, sedangkan RAM
+butuh nanodetik.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  REGISTER UTAMA x86 (32-BIT)                                │
+  │                                                              │
+  │  Nama   Fungsi Utama                                         │
+  │  ────── ─────────────────────────────────────────────────── │
+  │  EAX    Accumulator: hasil operasi aritmatika, return value  │
+  │  EBX    Base: penyimpanan serbaguna                          │
+  │  ECX    Counter: penghitung loop                             │
+  │  EDX    Data: data tambahan, hasil perkalian/pembagian       │
+  │  ESI    Source Index: sumber untuk operasi string            │
+  │  EDI    Destination Index: tujuan untuk operasi string       │
+  │  ESP    Stack Pointer: menunjuk puncak stack                 │
+  │  EBP    Base Pointer: menunjuk dasar stack frame             │
+  └──────────────────────────────────────────────────────────────┘
+
+Kenapa assembly sulit? Mari kita bandingkan kode C dengan assembly
+untuk operasi yang sama:
+
+  Kode C:
+      if (nama[0] == 'A') {
+          /* lakukan sesuatu */
+      } else {
+          /* lakukan hal lain */
+      }
+
+  Kode Assembly:
+      mov     al, BYTE PTR [ebp-8]     ; muat karakter pertama
+      cmp     al, 65                    ; bandingkan dengan 'A' (65)
+      jne     else_label                ; jika tidak sama, lompat ke else
+      ; ... kode if ...
+      jmp     end_if
+  else_label:
+      ; ... kode else ...
+  end_if:
+
+Satu baris C menjadi 4+ baris assembly! Dan kamu harus mengatur register,
+lompatan, dan label secara MANUAL. Kamu harus ingat bahwa 'A' = 65, kamu
+harus tahu bahwa karakter pertama nama ada di [ebp-8], dan kamu harus
+menulis lompatan ke label yang kamu buat sendiri. Bayangkan jika programmu
+memiliki ratusan kondisi if-else — menulis semuanya dalam assembly akan
+menjadi mimpi buruk.
+
+
+PIPELINE: MASALAH — MENGAPA TIDAK TULIS ASSEMBLY SAJA?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Kalau assembly adalah representasi langsung dari bahasa mesin,
+dan hubungannya 1:1, mengapa kita tidak menulis program langsung dalam
+assembly? Kenapa perlu bahasa yang "lebih tinggi"?
+
+ALGORITMA: Tulis dalam bahasa yang lebih mudah dibaca manusia, lalu
+gunakan program khusus (compiler) untuk menerjemahkannya secara otomatis
+ke assembly! Dengan cara ini, manusia menulis dalam bahasa yang nyaman,
+dan mesin tetap mendapat instruksi yang bisa dimengertinya.
+
+IMPLEMENTASI: Bahasa C adalah bahasa yang lebih mudah dibaca manusia.
+Compiler C menerjemahkan kode C ke assembly secara OTOMATIS, dan
+melakukannya dengan sangat baik. Compiler bahkan bisa melakukan optimasi
+yang programmer assembly manual tidak terpikirkan — topik yang akan kita
+bahas di section berikutnya.
+
+
+4.4 KENAPA PERLU BAHASA TINGKAT TINGGI? APAKAH MEMPERLAMBAT?
+-----------------------------------------------------------------
+
+Ini adalah pertanyaan yang SANGAT penting dan sering muncul: kalau kode
+C harus diterjemahkan dulu menjadi assembly lalu menjadi bahasa mesin,
+apakah semua tahapan penerjemahan ini MEMPERLAMBAT komputer? Bukankah
+lebih cepat kalau CPU langsung menerima instruksi tanpa perlu diterjemahkan?
+
+Mari kita jawab dengan PERBANDINGAN KEMUDAHAN terlebih dahulu:
+
+  Bahasa mesin: 10111000 00000101 00000000 00000000 00000000
+  Assembly:     mov eax, 5
+  C:            int x = 5;
+  Python:       x = 5
+
+Semuanya melakukan HAL YANG SAMA — menyimpan angka 5 ke sebuah variabel.
+Tapi tingkat kemudahannya beda JAUH. Bahasa mesin hampir mustahil dibaca,
+assembly bisa dibaca tapi merepotkan, C jauh lebih mudah, dan Python
+paling sederhana. Pertanyaannya: apakah kemudahan ini dibayar dengan
+kecepatan yang lebih rendah?
+
+  APAKAH BAHASA TINGKAT TINGGI MEMPERLAMBAT KOMPUTER?
+  Jawabannya: TERGANTUNG pada bahasanya.
+
+
+a) C VS ASSEMBLY: HAMPIR TIDAK MEMPERLAMBAT!
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ini mungkin mengejutkan, tapi compiler C modern SANGAT PINTAR. Compiler
+bisa melakukan optimasi yang bahkan programmer assembly manual tidak
+terpikirkan. Beberapa optimasi yang dilakukan compiler:
+
+  - Register allocation: compiler memutuskan variabel mana yang disimpan
+    di register (cepat) dan mana yang disimpan di RAM (lebih lambat),
+    dengan strategi yang optimal. Manusia sering salah mengalokasikan
+    register karena keterbatasan ingatan.
+
+  - Loop unrolling: compiler "membuka" loop yang pendek agar CPU tidak
+    perlu mengecek kondisi berulang kali. Misalnya, loop yang berjalan
+    4 kali bisa ditulis ulang menjadi 4 salinan kode tanpa loop.
+
+  - Dead code elimination: compiler menghapus kode yang TIDAK PERNAH
+    dieksekusi — misalnya kode di dalam "if (0) { ... }" akan dihapus
+    seluruhnya dari executable.
+
+  - Inline expansion: compiler menyisipkan fungsi kecil langsung ke
+    tempat pemanggilan, sehingga tidak ada overhead dari instruksi CALL
+    dan RET.
+
+  - Constant folding: compiler menghitung konstanta saat kompilasi,
+    bukan saat runtime!
+
+Contoh constant folding:
+
+  Kode C:
+      int x = 3 + 5;
+
+  Compiler menghitung 3 + 5 = 8 saat kompilasi, sehingga kode mesinnya:
+
+  mov eax, 8    ; bukan "mov eax, 3" lalu "add eax, 5"
+
+  Komputer TIDAK PERLU menjumlahkan 3 dan 5 saat program berjalan —
+  compiler sudah menjumlahkannya saat kompilasi! Ini seperti kamu
+  menghitung 3 + 5 = 8 di atas kertas sebelum memberikan jawabannya
+  ke guru, alih-alih menghitung di depan kelas.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  FAKTA PENTING:                                              │
+  │                                                              │
+  │  Kode C yang dikompilasi seringkali SAMA CEPAT atau bahkan  │
+  │  LEBIH CEPAT dari kode assembly yang ditulis manual!         │
+  │                                                              │
+  │  Beda kecepatan: C vs assembly hand-written = 0-5%           │
+  │  (sangat kecil, hampir tidak terasa)                        │
+  │                                                              │
+  │  Keuntungan produktivitas: 10-100x lebih cepat menulis      │
+  │  dalam C dibanding assembly!                                 │
+  │                                                              │
+  │  Jadi, compiler C TIDAK memperlambat komputer secara        │
+  │  bermakna. Tahapan penerjemahan terjadi SEBELUM program     │
+  │  dijalankan (saat kompilasi), bukan saat runtime. Program   │
+  │  yang sudah dikompilasi BERJALAN langsung sebagai kode      │
+  │  mesin — tidak ada "penerjemah" yang ikut berjalan.         │
+  └──────────────────────────────────────────────────────────────┘
+
+
+b) PYTHON/RUBY VS C: YA, LEBIH LAMBAT SIGNIFIKAN!
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Interpreter Python harus menerjemahkan SETIAP BARIS kode saat runtime
+(saat program berjalan). Ini berarti setiap kali Python menemui baris
+"x = 5", dia harus: membaca teks "x = 5", mengartikannya, mencari
+lokasi memori untuk x, menyimpan 5 ke lokasi tersebut. Semua langkah
+ini membutuhkan waktu TAMBAHAN yang tidak diperlukan oleh C.
+
+  Kecepatan Python kira-kira 10-100x lebih lambat dari C.
+
+TAPI untuk banyak aplikasi, kecepatan ini CUKUP. Website, script
+otomasi, dan analisis data tidak membutuhkan kecepatan nanodetik.
+Dan Python punya library seperti NumPy yang ditulis dalam C untuk
+bagian yang butuh kecepatan tinggi — jadi kamu mendapat kemudahan
+Python dengan kecepatan C di bagian yang kritis.
+
+
+c) JAVA VS C: LEBIH LAMBAT 2-3X
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Java dikompilasi ke bytecode (bukan langsung ke kode mesin), lalu
+dijalankan oleh Java Virtual Machine (JVM). JVM menambahkan overhead,
+tapi JIT (Just-In-Time) compiler di JVM bisa mengoptimasi kode saat
+runtime, sehingga kecepatan Java biasanya hanya 2-3x lebih lambat dari C.
+
+Keuntungannya: "Write once, run anywhere" — program Java bisa berjalan
+di Windows, Mac, Linux, tanpa perlu dikompilasi ulang, selama JVM
+tersedia di platform tersebut.
+
+
+d) KENAPA TIDAK TULIS SEMUA DALAM BAHASA MESIN UNTUK KECEPATAN MAKSIMAL?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Pertanyaan ini seperti bertanya: "Kenapa tidak berjalan kaki ke sekolah
+kalau itu yang paling langsung?" Mari kita lihat mengapa:
+
+  - WAKTU PENGEMBANGAN: Program 100.000 baris C setara dengan kira-kira
+    500.000 baris assembly. Menulis 500.000 baris assembly butuh waktu
+    BERPULUH kali lebih lama daripada menulis 100.000 baris C.
+
+  - KEMUNGKINAN ERROR: Assembly 5x lebih banyak baris = 5x lebih banyak
+    tempat untuk bug. Dan bug di assembly jauh lebih sulit dilacak karena
+    kamu harus memeriksa register dan alamat memori satu per satu.
+
+  - MAINTAINABILITAS: Kode C bisa dibaca dan dipahami oleh programmer
+    lain. Kode assembly sangat sulit dipahami bahkan oleh programmer
+    yang menulisnya sendiri, apalagi 6 bulan kemudian!
+
+  - PORTABILITAS: Kode C bisa dikompilasi di x86 DAN ARM — cukup
+    jalankan compiler yang berbeda. Kode assembly harus ditulis ulang
+    SELURUHNYA untuk setiap arsitektur CPU.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Kamu bisa berjalan kaki ke sekolah (bahasa mesin  │
+  │  = tercepat secara teori karena langsung). Tapi naik sepeda │
+  │  (C) atau naik mobil (Python) jauh lebih nyaman. Sepeda     │
+  │  mungkin lebih lambat dari berlari sprint di jarak pendek,  │
+  │  tapi untuk jarak jauh, sepeda jauh lebih efisien.          │
+  │                                                              │
+  │  Realitas: Program modern ditulis dalam bahasa tingkat       │
+  │  tinggi, dan bagian yang butuh kecepatan ekstrem (game       │
+  │  engine, OS kernel, database) ditulis dalam C/C++ yang       │
+  │  performannya mendekati assembly.                            │
+  └──────────────────────────────────────────────────────────────┘
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  TABEL PERBANDINGAN BAHASA PEMROGRAMAN                      │
+  │                                                              │
+  │  Bahasa     Kecepatan  Kemudahan  Portabilitas  Contoh       │
+  │             (relatif) (relatif)   (relatif)     penggunaan   │
+  │  ────────── ───────── ────────── ──────────── ────────────  │
+  │  Mesin      *****      *          *             Tidak        │
+  │                                                     digunakan│
+  │  Assembly   ****       **         **            Driver,       │
+  │                                                     boot      │
+  │                                                     loader    │
+  │  C          ****       ***        ****          OS,           │
+  │                                                     embedded, │
+  │                                                     database  │
+  │  C++        ****       ***+       ****          Game,         │
+  │                                                     browser,  │
+  │                                                     desktop   │
+  │  Java       ***        ****       *****         Android,      │
+  │                                                     enterprise│
+  │  Python     **         *****      *****         AI, web,      │
+  │                                                     script    │
+  │                                                              │
+  │  * = terendah, ***** = tertinggi                            │
+  │                                                              │
+  │  Perhatikan: C dan C++ memiliki kecepatan hampir sama        │
+  │  dengan assembly (****), tetapi jauh lebih mudah (*** vs **) │
+  │  dan lebih portabel (**** vs **). Inilah mengapa C disebut   │
+  │  "bahasa level menengah" — cepat seperti bahasa rendah,     │
+  │  tapi mudah seperti bahasa tinggi.                           │
+  └──────────────────────────────────────────────────────────────┘
+
+
+4.5 KOMPILER VS INTERPRETER
+------------------------------
+
+Sekarang kita sudah paham MENGAPA bahasa tingkat tinggi diperlukan.
+Selanjutnya, mari kita bahas BAGAIMANA penerjemahan dilakukan. Ada dua
+cara utama untuk menerjemahkan kode sumber menjadi program yang bisa
+dijalankan.
+
+
+KOMPILER (COMPILER)
+~~~~~~~~~~~~~~~~~~~~
+
+Compiler menerjemahkan SELURUH kode sumber sekaligus menjadi file
+executable (program yang bisa dijalankan). Proses ini terjadi SEBELUM
+program dijalankan. Setelah kompilasi selesai, file executable bisa
+dijalankan berkali-kali tanpa perlu compiler lagi.
+
+  Analogi: Compiler seperti penerjemah buku. Dia menerjemahkan SELURUH
+  buku dari bahasa Indonesia ke bahasa Inggris, lalu menerbitkan buku
+  terjemahannya. Setelah itu, siapa pun bisa membaca buku terjemahan
+  itu langsung tanpa perlu penerjemah lagi.
+
+  Kelebihan:
+  - Program berjalan CEPAT (sudah diterjemahkan semua, tinggal jalankan)
+  - Optimasi bisa dilakukan pada seluruh kode sekaligus
+  - Kesalahan sintaks terdeteksi SEBELUM program dijalankan
+  - Bisa mendistribusikan executable tanpa kode sumber (rahasia!)
+
+  Kekurangan:
+  - Proses kompilasi membutuhkan waktu (terutama untuk program besar)
+  - Setiap perubahan kode memerlukan kompilasi ulang
+  - Executable biasanya hanya berjalan di platform tertentu
+    (program Windows .exe tidak bisa berjalan di Linux)
+
+  Contoh bahasa yang menggunakan compiler: C, C++, Rust, Go
+
+
+INTERPRETER
+~~~~~~~~~~~~
+
+Interpreter menerjemahkan dan menjalankan kode sumber BARIS PER BARIS,
+secara langsung saat program dijalankan. Interpreter harus selalu ada
+setiap kali program dijalankan.
+
+  Analogi: Interpreter seperti penerjemah simultan di konferensi.
+  Dia menerjemahkan kalimat per kalimat secara langsung saat pembicara
+  berbicara. Tanpa penerjemah, tidak ada yang mengerti — jadi
+  penerjemah harus selalu ada setiap kali pembicara berbicara.
+
+  Kelebihan:
+  - Tidak perlu kompilasi terpisah
+  - Lebih mudah untuk testing dan debugging interaktif
+  - Kode bisa langsung dijalankan setelah diubah
+  - Biasanya cross-platform (selama interpreter tersedia)
+
+  Kekurangan:
+  - Program berjalan LEBIH LAMBAT (diterjemahkan saat runtime)
+  - Kode sumber harus selalu tersedia saat program dijalankan
+  - Kesalahan mungkin baru terdeteksi saat baris tersebut dijalankan
+
+  Contoh bahasa yang menggunakan interpreter: Python, Ruby, PHP
+
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  PERBANDINGAN VISUAL:                                       │
+  │                                                              │
+  │  COMPILER:                                                   │
+  │  Kode Sumber → [Compiler] → Executable → [Jalankan] → Hasil │
+  │  (sekali terjemah, jalankan berkali-kali)                    │
+  │                                                              │
+  │  INTERPRETER:                                                │
+  │  Kode Sumber → [Interpreter + Jalankan sekaligus] → Hasil    │
+  │  (terjemah dan jalankan bersamaan setiap kali)              │
+  └──────────────────────────────────────────────────────────────┘
+
+
+MODEL HYBRID (CAMPURAN)
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Beberapa bahasa modern menggunakan pendekatan HYBRID yang menggabungkan
+kelebihan compiler dan interpreter:
+
+  - Java: Kode Java dikompilasi menjadi BYTECODE (bukan kode mesin).
+    Bytecode ini kemudian dijalankan oleh JVM (Java Virtual Machine).
+    Keuntungannya: bytecode bisa berjalan di mana saja yang punya JVM
+    ("Write once, run anywhere"). JVM juga menggunakan JIT (Just-In-Time)
+    compiler yang mengompilasi bytecode ke kode mesin saat runtime untuk
+    bagian kode yang sering dieksekusi, sehingga kecepatan meningkat.
+
+  - Python: Kode Python juga dikompilasi menjadi bytecode (.pyc) saat
+    pertama kali dijalankan, lalu bytecode tersebut dijalankan oleh
+    PVM (Python Virtual Machine). Bytecode ini di-cache sehingga
+    eksekusi berikutnya lebih cepat.
+
+  - C#: Kode C# dikompilasi menjadi IL (Intermediate Language), lalu
+    dijalankan oleh CLR (Common Language Runtime) di .NET framework.
+
+Bahasa C menggunakan model kompilasi MURNI — kode sumber C diterjemahkan
+seluruhnya oleh compiler menjadi program executable yang bisa langsung
+dijalankan oleh CPU. Tidak ada virtual machine, tidak ada interpreter,
+tidak ada bytecode. Inilah salah satu alasan mengapa program C berjalan
+sangat cepat: CPU mengeksekusi kode mesin secara LANGSUNG tanpa lapisan
+tambahan.
+
+
+4.6 PROSES KOMPILASI: EMPAT TAHAP PENTING
+--------------------------------------------
+
+Ini adalah bagian yang SANGAT PENTING dan sering dilupakan. Proses
+kompilasi C terdiri dari EMPAT TAHAP, dan setiap tahap melakukan
+transformasi yang berbeda. Memahami ini akan membantumu memahami
+kesalahan (error) yang muncul saat kompilasi, dan juga memahami
+BAGAIMANA programmu benar-benar menjadi sesuatu yang bisa dijalankan.
+
+Kita akan mengikuti kode benang merah kita — char nama[] = "ADI" —
+melalui setiap tahap.
+
+
+TAHAP 1: PREPROCESSING (Pra-pemrosesan)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Apa yang dilakukan preprocessor? Preprocessor memproses semua direktif
+yang dimulai dengan #. Dia bekerja secara TEKSTUAL — mengubah teks
+sebelum kode dianalisis oleh compiler.
+
+Tugas preprocessor:
+1. #include: Menyisipkan ISI FILE HEADER ke dalam kode sumber
+   Contoh: #include <stdio.h> → seluruh isi file stdio.h disalin
+   ke posisi #include. File stdio.h berisi DEKLARASI fungsi-fungsi
+   I/O seperti printf(), scanf() — ratusan atau ribuan baris!
+
+2. #define: Mengganti MAKRO dengan nilainya
+   Contoh: #define PI 3.14159 → setiap kemunculan "PI" diganti
+   dengan "3.14159". Ini adalah substitusi TEKS murni, bukan variabel!
+
+3. #ifdef, #ifndef, #endif: Kompilasi bersyarat
+   Contoh: #ifdef DEBUG → kode di dalamnya hanya disertakan jika
+   DEBUG didefinisikan. Ini berguna untuk menyertakan kode debug
+   hanya saat pengembangan, bukan saat rilis.
+
+4. Komentar dihapus: /* ... */ dan // ... dihilangkan dari kode
+   Komentar hanya untuk manusia — compiler tidak membutuhkannya.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan kamu menulis surat dan menggunakan       │
+  │  singkatan seperti "Tn." untuk "Tuan" dan "Ny." untuk       │
+  │  "Nyonya". Preprocessor seperti asisten yang mengganti       │
+  │  semua "Tn." menjadi "Tuan" dan "Ny." menjadi "Nyonya"      │
+  │  sebelum surat dikirim. Dia juga menyalin lampiran          │
+  │  (#include) ke dalam badan surat, dan menghapus catatan      │
+  │  pribadi (komentar) yang tidak perlu dibaca penerima.        │
+  └──────────────────────────────────────────────────────────────┘
+
+CONTOH KONKRET:
+
+Sebelum preprocessing:
+    #include <stdio.h>
+    #define PI 3.14159
+
+    int main(void) {
+        float luas = PI * 7 * 7;
+        printf("Luas: %f\n", luas);
+        return 0;
+    }
+
+Setelah preprocessing (file .i):
+    /* ... ribuan baris deklarasi dari stdio.h ... */
+    int printf(const char *format, ...);
+    /* ... akhir dari stdio.h ... */
+
+    int main(void) {
+        float luas = 3.14159 * 7 * 7;  /* PI diganti dengan 3.14159 */
+        printf("Luas: %f\n", luas);
+        return 0;
+    }
+
+Perhatikan: #include hilang dan diganti isi stdio.h, #define hilang dan
+PI diganti 3.14159. Kode sekarang LEBIH PANJANG tapi LEBIH LENGKAP.
+
+BENANG MERAH — Setelah preprocessing, kode "char nama[] = "ADI""
+tetap sama karena tidak ada makro atau direktif yang mempengaruhinya.
+Preprocessor hanya menyisipkan isi stdio.h (yang berisi deklarasi
+printf) dan menghapus komentar.
+
+
+TAHAP 2: KOMPILASI (Compilation)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Compiler menerjemahkan kode C yang sudah dipreproses menjadi KODE ASSEMBLY.
+Ini adalah tahap yang PALING KOMPLEKS dari seluruh proses kompilasi.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  BAGAIMANA KOMPILER MENERJEMAHKAN C KE ASSEMBLY?            │
+  │                                                              │
+  │  1. ANALISIS LEKSIKAL: Memecah kode menjadi TOKEN            │
+  │     "int a = 5;" → [int] [a] [=] [5] [;]                   │
+  │     Seperti memecah kalimat menjadi kata-kata.               │
+  │                                                              │
+  │  2. ANALISIS SINTAKSIS: Memeriksa apakah token membentuk     │
+  │     kalimat yang valid sesuai grammar C                      │
+  │     "int a = 5;" → deklarasi variabel yang valid ✓          │
+  │     "int = 5 a;" → TIDAK valid! Error sintaks!              │
+  │     Seperti memeriksa apakah kalimat memiliki subjek-predikat│
+  │                                                              │
+  │  3. ANALISIS SEMANTIK: Memeriksa MAKNA                       │
+  │     "int a = 5;" → a adalah integer, 5 juga integer ✓       │
+  │     "int a = "hello";" → TIDAK valid! String tidak bisa     │
+  │     dimasukkan ke integer.                                   │
+  │     Seperti memeriksa apakah kalimat masuk akal.             │
+  │                                                              │
+  │  4. OPTIMISASI: Meningkatkan efisiensi kode                  │
+  │     Constant folding, dead code elimination, dll.             │
+  │                                                              │
+  │  5. GENERASI KODE: Menghasilkan kode assembly yang setara    │
+  │     Setiap pernyataan C diterjemahkan ke 1 atau lebih       │
+  │     instruksi assembly                                       │
+  └──────────────────────────────────────────────────────────────┘
+
+CONTOH:
+
+Kode C:
+    int main(void) {
+        int a = 5;
+        int b = 3;
+        int c = a + b;
+        return c;
+    }
+
+Kode Assembly (x86, disederhanakan):
+    push    ebp                ; simpan frame pointer lama
+    mov     ebp, esp           ; atur frame pointer baru
+    mov     DWORD PTR [ebp-4], 5    ; simpan a=5 di stack
+    mov     DWORD PTR [ebp-8], 3    ; simpan b=3 di stack
+    mov     eax, DWORD PTR [ebp-4]  ; muat a ke register eax
+    add     eax, DWORD PTR [ebp-8]  ; tambahkan b ke eax
+    mov     DWORD PTR [ebp-12], eax ; simpan hasil ke c di stack
+    mov     eax, DWORD PTR [ebp-12] ; muat c ke eax (return value)
+    pop     ebp                ; pulihkan frame pointer
+    ret                        ; kembali ke pemanggil
+
+BENANG MERAH — Setelah compilation, kode "char nama[] = "ADI"" menjadi
+assembly seperti ini:
+
+    mov     BYTE PTR [ebp-4], 65     ; 'A' = 65 = 0x41
+    mov     BYTE PTR [ebp-3], 68     ; 'D' = 68 = 0x44
+    mov     BYTE PTR [ebp-2], 73     ; 'I' = 73 = 0x49
+    mov     BYTE PTR [ebp-1], 0      ; null terminator '\0'
+
+Perhatikan! String "ADI" dipecah menjadi EMPAT instruksi terpisah, satu
+untuk setiap karakter (termasuk null terminator). Setiap karakter
+disimpan satu per satu ke lokasi stack yang berurutan. 'A' disimpan di
+[ebp-4], 'D' di [ebp-3], 'I' di [ebp-2], dan null terminator di [ebp-1].
+Nama "nama" sudah TIDAK ADA — diganti dengan alamat [ebp-4].
+
+
+TAHAP 3: ASSEMBLY
+~~~~~~~~~~~~~~~~~~~
+
+Assembler menerjemahkan kode assembly menjadi KODE OBJEK (object code)
+dalam format BAHASA MESIN (biner). File objek berisi instruksi mesin
+dalam bentuk angka 0 dan 1, tetapi BELUM bisa dijalankan karena
+mungkin ada referensi ke fungsi-fungsi pustaka yang belum diselesaikan.
+
+CONTOH:
+
+Kode Assembly:
+    mov     eax, 5          ;  machine code: B8 05 00 00 00
+    add     eax, 3          ;  machine code: 83 C0 03
+    ret                     ;  machine code: C3
+
+Setiap instruksi assembly berkorespondensi langsung dengan PATTERN BIT
+tertentu yang dipahami oleh CPU. Inilah bahasa yang SEBENARNYA dimengerti
+oleh prosesor — bukan C, bukan assembly, tapi ANGKA BINER.
+
+  B8 05 00 00 00 dalam biner:
+  10111000 00000101 00000000 00000000 00000000
+
+  Pola ini, ketika diterima oleh CPU, akan menyebabkan Control Unit
+  memuat nilai 5 ke register EAX. Inilah cara CPU membaca "instruksi"!
+
+BENANG MERAH — Setelah assembly, kode untuk menyimpan "ADI" menjadi
+kode mesin:
+
+    C6 45 FC 41     ; mov BYTE PTR [ebp-4], 0x41  ('A')
+    C6 45 FD 44     ; mov BYTE PTR [ebp-3], 0x44  ('D')
+    C6 45 FE 49     ; mov BYTE PTR [ebp-2], 0x49  ('I')
+    C6 45 FF 00     ; mov BYTE PTR [ebp-1], 0x00  ('\0')
+
+Empat baris kode mesin, masing-masing 4 byte, total 16 byte. Itulah
+yang dihasilkan dari satu baris kode C: "char nama[] = "ADI";".
+Dari teks yang bisa dibaca manusia menjadi angka-angka yang hanya bisa
+dibaca CPU. Perjalanan yang luar biasa!
+
+
+TAHAP 4: LINKING
+~~~~~~~~~~~~~~~~~
+
+Linker menggabungkan file objek dengan PUSTAKA (library) yang diperlukan
+untuk membuat file EXECUTABLE yang lengkap dan bisa dijalankan.
+
+Mengapa perlu linking? Karena programmu biasanya menggunakan fungsi-fungsi
+yang TIDAK kamu tulis sendiri, misalnya printf(). Implementasi printf()
+ada di file pustaka standar C (libc). Linker bertugas MENGGABUNGKAN
+kode objekmu dengan kode objek pustaka.
+
+  Analogi: Kamu menulis esai yang menyertakan kutipan dari berbagai buku.
+  Esaimu (file objek) sudah lengkap, tapi kutipannya masih berupa referensi
+  ("lihat buku X halaman Y"). Linker seperti editor yang melacak semua
+  kutipan dan memastikan semuanya merujuk ke sumber yang benar.
+
+CONTOH:
+
+Program hello.c menggunakan printf(). Setelah kompilasi, file objek
+hello.o berisi kode mesin untuk main(), TAPI ada "lubang" di mana
+printf() dipanggil — alamat fungsi printf() belum diketahui.
+
+Linker melakukan:
+1. Mencari implementasi printf() di pustaka standar C (libc.a atau libc.so)
+2. Mengisi "lubang" tersebut dengan alamat printf() yang sebenarnya
+3. Menggabungkan kode objek hello.o dengan bagian relevan dari libc
+4. Menghasilkan file executable yang lengkap
+
+BENANG MERAH — Setelah linking, kode mesin untuk "char nama[] = "ADI""
+digabungkan dengan kode mesin untuk printf() dari pustaka standar C.
+Sekarang, saat program memanggil printf("Nama: %s\n", nama), CPU tahu
+KE ALAMAT mana harus lompat untuk menemukan kode printf(). Tanpa linking,
+alamat printf() adalah "lubang kosong" — program tidak bisa berjalan.
+
+
+RINGKASAN VISUAL PROSES KOMPILASI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  Kode Sumber (.c)
+       │
+       │  [Tahap 1: Preprocessor]
+       │   - #include disisipkan
+       │   - #define diganti
+       │   - Komentar dihapus
+       ▼
+  Kode C Terpreproses (.i)
+       │
+       │  [Tahap 2: Compiler]
+       │   - Analisis leksikal, sintaksis, semantik
+       │   - Optimasi kode
+       │   - Generasi kode assembly
+       ▼
+  Kode Assembly (.s)
+       │
+       │  [Tahap 3: Assembler]
+       │   - Terjemahkan mnemonik → kode mesin biner
+       │   - Buat tabel simbol
+       ▼
+  Kode Objek (.o / .obj)
+       │
+       │  [Tahap 4: Linker]
+       │   - Gabungkan dengan pustaka
+       │   - Selesaikan referensi eksternal
+       │   - Buat file executable
+       ▼
+  Executable (.exe / a.out)
+
+
+4.7 BAGAIMANA VARIABEL DAN DATA DICERNA OLEH KOMPUTER (SANGAT DETAIL)
+-----------------------------------------------------------------------
+
+Ini adalah section PALING PENTING dari seluruh bab. Di sini kita akan
+membahas BAGAIMANA variabel dan data yang kamu tulis dalam kode C
+benar-benar "hidup" di dalam komputer. Banyak tutorial yang melewatkan
+topik ini, padahal ini adalah fondasi untuk memahami programming secara
+utuh — bukan sekadar menulis kode, tapi BENAR-BENAR memahami apa yang
+terjadi di balik layar.
+
+
+4.7.1 NAMA VARIABEL: DISIMPAN DI MANA?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PERTANYAAN KUNCI: Ketika kamu menulis "int x = 42;", apakah nama "x"
+juga tersimpan di dalam file executable? Apakah komputer "mengingat"
+bahwa variabel ini bernama "x"?
+
+JAWABANNYA: TIDAK! Nama variabel HILANG setelah kompilasi!
+
+Lalu siapa yang mengingat nama "x"? JAWABANNYA: SYMBOL TABLE compiler!
+Tapi symbol table hanya ada SELAMA kompilasi — ia tidak masuk ke dalam
+file executable (kecuali jika kamu secara eksplisit menyertakan informasi
+debugging).
+
+Saat kompilasi, compiler membuat tabel yang memetakan setiap nama variabel
+ke alamat memori relatifnya:
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  SYMBOL TABLE COMPILER (hanya ada saat kompilasi)           │
+  │                                                              │
+  │  Nama Variabel    Tipe      Alamat Relatif    Ukuran        │
+  │  ────────────── ──────── ────────────────── ──────────      │
+  │  x                int       [ebp-4]           4 byte        │
+  │  nama             char[4]   [ebp-8]           4 byte        │
+  │  i                int       [ebp-12]          4 byte        │
+  └──────────────────────────────────────────────────────────────┘
+
+Setelah kompilasi selesai, SETIAP referensi ke "x" dalam kode mesin
+diganti dengan alamat memori. Kode mesin TIDAK MENGANDUNG nama "x"
+sama sekali! Contohnya:
+
+  Kode C:          x = 99;
+  Kode Assembly:   mov DWORD PTR [ebp-4], 99
+  Kode Mesin:      C7 45 FC 63 00 00 00
+
+Di manakah nama "x"? Nama itu TIDAK ADA di dalam kode mesin! Yang ada
+hanyalah alamat [ebp-4] dan nilai 99. Nama "x" sudah diganti sepenuhnya
+oleh alamat memori.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Bayangkan kamu menulis surat dengan nama "Ibu"     │
+  │  dan "Paman". Dalam surat itu, kamu menulis: "Saya akan     │
+  │  kirim paket ke Jl. Mawar No. 5 (Ibu) dan Jl. Melati       │
+  │  No. 3 (Paman)."                                             │
+  │                                                              │
+  │  Setelah surat dikirim ke kurir, kurir hanya melihat         │
+  │  ALAMAT: Jl. Mawar No. 5 dan Jl. Melati No. 3. Kurir       │
+  │  TIDAK TAHU siapa "Ibu" dan siapa "Paman" — dia hanya       │
+  │  tahu alamatnya. Nama-nama itu hanya dikenali oleh kamu     │
+  │  (compiler) saat menulis surat.                              │
+  │                                                              │
+  │  Begitulah cara komputer bekerja: nama variabel adalah       │
+  │  "nama panggilan" yang hanya dikenali programmer dan         │
+  │  compiler. Setelah kompilasi, yang tersisa hanyalah          │
+  │  ALAMAT MEMORI.                                              │
+  └──────────────────────────────────────────────────────────────┘
+
+BENEFIT PRACTICAL: Karena nama variabel hilang, debugging program yang
+sudah dikompilasi SANGAT SULIT. Jika programmu crash dan kamu melihat
+kode mesinnya, kamu hanya melihat alamat memori seperti 0x7FFE004 —
+tidak ada petunjuk bahwa alamat itu dulu bernama "x" atau "nama".
+
+Debugger modern seperti GDB bisa menampilkan nama variabel karena mereka
+membaca informasi debug (biasanya dalam format DWARF) yang disimpan
+SEPARATELY dari kode mesin. Informasi debug ini memetakan alamat memori
+kembali ke nama variabel, tapi ini adalah informasi TAMBAHAN, bukan
+bagian dari program itu sendiri. Jika kamu menghapus informasi debug
+(dengan perintah strip), nama variabel benar-benar hilang selamanya.
+
+
+4.7.2 NILAI VARIABEL: DISIMPAN DI MANA?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Jika nama variabel hilang setelah kompilasi, lalu di mana NILAI variabel
+disimpan? Ada 4 tempat penyimpanan utama dalam program, dan setiap
+tempat punya karakteristik yang berbeda.
+
+
+a) STACK (Tumpukan)
+""""""""""""""""""""
+
+Stack adalah area memori yang digunakan untuk menyimpan variabel LOKAL
+di dalam fungsi. Stack bersifat sementara — variabel di stack akan
+HILANG saat fungsi selesai dieksekusi.
+
+  - Lokasi: dekat dengan register EBP dan ESP
+  - Bersifat sementara: data hilang saat fungsi selesai (return)
+  - Pertumbuhan: stack TUMBUH KE BAWAH (alamat semakin kecil)
+  - Kecepatan: SANGAT CEPAT — alokasi hanya mengurangi register ESP
+
+  Contoh: int x = 42; di dalam main() → x disimpan di stack
+
+  BENANG MERAH: char nama[] = "ADI" di dalam main() → nama disimpan
+  di stack: [ebp-8] s/d [ebp-5] (4 byte: 'A', 'D', 'I', '\0')
+
+  Stack seperti tumpukan piring di restoran. Setiap kali fungsi dipanggil,
+  "tumpukan piring" baru ditambahkan di atas. Setiap kali fungsi selesai,
+  tumpukan itu diambil kembali. Piring yang diambil paling atas duluan
+  (konsep LIFO: Last In, First Out).
+
+
+b) HEAP (Timbunan)
+""""""""""""""""""
+
+Heap adalah area memori yang digunakan untuk alokasi memori DINAMIS
+(menggunakan malloc/calloc/realloc). Heap bersifat persisten — data
+tetap ada sampai secara eksplisit dibebaskan dengan free().
+
+  - Lokasi: area terpisah dari stack, dikelola oleh memory allocator
+  - Bersifat persisten: tetap ada sampai di-free()
+  - Pertumbuhan: heap TUMBUH KE ATAS (alamat semakin besar)
+  - Kecepatan: LEBIH LAMBAT dari stack — malloc harus mencari blok
+    kosong yang cukup besar
+
+  Contoh: char *nama = malloc(4); → nama ada di heap
+
+  Heap seperti gudang besar. Kamu bisa menyimpan barang-barang besar di
+  sana, dan barang itu tetap ada sampai kamu sendiri yang mengambilnya
+  dan mengembalikan ruangnya. Tapi kalau kamu lupa mengembalikan ruang
+  yang sudah tidak dipakai, gudang akan penuh — ini disebut MEMORY LEAK.
+
+
+c) DATA SEGMENT (Segmen Data)
+""""""""""""""""""""""""""""""
+
+Data segment menyimpan variabel GLOBAL dan variabel STATIC. Data segment
+bersifat permanen — data ada sepanjang program berjalan.
+
+  Data segment terbagi menjadi dua sub-bagian:
+
+  * .data: variabel yang sudah diinisialisasi
+    Contoh: int x = 42; (di luar semua fungsi, global)
+    Nilai 42 disimpan langsung di file executable
+
+  * .bss: variabel yang belum diinisialisasi
+    Contoh: int y; (di luar semua fungsi, global)
+    Otomatis diisi nol saat program dimuat — tidak memakan ruang
+    di file executable, hanya dicatat "berapa byte yang diperlukan"
+
+  Data segment seperti laci meja yang selalu ada. Apapun yang kamu
+  simpan di laci itu tetap ada selama meja itu ada (selama program
+  berjalan). Berbeda dengan stack (tumpukan piring yang hilang setelah
+  makan) dan heap (gudang yang harus kamu kelola sendiri).
+
+
+d) CODE SEGMENT (Segmen Kode / .text)
+"""""""""""""""""""""""""""""""""""""
+
+Code segment menyimpan INSTRUKSI MESIN program — kode mesin yang
+dihasilkan dari proses kompilasi. Inilah yang dieksekusi oleh CPU.
+
+  - Bersifat READ-ONLY: tidak bisa diubah saat runtime
+    (sistem operasi modern melindungi area ini dari penulisan)
+  - Dibagi (shared): jika 10 instance program yang sama berjalan,
+    mereka semua menggunakan code segment yang SAMA — menghemat memori
+
+  Code segment seperti buku resep yang diletakkan di ruang baca.
+  Semua orang bisa membacanya, tapi tidak boleh menulis di dalamnya.
+  Resep (instruksi) tetap sama, yang berubah hanyalah bahan dan hasil
+  masakannya (data di stack dan heap).
+
+
+DIAGRAM LAYOUT MEMORI PROGRAM
+""""""""""""""""""""""""""""""
+
+  Alamat Tinggi
+  ┌─────────────────────┐
+  │    STACK            │ ← variabel lokal, tumbuh ke bawah
+  │         ↓           │
+  │                     │
+  │    (ruang kosong)   │
+  │                     │
+  │         ↑           │
+  │    HEAP             │ ← malloc/calloc, tumbuh ke atas
+  ├─────────────────────┤
+  │    BSS              │ ← variabel global belum diinisialisasi
+  ├─────────────────────┤
+  │    DATA             │ ← variabel global sudah diinisialisasi
+  ├─────────────────────┤
+  │    TEXT (CODE)      │ ← instruksi mesin (read-only)
+  └─────────────────────┘
+  Alamat Rendah
+
+Perhatikan bahwa stack dan heap tumbuh SALING BERJAUHAN. Stack tumbuh
+dari alamat tinggi ke alamat rendah, sedangkan heap tumbuh dari alamat
+rendah ke alamat tinggi. Ruang kosong di antara keduanya adalah memori
+yang BELUM DIGUNAKAN. Jika stack dan heap bertemu (ruang kosong habis),
+program akan crash dengan error "stack overflow" atau "out of memory".
+
+
+PIPELINE: MASALAH — KAPAN PAKAI STACK VS HEAP?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MASALAH: Kamu butuh menyimpan data. Pakai stack atau heap?
+
+ALGORITMA:
+- Jika ukuran data TAHU saat kompilasi dan hidupnya hanya selama
+  fungsi → STACK
+- Jika ukuran data BARU TAHU saat runtime atau hidupnya melebihi
+  fungsi → HEAP
+
+IMPLEMENTASI:
+- Stack: int arr[100]; → cepat, otomatis dibersihkan saat fungsi selesai
+- Heap: int *arr = malloc(n * sizeof(int)); → fleksibel, harus di-free()
+  manual, lebih lambat
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  RANGKUMAN: KAPAN PAKAI APA?                                │
+  │                                                              │
+  │  Tempat      Kapan Digunakan             Contoh              │
+  │  ────────── ──────────────────────── ────────────────────   │
+  │  Stack       Variabel lokal dalam      int x = 42;          │
+  │              fungsi, ukuran tetap      char nama[] = "ADI"; │
+  │                                                              │
+  │  Heap        Data ukuran dinamis,      char *buf =           │
+  │              hidup melebihi fungsi     malloc(1000);         │
+  │                                                              │
+  │  Data        Variabel global,         int jumlah = 0;       │
+  │  Segment     variabel static         static int hitung = 0; │
+  │                                                              │
+  │  Code        Instruksi mesin         (tidak ditulis manual) │
+  │  Segment     program                                      │
+  └──────────────────────────────────────────────────────────────┘
+
+
+4.7.3 BAGAIMANA STACK FRAME BEKERJA
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Setiap kali fungsi dipanggil, dibuat STACK FRAME baru di atas stack.
+Stack frame adalah "wilayah teritorial" fungsi tersebut di dalam stack —
+area yang berisi semua data yang dibutuhkan fungsi itu untuk bekerja.
+
+Stack frame berisi (dari alamat tinggi ke rendah):
+  * Parameter fungsi (diletakkan oleh pemanggil)
+  * Return address (alamat instruksi setelah call — agar CPU tahu
+    kemana harus kembali setelah fungsi selesai)
+  * Saved EBP (base pointer milik pemanggil — agar bisa dipulihkan)
+  * Variabel lokal (diletakkan oleh fungsi yang dipanggil)
+
+Contoh detail — fungsi tukar() dari Bab 3:
+
+  void tukar(int *a, int *b) {
+      int temp = *a;
+      *a = *b;
+      *b = temp;
+  }
+
+Saat tukar() dipanggil dari main(), stack frame terlihat seperti ini:
+
+  Alamat Tinggi
+  │ parameter b (pointer)     │ ← diletakkan oleh main()
+  │ parameter a (pointer)     │ ← diletakkan oleh main()
+  │ return address            │ ← alamat instruksi setelah call tukar
+  │ saved EBP                 │ ← EBP milik main() (disimpan oleh tukar)
+  │ temp [ebp-4]              │ ← variabel lokal tukar()
+  Alamat Rendah
+
+  EBP menunjuk ke saved EBP
+  ESP menunjuk ke puncak stack (alamat terendah yang terpakai)
+
+Cara kerjanya langkah demi langkah:
+
+1. main() PUSH parameter ke stack (dari kanan ke kiri): b dulu, lalu a
+2. main() mengeksekusi instruksi CALL tukar → CPU otomatis PUSH return
+   address (alamat instruksi setelah CALL) lalu lompat ke tukar()
+3. tukar() PUSH EBP lama (milik main()) → menyimpan base pointer pemanggil
+4. tukar() MOV EBP, ESP → menetapkan EBP baru untuk stack frame tukar()
+5. tukar() SUB ESP, 4 → mengalokasikan 4 byte untuk variabel temp
+6. tukar() menjalankan isi fungsinya...
+7. tukar() MOV ESP, EBP; POP EBP; RET → memulihkan stack frame main()
+
+BENANG MERAH: Saat main() menjalankan printf("Nama: %s\n", nama),
+proses yang SAMA terjadi:
+
+  1. CPU PUSH parameter ke stack (kanan ke kiri, sesuai konvensi C):
+     pertama pointer ke variabel nama, lalu pointer ke string format
+  2. CPU PUSH return address (alamat instruksi setelah CALL printf)
+  3. CPU lompat ke alamat printf() di code segment
+  4. printf() membuat stack frame baru (PUSH EBP, MOV EBP, ESP, dll.)
+  5. printf() membaca string "ADI" dari stack milik main() — karena
+     parameter nama berisi ALAMAT yang menunjuk ke data "ADI" di stack
+  6. printf() memformat output: mengganti %s dengan "ADI", mengganti
+     \n dengan baris baru, lalu mengirim ke stdout
+  7. printf() POP stack frame dan RET ke main() — CPU melanjutkan
+     eksekusi dari return address yang tadi disimpan
+
+Jadi, sekadar mencetak "Nama: ADI" ke layar, CPU harus: menyimpan
+parameter ke stack, menyimpan return address, melompat ke printf(),
+membuat stack frame baru, membaca data dari stack milik pemanggil,
+memformat output, mengirim ke stdout, memulihkan stack frame, dan
+kembali ke pemanggil. Itu PULUHAN instruksi mesin — hanya untuk SATU
+baris kode C! Dan semua ini terjadi dalam hitungan MIKRODETIK.
+
+
+4.7.4 BAGAIMANA TIPE DATA DISIMPAN DI MEMORI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Sekarang kita tahu DI MANA variabel disimpan. Selanjutnya, mari kita
+lihat BAGAIMANA tipe data yang berbeda disimpan di dalam memori. Setiap
+tipe data memiliki UKURAN dan FORMAT penyimpanan yang berbeda.
+
+
+char (1 byte)
+""""""""""""""
+
+  char ch = 'A';    /* ch = 65 = 01000001 */
+
+  Alamat    │ Byte 0
+  ──────────┼────────
+  0x7FFE008 │ 0x41   (= 65 = 'A')
+
+  Hanya 1 byte. Cukup untuk menyimpan satu karakter ASCII. Ingat dari
+  Bab 1: 'A' = 65 = 01000001. Di memori, yang tersimpan hanyalah
+  byte 0x41 — tidak ada informasi bahwa ini "huruf" atau "angka".
+  Itu sepenuhnya INTERPRETASI program yang membacanya.
+
+
+int (4 byte)
+"""""""""""""
+
+  int num = 305419896;    /* = 0x12345678 */
+
+  Alamat    │ Byte 0 │ Byte 1 │ Byte 2 │ Byte 3
+  ──────────┼────────┼────────┼────────┼────────
+  0x7FFE00C │ 0x78   │ 0x56   │ 0x34   │ 0x12   (little-endian)
+
+  4 byte disimpan dengan format LITTLE-ENDIAN (byte paling tidak
+  signifikan di alamat terkecil). Ini adalah format yang digunakan
+  oleh prosesor x86. Artinya, nilai 0x12345678 disimpan sebagai
+  78 56 34 12 di memori — kebalikan dari yang mungkin kamu harapkan!
+
+  Mengapa little-endian? Karena dalam operasi aritmatika, CPU sering
+  memproses byte paling tidak signifikan duluan (dari kanan ke kiri,
+  seperti menjumlahkan angka biasa). Dengan little-endian, byte yang
+  diproses duluan ada di alamat yang lebih rendah, yang lebih efisien
+  untuk beberapa operasi.
+
+
+float (4 byte, IEEE 754)
+""""""""""""""""""""""""""
+
+Bilangan desimal disimpan dalam format yang SANGAT berbeda dari integer!
+Ini menggunakan standar IEEE 754 yang memecah angka menjadi tiga bagian:
+
+  - Tanda (sign): 1 bit (0 = positif, 1 = negatif)
+  - Eksponen: 8 bit (dengan bias 127)
+  - Mantisa: 23 bit (bagian pecahan, tanpa leading 1)
+
+Contoh: Konversi 3.14 ke format IEEE 754, LANGKAH DEMI LANGKAH:
+
+  Langkah 1: 3.14 positif → tanda = 0
+
+  Langkah 2: Konversikan 3.14 ke biner
+    Bagian integer: 3 = 11 dalam biner
+    Bagian pecahan: 0.14
+      0.14 × 2 = 0.28 → 0
+      0.28 × 2 = 0.56 → 0
+      0.56 × 2 = 1.12 → 1
+      0.12 × 2 = 0.24 → 0
+      0.24 × 2 = 0.48 → 0
+      0.48 × 2 = 0.96 → 0
+      0.96 × 2 = 1.92 → 1
+      0.92 × 2 = 1.84 → 1
+      ...dan seterusnya (pola berulang)
+    Jadi 3.14 ≈ 11.00100011110101110000101... dalam biner
+
+  Langkah 3: Normalisasi
+    11.00100011110101110000101 → 1.100100011110101110000101 × 2^1
+    Eksponen = 1
+
+  Langkah 4: Hitung eksponen dengan bias
+    Eksponen tersimpan = 1 + 127 = 128 = 10000000 dalam biner
+
+  Langkah 5: Ambil mantisa (23 bit, tanpa leading 1)
+    Mantisa = 10010001111010111000011 (dibulatkan)
+
+  Langkah 6: Gabungkan semuanya
+    Tanda    Eksponen    Mantisa
+    0        10000000    10010001111010111000011
+
+    Hasil: 0 10000000 10010001111010111000011
+
+  Langkah 7: Konversi ke heksadesimal
+    0100 0000 0100 1000 1111 0101 1100 0011
+     4     0     4     8     F     5     C     3
+    Dalam hex: 0x4048F5C3
+
+  Langkah 8: Di memori (little-endian)
+    Alamat    │ Byte 0 │ Byte 1 │ Byte 2 │ Byte 3
+    ──────────┼────────┼────────┼────────┼────────
+    0x7FFE010 │ 0xC3   │ 0xF5   │ 0x48   │ 0x40
+
+  Jadi, angka 3.14 yang tampak sederhana membutuhkan proses konversi
+  yang cukup rumit untuk disimpan di memori! Inilah mengapa operasi
+  floating-point lebih lambat daripada operasi integer — CPU harus
+  melakukan pekerjaan ekstra untuk memproses format IEEE 754.
+
+
+double (8 byte, IEEE 754 double precision)
+""""""""""""""""""""""""""""""""""""""""""""
+
+Double memiliki presisi yang lebih tinggi daripada float:
+  - Tanda (sign): 1 bit
+  - Eksponen: 11 bit (dengan bias 1023)
+  - Mantisa: 52 bit (jauh lebih presisi dari float yang hanya 23 bit)
+
+Karena mantisanya 52 bit, double bisa merepresentasikan angka dengan
+sekitar 15-17 digit desimal yang benar, dibandingkan float yang hanya
+6-9 digit. Namun, double membutuhkan 8 byte (dua kali lipat float),
+sehingga memakan lebih banyak memori dan sedikit lebih lambat diproses.
+
+Contoh: double d = 3.14; membutuhkan 8 byte di memori.
+
+
+pointer (4 byte di 32-bit, 8 byte di 64-bit)
+""""""""""""""""""""""""""""""""""""""""""""""
+
+Pointer menyimpan ALAMAT MEMORI, bukan data biasa. Di sistem 32-bit,
+alamat memori menggunakan 32 bit (4 byte), jadi pointer berukuran 4 byte.
+Di sistem 64-bit, alamat memori menggunakan 64 bit (8 byte), jadi pointer
+berukuran 8 byte. Ukuran pointer TIDAK tergantung pada tipe data yang
+ditunjuknya — pointer ke char dan pointer ke int berukuran SAMA.
+
+Kita akan membahas pointer lebih detail di section 4.7.6.
+
+
+4.7.5 BAGAIMANA STRING DISIMPAN DI MEMORI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+String di C adalah ARRAY OF CHAR yang diakhiri NULL (\0). Ini adalah
+konsep yang SANGAT penting dan unik di C — berbeda dari bahasa lain
+yang menyimpan panjang string secara terpisah.
+
+String "ADI" = 3 huruf + 1 null terminator = 4 byte total
+
+Di memori:
+  Alamat    Byte    Karakter
+  [ebp-4]   0x41    'A'
+  [ebp-3]   0x44    'D'
+  [ebp-2]   0x49    'I'
+  [ebp-1]   0x00    '\0' (null terminator)
+
+Perhatikan: string "ADI" yang hanya terdiri dari 3 huruf membutuhkan
+4 byte di memori! Byte keempat (0x00) adalah null terminator yang
+menandai AKHIR string. Tanpa null terminator, fungsi-fungsi seperti
+printf() dan strlen() tidak akan tahu di mana string berakhir dan akan
+terus membaca byte berikutnya — yang mungkin berisi data lain — sampai
+secara kebetulan menemukan byte 0x00. Ini bisa menyebabkan program
+mencetak karakter-karakter aneh atau bahkan crash!
+
+
+KENAPA PERLU NULL TERMINATOR?
+""""""""""""""""""""""""""""""
+
+Karena C tidak menyimpan PANJANG string di mana pun! Bahasa lain seperti
+Pascal menyimpan panjang string di awal, sehingga program bisa langsung
+tahu berapa panjang string tanpa perlu menghitung. Tapi C memilih
+pendekatan yang berbeda: menggunakan null terminator.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  PIPELINE: MASALAH — BAGAIMANA TAHU PANJANG STRING?         │
+  │                                                              │
+  │  MASALAH: Fungsi printf() dan strlen() harus tahu di mana    │
+  │  string berakhir. Tapi string di C hanyalah array of char —  │
+  │  tidak ada informasi panjang yang tersimpan.                 │
+  │                                                              │
+  │  ALGORITMA 1 (yang dipakai C): Taruh 0x00 di akhir string.  │
+  │    strlen() menghitung byte sampai menemukan 0x00.           │
+  │    Kelebihan: simpel, tidak butuh byte tambahan untuk panjang│
+  │    Kekurangan: lambat untuk string panjang, karena harus     │
+  │    membaca SETIAP byte dari awal sampai akhir (O(n))         │
+  │                                                              │
+  │  ALGORITMA 2 (yang dipakai Pascal/dll): Simpan panjang di    │
+  │    awal string.                                              │
+  │    Kelebihan: strlen() instan — langsung baca byte panjang   │
+  │    (O(1))                                                    │
+  │    Kekurangan: panjang terbatas (1 byte = maks 255 karakter) │
+  │    dan lebih kompleks                                        │
+  │                                                              │
+  │  IMPLEMENTASI strlen() dalam C:                              │
+  │    int strlen(const char *s) {                               │
+  │        int len = 0;                                          │
+  │        while (s[len] != '\0') {                              │
+  │            len++;                                            │
+  │        }                                                     │
+  │        return len;                                           │
+  │    }                                                         │
+  │                                                              │
+  │  Eksekusi strlen("ADI"):                                     │
+  │    CPU membaca s[0] = 0x41 ('A') ≠ 0x00 → len = 1           │
+  │    CPU membaca s[1] = 0x44 ('D') ≠ 0x00 → len = 2           │
+  │    CPU membaca s[2] = 0x49 ('I') ≠ 0x00 → len = 3           │
+  │    CPU membaca s[3] = 0x00 ('\0') = 0x00 → STOP! return 3  │
+  │                                                              │
+  │  Jadi strlen("ADI") = 3. Empat byte diperiksa, tiga huruf   │
+  │  ditemukan. Null terminator TIDAK dihitung sebagai bagian    │
+  │  dari string — dia hanya PENANDA akhir.                      │
+  └──────────────────────────────────────────────────────────────┘
+
+Konsekuensi penting dari null terminator:
+- Jika kamu LUPA menambahkan null terminator, program akan membaca
+  memori di luar batas string — ini disebut BUFFER OVERREAD
+- Setiap string di C selalu membutuhkan 1 byte ekstra untuk null
+- strlen() harus membaca SELURUH string untuk mengetahui panjangnya
+- String yang sangat panjang membuat strlen() lebih lambat
+
+
+4.7.6 POINTER: ALAMAT MEMORI SEBAGAI DATA (PENGANTAR)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Pointer adalah VARIABEL yang menyimpan ALAMAT MEMORI. Bukan menyimpan
+DATA, tapi menyimpan LOKASI data. Ini adalah konsep yang SANGAT penting
+dalam C dan menjadi salah satu fitur yang membedakan C dari bahasa
+tingkat tinggi lainnya.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  ANALOGI: Pointer seperti alamat rumah di kartu nama.        │
+  │  Kartu nama tidak berisi rumahmu, tapi berisi ALAMAT         │
+  │  rumahmu. Dengan alamat itu, orang bisa menemukan rumahmu.  │
+  │                                                              │
+  │  - Variabel biasa (int x = 42) = rumah yang berisi angka 42 │
+  │  - Pointer (int *p = &x) = kartu nama yang berisi alamat    │
+  │    rumah tersebut                                            │
+  │  - Dereference (*p) = pergi ke alamat di kartu nama, lalu   │
+  │    lihat apa yang ada di dalam rumahnya                      │
+  └──────────────────────────────────────────────────────────────┘
+
+Contoh:
+
+  int x = 42;        /* x berisi nilai 42, disimpan di suatu alamat */
+  int *p = &x;       /* p berisi ALAMAT x, bukan nilai x */
+
+Di memori:
+  Alamat      Nama    Nilai
+  0x1000      x       42        ← data (variabel biasa)
+  0x1004      p       0x1000    ← alamat yang menunjuk ke x (pointer)
+
+  *p = 99;    /* ubah nilai di alamat yang ditunjuk p → x sekarang = 99 */
+
+Saat kita menulis *p = 99, CPU melakukan langkah berikut:
+1. Baca nilai p dari alamat 0x1004 → mendapat 0x1000
+2. Tulis nilai 99 ke alamat 0x1000 → x sekarang berisi 99
+
+Ini seperti: baca alamat di kartu nama, pergi ke alamat itu, lalu
+ganti isi rumahnya dari 42 menjadi 99.
+
+
+KENAPA POINTER PENTING?
+""""""""""""""""""""""""
+
+Pointer penting karena beberapa alasan fundamental:
+
+  * Agar fungsi bisa mengubah variabel pemanggil
+    Ingat fungsi tukar() di Bab 3? Tanpa pointer, fungsi tukar()
+    hanya mengubah SALINAN nilai, bukan nilai asli. Dengan pointer,
+    fungsi menerima ALAMAT variabel, sehingga bisa mengubah nilai
+    di alamat tersebut secara langsung.
+
+  * Agar bisa mengelola memori dinamis (malloc/free)
+    Saat kamu memanggil malloc(), fungsi tersebut mengembalikan
+    POINTER ke blok memori yang baru dialokasikan. Tanpa pointer,
+    kamu tidak bisa mengakses memori heap.
+
+  * Agar bisa membuat struktur data kompleks (linked list, tree)
+    Linked list terdiri dari node yang saling terhubung melalui
+    pointer. Setiap node berisi data DAN pointer ke node berikutnya.
+    Tanpa pointer, struktur data seperti ini mustahil dibuat.
+
+  * Agar bisa meneruskan data besar tanpa menyalin seluruh data
+    Jika kamu memiliki array 1 juta elemen dan ingin mengirimkannya
+    ke fungsi, menyalin 1 juta elemen membutuhkan waktu lama. Dengan
+    pointer, kamu hanya mengirim ALAMAT awal array — cepat dan efisien.
+
+
+BENANG MERAH: printf("%s", nama) DAN POINTER
+""""""""""""""""""""""""""""""""""""""""""""""
+
+Saat kita menulis printf("%s", nama), nama tanpa [] adalah POINTER
+ke karakter pertama string. Ini adalah konsep yang sangat penting:
+
+  char nama[] = "ADI";
+
+  nama tanpa [] = alamat memori huruf 'A' (byte pertama string)
+  nama[0]      = nilai huruf 'A' = 65
+  nama[1]      = nilai huruf 'D' = 68
+  nama[2]      = nilai huruf 'I' = 73
+
+Saat printf dipanggil, printf() menerima ALAMAT huruf 'A', lalu
+membaca byte per byte sampai menemukan null terminator (0x00). Jadi
+printf() TIDAK MENDAPAT seluruh string "ADI" — dia hanya mendapat
+ALAMAT AWALNYA! Dari alamat itu, printf() bisa menemukan 'A', lalu
+' D', lalu 'I', lalu 0x00 (stop).
+
+Ini seperti memberi seseorang alamat rumah pertama di sebuah gang,
+lalu berkata: "Kunjungi rumah satu per satu sampai kamu menemukan
+rumah kosong." Orang itu tidak perlu tahu ada berapa rumah di gang
+tersebut — dia cukup berjalan dari rumah ke rumah sampai menemukan
+yang kosong. Begitulah cara C membaca string!
+
+
+4.8 SEJARAH SINGKAT BAHASA C DAN STANDAR ANSI C89
+-----------------------------------------------------
+
+Memahami sejarah C membantu kita memahami MENGAPA bahasa ini dirancang
+seperti yang sekarang — dan MENGAPA memahami proses kompilasi sangat
+penting dalam C.
+
+
+TAHUN 1969-1973: KELAHIRAN BAHASA C
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Bahasa C diciptakan oleh Dennis Ritchie di Bell Labs (AT&T) sekitar tahun
+1972. Awalnya, C dikembangkan untuk menulis ulang sistem operasi UNIX,
+yang sebelumnya ditulis dalam bahasa assembly. Dengan menulis UNIX dalam C,
+sistem operasi ini menjadi lebih PORTABLE — bisa dipindahkan ke berbagai
+jenis hardware dengan lebih mudah.
+
+Sebelum C ada:
+  - BCPL (1967): dikembangkan oleh Martin Richards
+  - B (1970): versi sederhana dari BCPL, dikembangkan oleh Ken Thompson
+  - C (1972): Dennis Ritchie mengembangkan C dari B, menambahkan tipe data
+    dan fitur baru
+
+Kenapa namanya C? Karena C adalah huruf setelah B dalam alfabet! Sederhana.
+Dennis Ritchie tidak membayangkan bahwa bahasa yang ia ciptakan akan menjadi
+salah satu bahasa pemrograman paling berpengaruh dalam sejarah komputasi.
+
+
+TAHUN 1978: K&R C
+~~~~~~~~~~~~~~~~~~~
+
+Brian Kernighan dan Dennis Ritchie menerbitkan buku "The C Programming
+Language" yang menjadi referensi standar untuk bahasa C. Versi C yang
+didokumentasikan dalam buku ini dikenal sebagai "K&R C". Buku ini begitu
+populer dan berpengaruh sehingga contoh "Hello, World!" di dalamnya menjadi
+tradisi — hampir setiap tutorial pemrograman di dunia dimulai dengan
+program "Hello, World!".
+
+
+TAHUN 1989: STANDAR ANSI C (C89)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Karena banyaknya implementasi C yang saling TIDAK KOMPATIBEL, American
+National Standards Institute (ANSI) membentuk komite untuk menstandarkan
+bahasa C. Hasilnya adalah standar ANSI X3.159-1989, yang dikenal sebagai
+ANSI C89 atau C89.
+
+Pada tahun 1990, standar ini diadopsi oleh International Organization for
+Standardization (ISO) sebagai ISO/IEC 9899:1990, juga dikenal sebagai C90.
+C89 dan C90 pada dasarnya sama.
+
+Mengapa standarisasi penting?
+
+  Bayangkan kalau setiap pabrik mobil membuat mobil dengan posisi pedal
+  yang berbeda. Di mobil A, gas di kiri dan rem di kanan. Di mobil B,
+  sebaliknya. Kamu harus belajar mengemudi ulang setiap ganti mobil!
+
+  Tanpa standarisasi, kode C yang ditulis untuk satu compiler mungkin
+  TIDAK bisa dikompilasi di compiler lain. Standar C89 memastikan bahwa
+  kode yang mengikuti standar akan menghasilkan hasil yang sama di semua
+  compiler yang mematuhi standar.
+
+Fitur-fitur penting yang distandarkan dalam C89:
+- Prototipe fungsi (function prototypes): compiler bisa memeriksa tipe
+  parameter fungsi, sehingga error seperti "mengirim string ke fungsi
+  yang mengharapkan integer" bisa ditangkap saat kompilasi
+- Tipe data baru: signed, unsigned, void
+- Preprocessor yang lebih baik: #elif, #pragma
+- Fungsi pustaka standar yang komprehensif
+- Aturan yang jelas tentang perilaku terdefinisi dan tidak terdefinisi
+
+EVOLUSI BAHASA C:
+  K&R C (1978) → C89/C90 (1989/1990) → C95 (1995) → C99 (1999)
+  → C11 (2011) → C17 (2018) → C23 (2024)
+
+MENGAPA BELAJAR ANSI C89?
+
+1. FONDASI: C89 adalah dasar dari semua versi C berikutnya. Memahami
+   C89 membuatmu mudah memahami versi yang lebih baru.
+2. PORTABILITAS: Kode C89 bisa dikompilasi di hampir semua platform
+   dan compiler tanpa modifikasi.
+3. KEMAMPUAN: Banyak proyek besar dan kritis (kernel Linux, SQLite,
+   Git, Python interpreter) ditulis dalam C.
+4. PEMAHAMAN: Belajar C memberimu pemahaman mendalam tentang cara
+   kerja memori, pointer, dan hardware — persis seperti yang sedang
+   kita pelajari di bab ini!
+5. KARIER: C masih banyak digunakan dalam embedded systems, game
+   engines, sistem operasi, dan banyak lagi.
+
+
+4.9 CONTOH KESALAHAN KOMPILASI UMUM
+--------------------------------------
+
+Memahami proses kompilasi membantumu memahami MENGAPA error tertentu
+muncul dan DI TAHAP MANA error itu terdeteksi. Berikut adalah contoh
+kesalahan kompilasi yang paling umum ditemui pemula:
+
+
+a) Syntax Error: Missing Semicolon
+""""""""""""""""""""""""""""""""""""
+
+  Kode:
+      int x = 42
+
+  Error:
+      expected ';' at end of declaration
+
+  Penjelasan: Compiler melihat "int x = 42" lalu karakter berikutnya
+  bukan ';'. Pada tahap analisis sintaksis, compiler memeriksa apakah
+  token-token membentuk kalimat yang valid sesuai grammar C. Grammar C
+  mengatakan bahwa deklarasi harus diakhiri dengan ';'. Compiler tidak
+  bisa menebak bahwa kamu lupa titik koma — dia hanya tahu bahwa sesuai
+  grammar, deklarasi harus diakhiri ';'. Error ini terdeteksi di
+  TAHAP 2 (kompilasi), pada langkah analisis sintaksis.
+
+
+b) Undeclared Identifier
+""""""""""""""""""""""""""
+
+  Kode:
+      printf(nama);  /* lupa #include <stdio.h> */
+
+  Error:
+      implicit declaration of function 'printf'
+
+  Penjelasan: Compiler tidak tahu apa itu printf() karena deklarasinya
+  (yang ada di stdio.h) belum disertakan. Preprocessor (TAHAP 1)
+  tidak menyalin stdio.h karena tidak ada #include <stdio.h>. Tanpa
+  deklarasi printf(), compiler pada TAHAP 2 tidak bisa memverifikasi
+  bahwa printf() dipanggil dengan benar. Inilah mengapa #include
+  sangat penting — ia memberitahu compiler tentang fungsi-fungsi yang
+  akan digunakan.
+
+
+c) Type Mismatch
+""""""""""""""""""
+
+  Kode:
+      int x = "hello";
+
+  Error:
+      incompatible pointer to integer conversion
+
+  Penjelasan: "hello" adalah string (yang di dalam C merupakan pointer
+  ke char), sedangkan int adalah tipe data untuk angka bulat. Compiler
+  pada tahap analisis semantik (TAHAP 2) menangkap ketidakcocokan ini.
+  Compiler tahu bahwa "hello" menghasilkan alamat memori, bukan angka,
+  jadi memasukkannya ke variabel int tidak masuk akal. Ini seperti
+  mencoba memasukkan alamat rumah ke dalam kalkulator — kalkulator
+  tidak bisa menghitung alamat rumah!
+
+
+d) Linker Error: Undefined Reference
+""""""""""""""""""""""""""""""""""""""
+
+  Kode:
+      int hasil = hitung(5);  /* fungsi hitung() tidak ada di mana pun */
+
+  Error:
+      undefined reference to 'hitung'
+
+  Penjelasan: Kompilasi bisa BERHASIL — compiler percaya bahwa fungsi
+  hitung() ada di file lain, jadi dia menghasilkan kode mesin yang
+  memanggil hitung() dengan meninggalkan "lubang" untuk alamat fungsi
+  tersebut. Tapi linker (TAHAP 4) tidak menemukan implementasi hitung()
+  di mana pun — bukan di file objekmu, bukan di pustaka standar.
+
+  Error ini baru muncul di TAHAP 4 (linking), bukan tahap kompilasi!
+  Ini sering membingungkan pemula karena error muncul MESKIPUN kode
+  sudah "berhasil dikompilasi". Perbedaan penting: compiler memeriksa
+  SINTAKS dan TIPE, linker memeriksa REFERENSI — apakah semua fungsi
+  yang dipanggil benar-benar ADA.
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  RANGKUMAN: ERROR DI TAHAP MANA?                            │
+  │                                                              │
+  │  Tahap            Jenis Error                  Contoh        │
+  │  ─────────────── ──────────────────────── ────────────────  │
+  │  Preprocessing    Makro tidak didefinisikan   #ifdef DEBUG  │
+  │                    File header tidak ditemukan #include <x>  │
+  │                                                              │
+  │  Compilation      Syntax error               missing ';'    │
+  │  (Tahap 2)        Type mismatch              int = "hello"  │
+  │                    Undeclared identifier      unknown func   │
+  │                                                              │
+  │  Linking          Undefined reference        func() missing │
+  │  (Tahap 4)        Multiple definition        duplikat simbol│
+  │                                                              │
+  │  MEMAHAMI di tahap mana error terjadi akan membantumu        │
+  │  menemukan dan memperbaikinya lebih cepat!                   │
+  └──────────────────────────────────────────────────────────────┘
+
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  RANGKUMAN: APA YANG TERJADI KETIKA PROGRAM DIKOMPILASI     │
+  │  DAN DIJALANKAN                                              │
+  │                                                              │
+  │  1. KODE SUMBER: Programmer menulis int x = 42;              │
+  │     → Nama variabel "x" punya arti bagi manusia             │
+  │                                                              │
+  │  2. PREPROCESSING: #include dan #define diproses             │
+  │     → Kode menjadi lebih panjang tapi lengkap                │
+  │                                                              │
+  │  3. KOMPILASI: Kode C diterjemahkan ke assembly              │
+  │     → "int x = 42" menjadi "mov [ebp-4], 42"               │
+  │     → Nama "x" diganti dengan offset di stack               │
+  │                                                              │
+  │  4. ASSEMBLY: Assembly diterjemahkan ke kode mesin           │
+  │     → "mov [ebp-4], 42" menjadi "C7 45 FC 2A 00 00 00"     │
+  │                                                              │
+  │  5. LINKING: File objek digabungkan dengan pustaka           │
+  │     → Referensi ke printf() dll. diselesaikan               │
+  │                                                              │
+  │  6. EKSEKUSI: OS memuat executable ke RAM                    │
+  │     → CPU mengeksekusi instruksi demi instruksi              │
+  │     → Di RAM: alamat memori + data biner (nama variabel     │
+  │       sudah tidak ada!)                                      │
+  │                                                              │
+  │  JADI: Dari teks yang bisa dibaca manusia, menjadi pola     │
+  │  listrik 0 dan 1 yang bisa dieksekusi oleh CPU.             │
+  │  Itulah perjalanan dari kode sumber menjadi program!         │
+  └──────────────────────────────────────────────────────────────┘
+
+
+RINGKASAN BAB 4
+-----------------
+
+  - Kode sumber → preprocessing → compilation → assembly → linking
+    → executable. Setiap tahap melakukan transformasi yang berbeda.
+
+  - Bahasa mesin = biner murni yang LANGSUNG dipahami CPU. Setiap
+    instruksi terdiri dari opcode (APA yang dilakukan) dan operand
+    (APA YANG dioperasikan). CPU menggunakan decoder instruksi
+    (rangkaian listrik hardwired) untuk memahami opcode.
+
+  - Bahasa assembly = teks yang bisa dibaca manusia, berhubungan
+    1:1 dengan bahasa mesin. Setiap baris assembly = satu instruksi
+    mesin.
+
+  - Bahasa tingkat tinggi TIDAK memperlambat secara signifikan.
+    Kode C yang dikompilasi hampir secepat kode assembly (beda 0-5%).
+    Compiler melakukan optimasi seperti constant folding, dead code
+    elimination, dan loop unrolling.
+
+  - Nama variabel HILANG setelah kompilasi. Yang tersisa hanya alamat
+    memori dan data. Symbol table compiler memetakan nama ke alamat
+    selama kompilasi, tapi tidak masuk ke file executable.
+
+  - Variabel lokal di STACK (sementara, hilang saat fungsi selesai),
+    variabel global di DATA SEGMENT (permanen), alokasi dinamis di
+    HEAP (persisten sampai di-free()), instruksi di CODE SEGMENT
+    (read-only).
+
+  - String di C diakhiri null terminator (0x00). Fungsi seperti
+    strlen() membaca byte per byte sampai menemukan 0x00. Tanpa
+    null terminator, program bisa membaca memori di luar batas.
+
+  - Pointer menyimpan ALAMAT MEMORI, bukan data. Pointer memungkinkan
+    fungsi mengubah variabel pemanggil, mengelola memori dinamis,
+    dan membuat struktur data kompleks.
+
+  - Compiler menangkap error sintaks dan tipe, linker menangkap
+    error referensi (fungsi yang tidak ada). Memahami di tahap mana
+    error terjadi membantu debugging yang lebih cepat.
+
+
+JEMBATAN KE BAB 5:
+---------------------
+
+Sekarang kita sudah memahami PERJALANAN KODE dari teks menjadi program
+yang berjalan di CPU. Kita tahu bahwa variabel adalah alamat memori,
+bahwa string diakhiri null, dan bahwa pointer adalah alamat. Kita tahu
+bahwa compiler mengubah kode C menjadi kode mesin yang bisa langsung
+dieksekusi oleh CPU — tanpa interpreter, tanpa virtual machine, tanpa
+lapisan tambahan.
+
+Di Bab 5, kita akan mulai MENULIS kode C secara nyata. Kita akan
+belajar tipe data, operator, dan ekspresi — fondasi dari SETIAP program.
+Dan kita akan selalu mengingat: setiap baris kode yang kita tulis,
+pada akhirnya menjadi sinyal listrik 0 dan 1 yang mengalir melalui
+transistor, bus, dan chip di dalam komputer kita. Setiap variabel
+adalah alamat memori. Setiap string adalah array of char dengan null
+terminator. Setiap operasi adalah instruksi mesin yang dieksekusi
+oleh CPU. Dengan pemahaman ini, kita tidak hanya menulis kode — kita
+MENGERTI kode.
+
+
+LATIHAN SOAL BAB 4:
+---------------------
+
+1. Jelaskan perbedaan antara compiler dan interpreter menggunakan
+   analogi yang BERBEDA dari analogi buku/penerjemah di atas!
+
+2. Sebutkan empat tahap proses kompilasi C dan jelaskan apa yang
+   terjadi pada setiap tahap!
+
+3. Apa perbedaan antara bahasa mesin dan bahasa assembly?
+   Mengapa manusia lebih suka menulis dalam bahasa tingkat tinggi?
+
+4. Siapa yang menciptakan bahasa C dan untuk tujuan apa?
+   Sebutkan juga "nenek moyang" bahasa C!
+
+5. Mengapa standarisasi (ANSI C89) penting bagi bahasa pemrograman?
+   Apa yang bisa terjadi tanpa standarisasi?
+
+6. Jelaskan dengan kata-kata sendiri: mengapa nama variabel TIDAK ADA
+   di dalam file executable? Apa yang menggantikan nama variabel?
+   Berikan analogi untuk menjelaskan hal ini!
+
+7. Apa perbedaan antara stack, heap, dan data segment? Kapan menggunakan
+   masing-masing? Berikan contoh konkret untuk setiap tempat
+   penyimpanan!
+
+8. String "HELLO" disimpan di memori sebagai berapa byte? Tuliskan
+   isi setiap byte dalam heksadesimal! Jangan lupa null terminator!
+
+9. Jelaskan MENGAPA bahasa C yang dikompilasi hampir secepat bahasa
+   assembly, padahal melewati tahapan penerjemahan yang panjang!
+   Sebutkan minimal 3 optimasi yang dilakukan compiler!
+
+10. TANTANGAN: Fungsi strlen("ADI") mengembalikan 3. Jelaskan langkah
+    demi langkah bagaimana CPU mengeksekusi fungsi ini, mulai dari
+    pembacaan byte pertama sampai return 3! Tuliskan setiap langkah
+    dan nilai len setelah setiap langkah!
+
+11. TANTANGAN: Apa isi memori pada alamat yang ditunjuk pointer p
+    setelah kode berikut dieksekusi?
+
+        int x = 65;
+        int *p = &x;
+        char *q = (char *)p;
+
+    Pertanyaan: Nilai *q = ? (Mengapa? Ingat little-endian dan
+    bahwa int x = 65 = 0x00000041, disimpan sebagai 41 00 00 00
+    di memori little-endian!)
+
+12. TANTANGAN: Seorang programmer menulis kode yang sangat lambat.
+    Ia berpikir: "Mungkin karena bahasa C yang lambat. Aku harus
+    menulis ulang dalam assembly!" Apakah argumen ini benar? Jelaskan
+    mengapa atau mengapa tidak, dan berikan saran yang lebih baik
+    untuk meningkatkan kecepatan programnya!
+
+13. TANTANGAN: Ketika kamu menulis "int x = 42;" dalam program C,
+    jelaskan langkah demi langkah apa yang terjadi dari kode sumber
+    hingga nilai 42 tersimpan di RAM! Sebutkan peran compiler,
+    assembler, linker, dan OS. Apakah nama "x" ada di RAM?
+
+14. TANTANGAN: Array int arr[5] disimpan mulai dari alamat 0x1000.
+    Berapa alamat arr[3]? Berapa alamat arr[4]?
+    Jika array diubah menjadi char arr[5] (masing-masing 1 byte),
+    berapa alamat arr[3] dan arr[4]?

@@ -1,0 +1,571 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 6
+       TIPE DATA, VARIABEL, DAN KONSTANTA
+
+=======================================================================
+
+Di bab sebelumnya, kamu sudah berhasil menulis dan menjalankan
+program C pertamamu. Tapi program itu hanya bisa mencetak teks
+yang sudah ditentukan. Bagaimana caranya agar program bisa
+MENYIMPAN data dan mengolahnya? Jawabannya: VARIABEL dan TIPE DATA.
+
+Di bab ini, kamu akan:
+- Mengenal tipe data dasar dalam C
+- Memahami ukuran dan jangkauan tiap tipe data
+- Belajar mendeklarasikan dan menggunakan variabel
+- Menggunakan konstanta
+- Menerapkannya pada proyek text editor
+
+
+-----------------------------------------------------------------------
+6.1 TIPE DATA DASAR: char, int, float, double
+-----------------------------------------------------------------------
+
+Komputer memproses DATA. Tapi data itu macam-macam bentuknya.
+Ada data berupa huruf, ada data berupa bilangan bulat, ada data
+berupa bilangan desimal. C menyediakan TIPE DATA untuk membedakan
+jenis-jenis data ini.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Bayangkan kamu punya RAK PENYIMPANAN dengan berbagai jenis    |
+| kotak:                                                        |
+| - Kotak KECIL (char): cuma muat 1 huruf, misalnya 'A'        |
+| - Kotak SEDANG (int): muat bilangan bulat, misalnya 42       |
+| - Kotak BESAR (float): muat bilangan desimal, misalnya 3.14  |
+| - Kotak SANGAT BESAR (double): muat desimal yang lebih       |
+|   presisi, misalnya 3.14159265358979                         |
+|                                                               |
+| Kamu tidak bisa memasukkan bilangan 3.14 ke kotak KECIL      |
+| karena kotaknya tidak cocok! Setiap jenis data butuh kotak   |
+| yang tepat.                                                   |
++---------------------------------------------------------------+
+
+
+A) char -- Karakter Tunggal
+   Menyimpan SATU karakter, seperti 'A', '7', atau '?'.
+   char menggunakan 1 byte (8 bit) memori.
+
+       Contoh: char huruf = 'A';
+
+   Catatan: karakter ditulis dengan tanda kutip tunggal ' '
+   Sedangkan teks (string) ditulis dengan tanda kutip ganda " "
+
+
+B) int -- Bilangan Bulat (Integer)
+   Menyimpan bilangan bulat tanpa desimal: 0, 1, -5, 1000.
+   int biasanya menggunakan 2 atau 4 byte memori.
+
+       Contoh: int umur = 13;
+
+
+C) float -- Bilangan Desimal (Presisi Tunggal)
+   Menyimpan bilangan desimal: 3.14, -0.5, 100.0.
+   float menggunakan 4 byte memori, dengan sekitar 6-7 digit
+   yang akurat.
+
+       Contoh: float tinggi = 150.5;
+
+
+D) double -- Bilangan Desimal (Presisi Ganda)
+   Seperti float, tapi lebih presisi (sekitar 15-16 digit akurat).
+   double menggunakan 8 byte memori.
+
+       Contoh: double pi = 3.14159265358979;
+
+
+Perbandingan singkat:
+
+    Tipe     Isi                Ukuran    Contoh
+    -----    ----------------   -------   --------
+    char     1 karakter         1 byte    'A'
+    int      bilangan bulat     2-4 byte  42
+    float    desimal (6 digit)  4 byte    3.14
+    double   desimal (15 digit) 8 byte    3.14159265
+
+
+-----------------------------------------------------------------------
+6.2 MODIFIER: short, long, signed, unsigned
+-----------------------------------------------------------------------
+
+Modifier adalah kata tambahan yang mengubah sifat tipe data int
+dan char. Bayangkan modifier seperti "ukuran baju" -- ada S, M,
+L, XL. Begitu juga tipe data, kita bisa memilih ukurannya.
+
+A) short int (biasa ditulis: short)
+   Versi LEBIH KECIL dari int. Menghemat memori, tapi jangkauannya
+   lebih sempit.
+
+       short int nilai_kecil = 100;
+
+B) long int (biasa ditulis: long)
+   Versi LEBIH BESAR dari int. Jangkauannya lebih luas.
+
+       long int penduduk_dunia = 7800000000L;
+
+   (Huruf L di akhir menandakan konstanta bertipe long)
+
+C) unsigned
+   Membuang tanda negatif. Jadi unsigned int hanya bisa menyimpan
+   bilangan NOL dan POSITIF, tapi jangkauan positifnya 2x lipat.
+
+       unsigned int jumlah_barang = 500;
+
+D) signed
+   Bisa menyimpan bilangan positif DAN negatif. Ini sebenarnya
+   default, jadi jarang ditulis eksplisit.
+
+       signed int suhu = -10;
+
+Kombinasi yang valid:
+
+    unsigned char        (0 sampai 255)
+    signed char          (-128 sampai 127)
+    unsigned int         (0 sampai 65535 atau lebih)
+    signed int           (-32768 sampai 32767 atau lebih)
+    short int            (versi kecil dari int)
+    long int             (versi besar dari int)
+    unsigned long int    (versi besar, tanpa negatif)
+
+
+-----------------------------------------------------------------------
+6.3 UKURAN DAN JANGKAUAN TIPE DATA
+-----------------------------------------------------------------------
+
+Berikut tabel lengkap ukuran dan jangkauan tipe data. CATATAN:
+ukuran bisa sedikit berbeda tergantung komputer, tapi yang paling
+umum adalah seperti di bawah ini (asumsi 1 byte = 8 bit):
+
+    Tipe                  Ukuran    Jangkauan
+    -------------------   -------   ----------------------------
+    char                  1 byte    -128 sampai 127
+    unsigned char         1 byte    0 sampai 255
+    short int             2 byte    -32768 sampai 32767
+    unsigned short int    2 byte    0 sampai 65535
+    int                   2 byte    -32768 sampai 32767 (16-bit)
+    int                   4 byte    -2147483648 sampai 2147483647
+    unsigned int          4 byte    0 sampai 4294967295
+    long int              4 byte    -2147483648 sampai 2147483647
+    unsigned long int     4 byte    0 sampai 4294967295
+    float                 4 byte    sekitar 3.4E-38 sampai 3.4E38
+    double                8 byte    sekitar 1.7E-308 sampai 1.7E308
+
+Cara mengecek ukuran tipe data di komputermu menggunakan
+operator sizeof (akan dibahas lebih detail di Bab 7):
+
+    #include <stdio.h>
+
+    int main(void)
+    {
+        printf("Ukuran char  : %d byte\n", sizeof(char));
+        printf("Ukuran int   : %d byte\n", sizeof(int));
+        printf("Ukuran float : %d byte\n", sizeof(float));
+        printf("Ukuran double: %d byte\n", sizeof(double));
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+6.4 VARIABEL: DEKLARASI DAN INISIALISASI
+-----------------------------------------------------------------------
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Variabel itu seperti KOTAK PENYIMPANAN yang diberi LABEL.     |
+| Misalnya, kamu punya kotak berlabel "Nama" yang berisi       |
+| "Budi", dan kotak berlabel "Umur" yang berisi 12. Kamu       |
+| bisa mengganti isi kotak kapan saja -- "Umur" bisa berubah   |
+| dari 12 menjadi 13 saat ulang tahun. Itulah kenapa disebut   |
+| "variabel" (bisa berubah-ubah / variabel).                   |
++---------------------------------------------------------------+
+
+A) DEKLARASI variabel
+   Deklarasi artinya MEMESAN kotak penyimpanan dengan nama dan
+   tipe tertentu. Komputer menyiapkan memori untuk variabel.
+
+       int umur;          /* pesan kotak "umur" bertipe int */
+       float tinggi;      /* pesan kotak "tinggi" bertipe float */
+       char huruf;        /* pesan kotak "huruf" bertipe char */
+
+   Dalam ANSI C89, deklarasi HARUS di awal blok, sebelum
+   perintah apapun!
+
+B) INISIALISASI variabel
+   Inisialisasi artinya MENGISI kotak untuk pertama kali.
+   Sebaiknya selalu inisialisasi variabel setelah deklarasi!
+
+       int umur = 13;           /* deklarasi + inisialisasi */
+       float tinggi = 150.5;    /* deklarasi + inisialisasi */
+       char huruf = 'A';        /* deklarasi + inisialisasi */
+
+   Kamu juga bisa deklarasi dulu, inisialisasi belakangan:
+
+       int umur;         /* deklarasi dulu */
+       umur = 13;        /* inisialisasi belakangan */
+
+C) Deklarasi beberapa variabel sekaligus
+   Variabel bertipe sama bisa dideklarasikan dalam satu baris:
+
+       int a, b, c;            /* tiga variabel int */
+       int x = 1, y = 2;      /* dengan inisialisasi */
+
+CONTOH PROGRAM LENGKAP:
+
+    /* Contoh penggunaan variabel */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        char inisial = 'B';
+        int umur = 13;
+        float tinggi = 155.5;
+        double berat = 42.3;
+
+        printf("Inisial : %c\n", inisial);
+        printf("Umur    : %d tahun\n", umur);
+        printf("Tinggi  : %.1f cm\n", tinggi);
+        printf("Berat   : %.1f kg\n", berat);
+
+        return 0;
+    }
+
+Output:
+
+    Inisial : B
+    Umur    : 13 tahun
+    Tinggi  : 155.5 cm
+    Berat   : 42.3 kg
+
+Penjelasan format specifier:
+- %c  : mencetak karakter (char)
+- %d  : mencetak bilangan bulat (int)
+- %f  : mencetak bilangan desimal (float/double)
+- %.1f: mencetak desimal dengan 1 angka di belakang koma
+
+
+-----------------------------------------------------------------------
+6.5 KONSTANTA: #define DAN const
+-----------------------------------------------------------------------
+
+Kalau variabel itu kotak yang isinya BISA berubah, konstanta
+itu kotak yang isinya TIDAK BISA berubah setelah ditentukan.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Variabel itu seperti papan tulis -- kamu bisa menghapus dan   |
+| menulis ulang kapan saja. Konstanta itu seperti batu nisan    |
+| yang diukir -- sekali ditulis, tidak bisa diubah lagi.        |
+| Contoh konstanta di kehidupan nyata: jumlah hari dalam        |
+| seminggu selalu 7, jumlah bulan dalam setahun selalu 12.      |
++---------------------------------------------------------------+
+
+Ada dua cara membuat konstanta di C:
+
+CARA 1: #define (Preprocessor Directive)
+
+    #define PI 3.14159
+    #define MAX_SISWA 40
+    #define NAMA_SEKOLAH "SDN 1 Jakarta"
+
+Tidak ada tanda = dan tidak ada titik koma! #define bekerja
+seperti "cari dan ganti" -- di mana pun PI muncul dalam kode,
+ia akan diganti dengan 3.14159 sebelum kompilasi.
+
+CARA 2: const (Keyword C)
+
+    const float pi = 3.14159;
+    const int max_siswa = 40;
+
+const membuat variabel menjadi TIDAK bisa diubah setelah
+inisialisasi. Jika kamu mencoba mengubahnya, compiler akan
+menampilkan error.
+
+Kapan pakai mana?
+- #define: untuk konstanta yang TIDAK membutuhkan tipe data
+           tertentu, atau untuk konstanta yang digunakan di
+           seluruh program
+- const  : untuk konstanta yang memiliki tipe data jelas,
+           atau ketika kamu perlu tipe data yang spesifik
+
+
+CONTOH PROGRAM KONSTANTA:
+
+    /* Contoh penggunaan konstanta */
+    #include <stdio.h>
+
+    #define PI 3.14159
+    #define JUDUL "Program Perhitungan"
+
+    int main(void)
+    {
+        const int jari_jari = 7;
+        float luas;
+        float keliling;
+
+        luas = PI * jari_jari * jari_jari;
+        keliling = 2 * PI * jari_jari;
+
+        printf("%s\n", JUDUL);
+        printf("Jari-jari : %d\n", jari_jari);
+        printf("Luas      : %.2f\n", luas);
+        printf("Keliling  : %.2f\n", keliling);
+
+        return 0;
+    }
+
+Output:
+
+    Program Perhitungan
+    Jari-jari : 7
+    Luas      : 153.94
+    Keliling  : 43.98
+
+
+-----------------------------------------------------------------------
+6.6 ATURAN PENAMAAN VARIABEL
+-----------------------------------------------------------------------
+
+Nama variabel tidak bisa sembarangan. Ada aturan yang harus
+diikuti:
+
+ATURAN WAJIB:
+1. Hanya boleh mengandung huruf, angka, dan underscore (_)
+2. Tidak boleh dimulai dengan angka
+3. Tidak boleh menggunakan kata kunci C (int, return, if, dll)
+4. Huruf besar dan kecil dibedakan (case-sensitive)
+   "umur" dan "Umur" adalah DUA variabel berbeda!
+
+   Benar:          Salah:
+   nama            2alamat    (dimulai angka)
+   alamat1         nama saya  (ada spasi)
+   _counter        int        (kata kunci C)
+   nilai_akhir     nilai-akhir (ada tanda -)
+
+KEBIASAAN BAIK (tidak wajib, tapi sangat disarankan):
+1. Gunakan nama yang JELAS dan DESKRIPTIF
+   - Baik:  posisi_kursor, jumlah_baris, nama_siswa
+   - Buruk: x, y, z, a1, a2, a3
+
+2. Gunakan underscore untuk memisahkan kata (snake_case)
+   - posisi_kursor (baik)
+   - posisiKursor (boleh, tapi snake_case lebih umum di C)
+
+3. Konstanta #define biasanya ditulis HURUF KAPITAL SEMUA
+   - MAX_BARIS, PI, VERSI_EDITOR
+
+4. Nama yang terlalu panjang juga kurang bagus
+   - Baik:  panjang_teks
+   - Buruk: panjang_teks_yang_sudah_diketik_pengguna
+
+
+-----------------------------------------------------------------------
+6.7 PROYEK TEXT EDITOR: VARIABEL UNTUK EDITOR
+-----------------------------------------------------------------------
+
+Sekarang saatnya kita menambahkan variabel ke proyek text editor!
+Text editor butuh banyak variabel untuk menyimpan berbagai data.
+Mari kita pikirkan variabel apa saja yang diperlukan:
+
+    Variabel yang dibutuhkan editor:
+    +-----------------------------------------------+
+    | Nama variabel       | Tipe   | Kegunaan       |
+    |---------------------|--------|-----------------|
+    | buffer              | char[] | menyimpan teks  |
+    | posisi_kursor       | int    | posisi kursor   |
+    | jumlah_karakter     | int    | jumlah karakter |
+    | nomor_baris         | int    | baris saat ini  |
+    | kolom_kursor        | int    | kolom kursor    |
+    | jumlah_baris        | int    | total baris     |
+    | mode_edit           | char   | mode editor     |
+    | sedang_berjalan    | int    | status editor   |
+    +-----------------------------------------------+
+
+Kenapa setiap variabel diperlukan?
+
+- buffer[]      : Ini adalah "kertas" editor -- tempat menyimpan
+                  semua teks yang diketik. Tanpa buffer, editor
+                  tidak punya tempat menyimpan teks!
+
+- posisi_kursor : Kursor adalah tanda posisi di layar. Kita perlu
+                  tahu di posisi berapa kursor berada agar kita
+                  bisa mengetik di tempat yang benar.
+
+- jumlah_karakter: Agar kita tahu sudah berapa banyak teks yang
+                   tersimpan di buffer. Juga untuk mencegah
+                   buffer penuh.
+
+- nomor_baris   : Editor menampilkan teks per baris. Kita perlu
+                  tahu baris ke berapa kursor berada.
+
+- kolom_kursor  : Di dalam satu baris, kursor bisa berada di
+                  kolom mana saja. Ini menyimpan kolom kursor.
+
+- jumlah_baris  : Total baris teks yang sudah diketik.
+
+- mode_edit     : Mode editor saat ini: 'i' untuk insert,
+                  'c' untuk command, dll.
+
+- sedang_berjalan: Nilai 1 = editor masih berjalan,
+                   Nilai 0 = editor harus berhenti.
+
+Konstanta yang diperlukan:
+
+    #define MAX_KARAKTER 1000  /* kapasitas maksimum buffer */
+    #define MAX_BARIS    50    /* jumlah baris maksimum */
+    #define PANJANG_BARIS 80   /* panjang satu baris */
+    #define VERSI "0.2"        /* versi editor */
+
+Berikut kode lengkap editor versi 0.2:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 6                 */
+    /*  Program: Editor Versi 0.2                  */
+    /*  Fitur: Variabel untuk data editor          */
+    /*=============================================*/
+
+    #include <stdio.h>
+
+    #define MAX_KARAKTER 1000
+    #define MAX_BARIS 50
+    #define PANJANG_BARIS 80
+    #define VERSI "0.2"
+
+    int main(void)
+    {
+        /* Buffer teks -- tempat menyimpan karakter */
+        char buffer[MAX_KARAKTER];
+
+        /* Posisi dan status kursor */
+        int posisi_kursor = 0;
+        int nomor_baris = 1;
+        int kolom_kursor = 1;
+        int jumlah_karakter = 0;
+        int jumlah_baris = 1;
+
+        /* Status dan mode editor */
+        char mode_edit = 'i';
+        int sedang_berjalan = 1;
+
+        /* Inisialisasi buffer dengan karakter null */
+        /* (menandai bahwa buffer masih kosong) */
+        buffer[0] = '\0';
+
+        /* Tampilkan informasi editor */
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi %s                  \n", VERSI);
+        printf("=============================\n");
+        printf("\n");
+        printf("Status Editor:\n");
+        printf("  Kapasitas buffer : %d karakter\n", MAX_KARAKTER);
+        printf("  Maksimum baris   : %d\n", MAX_BARIS);
+        printf("  Panjang per baris: %d\n", PANJANG_BARIS);
+        printf("\n");
+        printf("Variabel Editor:\n");
+        printf("  posisi_kursor    : %d\n", posisi_kursor);
+        printf("  nomor_baris      : %d\n", nomor_baris);
+        printf("  kolom_kursor     : %d\n", kolom_kursor);
+        printf("  jumlah_karakter  : %d\n", jumlah_karakter);
+        printf("  jumlah_baris     : %d\n", jumlah_baris);
+        printf("  mode_edit        : %c\n", mode_edit);
+        printf("  sedang_berjalan  : %d\n", sedang_berjalan);
+        printf("\n");
+        printf("Buffer kosong. Siap menerima input.\n");
+
+        return 0;
+    }
+
+Simpan dengan nama "editor02.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor02 editor02.c
+    ./editor02
+
+Output:
+
+    =============================
+      PENYUNTING TEKS SEDERHANA
+      Versi 0.2
+    =============================
+
+    Status Editor:
+      Kapasitas buffer : 1000 karakter
+      Maksimum baris   : 50
+      Panjang per baris: 80
+
+    Variabel Editor:
+      posisi_kursor    : 0
+      nomor_baris      : 1
+      kolom_kursor     : 1
+      jumlah_karakter  : 0
+      jumlah_baris     : 1
+      mode_edit        : i
+      sedang_berjalan  : 1
+
+    Buffer kosong. Siap menerima input.
+
+Perhatikan: editor sekarang sudah punya "memori" berupa variabel-
+variabel yang menyimpan data. Meskipun belum bisa menerima input
+dari keyboard, fondasinya sudah kuat. Di bab-bab berikutnya,
+kita akan mengisi variabel-variabel ini dengan data nyata!
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 6
+-----------------------------------------------------------------------
+
+1. Apa perbedaan antara char, int, float, dan double? Jelaskan
+   dengan analogi kotak penyimpanan!
+
+2. Apa bedanya variabel dan konstanta? Berikan contoh dari
+   kehidupan sehari-hari!
+
+3. Tentukan tipe data yang paling tepat untuk data berikut:
+   a) Jumlah siswa di kelas
+   b) Inisial nama
+   c) Nilai rapor (misalnya 85.5)
+   d) Jumlah penduduk Indonesia
+   e) Nilai phi (3.14159265...)
+   f) Nilai rata-rata ulangan
+
+4. Apa yang salah dari deklarasi variabel berikut?
+   a) int 2nilai = 90;
+   b) float my-score = 8.5;
+   c) char huruf = "A";
+   d) int return = 5;
+
+5. Tulis program yang mendeklarasikan variabel untuk menyimpan
+   data dirimu (nama inisial, umur, tinggi, berat) lalu
+   tampilkan semuanya menggunakan printf.
+
+6. Apa perbedaan antara #define dan const? Kapan sebaiknya
+   menggunakan masing-masing?
+
+7. Berapa rentang nilai yang bisa disimpan oleh unsigned char?
+   Mengapa rentangnya berbeda dengan signed char?
+
+8. Mengapa dalam ANSI C89 semua variabel harus dideklarasikan
+   di awal blok fungsi? Apa yang terjadi jika tidak?
+
+9. Tambahkan dua variabel baru ke program editor02.c:
+   - char nama_file[50] untuk menyimpan nama file yang sedang
+     diedit (inisialisasi dengan "tanpa_judul.txt")
+   - int sudah_disimpan untuk menandai apakah teks sudah
+     disimpan ke file (0 = belum, 1 = sudah)
+   Tampilkan kedua variabel ini di output.
+
+10. Jika buffer editor berukuran 1000 karakter, dan setiap
+    baris maksimal 80 karakter, berapa baris maksimum yang
+    bisa disimpan? Tulis program C untuk menghitungnya
+    menggunakan operator pembagian.
+
+
+=======================================================================
+              AKHIR BAB 6 - SAMPAI JUMPA DI BAB 7!
+=======================================================================

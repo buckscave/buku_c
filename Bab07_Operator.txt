@@ -1,0 +1,724 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 7
+                         OPERATOR
+
+=======================================================================
+
+Di bab sebelumnya, kamu sudah belajar membuat variabel untuk
+menyimpan data. Tapi menyimpan data saja tidak cukup -- kita
+harus bisa MENGOLAH data itu! Operator adalah alat untuk
+mengolah data. Tanpa operator, variabel hanyalah kotak kosong
+yang tidak bisa dihitung atau dibandingkan.
+
+Di bab ini, kamu akan:
+- Mengenal semua jenis operator di C
+- Belajar menghitung dan membandingkan data
+- Memahami urutan operasi (precedence)
+- Menerapkan operator pada proyek text editor
+
+
+-----------------------------------------------------------------------
+7.1 OPERATOR ARITMATIKA (+, -, *, /, %)
+-----------------------------------------------------------------------
+
+Operator aritmatika adalah operator untuk MENGHITUNG, seperti
+kalkulator. Ada 5 operator aritmatika dasar di C:
+
+    Operator  Nama              Contoh    Hasil
+    --------  ---------------   ------    -----
+    +         Penjumlahan       5 + 3     8
+    -         Pengurangan       5 - 3     2
+    *         Perkalian         5 * 3     15
+    /         Pembagian         5 / 3     1    (bulat!)
+    %         Modulus/Sisa      5 % 3     2
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Operator aritmatika seperti alat hitung di toko:              |
+| - +  : menambah stok barang                                  |
+| - -  : mengurangi stok karena terjual                        |
+| - *  : menghitung total harga (harga x jumlah)               |
+| - /  : membagi kue rata ke beberapa teman                     |
+| - %  : menghitung sisa kue yang tidak bisa dibagi rata       |
+|   Misal: 7 kue dibagi 3 teman = masing-masing 2, sisa 1     |
+|   Itulah modulus! 7 % 3 = 1                                  |
++---------------------------------------------------------------+
+
+HATI-HATI dengan pembagian bilangan bulat!
+
+    int a = 5 / 3;     /* a = 1, BUKAN 1.67! */
+    int b = 7 / 2;     /* b = 3, BUKAN 3.5!  */
+
+Pembagian bilangan bulat SELALU membuang desimal. Jika ingin
+hasil desimal, minimal salah satu operand harus bertipe float
+atau double:
+
+    float c = 5.0 / 3;   /* c = 1.67 */
+    float d = 7 / 2.0;   /* d = 3.5  */
+
+Operator % (modulus) HANYA bisa dipakai untuk bilangan bulat!
+Modulus sangat berguna untuk:
+
+- Menentukan bilangan genap/ganjil:  n % 2 == 0 (genap)
+- Membuat siklus (0,1,2,0,1,2,...): n % 3
+- Menghitung posisi dalam baris:     posisi % PANJANG_BARIS
+
+Contoh program:
+
+    /* Contoh operator aritmatika */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int a = 17;
+        int b = 5;
+        int tambah, kurang, kali, bagi, sisa;
+
+        tambah = a + b;
+        kurang = a - b;
+        kali   = a * b;
+        bagi   = a / b;
+        sisa   = a % b;
+
+        printf("%d + %d = %d\n", a, b, tambah);
+        printf("%d - %d = %d\n", a, b, kurang);
+        printf("%d * %d = %d\n", a, b, kali);
+        printf("%d / %d = %d\n", a, b, bagi);
+        printf("%d %% %d = %d\n", a, b, sisa);
+
+        return 0;
+    }
+
+Output:
+
+    17 + 5 = 22
+    17 - 5 = 12
+    17 * 5 = 85
+    17 / 5 = 3
+    17 % 5 = 2
+
+
+-----------------------------------------------------------------------
+7.2 OPERATOR RELASIONAL (==, !=, <, >, <=, >=)
+-----------------------------------------------------------------------
+
+Operator relasional digunakan untuk MEMBANDINGKAN dua nilai.
+Hasilnya selalu BENAR (1) atau SALAH (0).
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Operator relasional seperti pertanyaan "Benar atau Salah?":   |
+| "Apakah umurmu 12 tahun?" -- bisa benar, bisa salah.         |
+| "Apakah tinggimu lebih dari 150 cm?" -- juga bisa benar atau |
+| salah. Komputer menjawab dengan angka: 1 = benar, 0 = salah. |
++---------------------------------------------------------------+
+
+    Operator  Arti                     Contoh     Hasil
+    --------  ----------------------   --------   -----
+    ==        Sama dengan              5 == 5     1 (benar)
+    !=        Tidak sama dengan        5 != 3     1 (benar)
+    <         Lebih kecil dari         3 < 5      1 (benar)
+    >         Lebih besar dari         5 > 3      1 (benar)
+    <=        Lebih kecil atau sama    5 <= 5     1 (benar)
+    >=        Lebih besar atau sama    5 >= 6     0 (salah)
+
+PERINGATAN PENTING:
+Jangan tertukar antara = dan == !
+- =  (satu) adalah operator ASSIGNMENT (memberi nilai)
+- == (dua) adalah operator PERBANDINGAN (membandingkan)
+
+    int a = 5;    /* a DIBERI nilai 5 */
+    a == 5;       /* DITANYAKAN: apakah a sama dengan 5? */
+
+
+-----------------------------------------------------------------------
+7.3 OPERATOR LOGIKA (&&, ||, !)
+-----------------------------------------------------------------------
+
+Operator logika digunakan untuk menggabungkan beberapa kondisi.
+
+    Operator  Nama      Contoh              Arti
+    --------  -------   -----------------   -------------------
+    &&        DAN       (a > 0 && b > 0)    a DAN b keduanya > 0?
+    ||        ATAU      (a > 0 || b > 0)    a ATAU b salah satu > 0?
+    !         BUKAN     !(a > 0)            a TIDAK > 0?
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| && (DAN): "Kamu boleh main JIKA PR selesai DAN nilai bagus." |
+| Kedua syarat harus dipenuhi.                                  |
+|                                                               |
+| || (ATAU): "Kamu boleh makan es krim coklat ATAU vanila."    |
+| Cukup salah satu syarat dipenuhi.                             |
+|                                                               |
+| ! (BUKAN): "Jika BUKAN hujan, kita main di luar."            |
+| Membalik kondisi: benar jadi salah, salah jadi benar.        |
++---------------------------------------------------------------+
+
+Tabel kebenaran:
+
+    A      B      A && B   A || B   !A
+    -----  -----  ------   ------   -----
+    salah  salah  salah    salah    benar
+    salah  benar  salah    benar    benar
+    benar  salah  salah    benar    salah
+    benar  benar  benar    benar    salah
+
+Contoh dalam kode:
+
+    /* Contoh operator logika */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int posisi = 5;
+        int max_posisi = 10;
+        int min_posisi = 0;
+
+        printf("Apakah posisi di dalam batas? %d\n",
+            posisi >= min_posisi && posisi < max_posisi);
+        printf("Apakah posisi di luar batas? %d\n",
+            posisi < min_posisi || posisi >= max_posisi);
+
+        return 0;
+    }
+
+Output:
+
+    Apakah posisi di dalam batas? 1
+    Apakah posisi di luar batas? 0
+
+
+-----------------------------------------------------------------------
+7.4 OPERATOR BITWISE (&, |, ^, ~, <<, >>)
+-----------------------------------------------------------------------
+
+Operator bitwise bekerja langsung pada bit-bit (0 dan 1) di dalam
+representasi bilangan. Ini adalah operator tingkat lanjut, tapi
+penting untuk dipahami karena sering dipakai dalam manipulasi
+karakter dan data tingkat rendah.
+
+    Operator  Nama           Contoh
+    --------  ------------   ----------
+    &         AND bitwise    a & b
+    |         OR bitwise     a | b
+    ^         XOR bitwise    a ^ b
+    ~         NOT bitwise    ~a
+    <<        Geser kiri     a << 2
+    >>        Geser kanan    a >> 2
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Bitwise seperti mengatur sakelar lampu di rumah. Setiap bit   |
+| adalah satu sakelar: 1 = nyala, 0 = mati.                    |
+| - & (AND) : dua sakelar harus nyala agar lampu nyala          |
+| - | (OR)  : salah satu sakelar nyala sudah cukup              |
+| - ^ (XOR) : lampu nyala jika kedua sakelar BERBEDA posisinya  |
+| - ~ (NOT) : membalik semua sakelar (nyala jadi mati,          |
+|             mati jadi nyala)                                  |
+| - <<      : menggeser sakelar ke kiri (kali 2)                |
+| - >>      : menggeser sakelar ke kanan (bagi 2)               |
++---------------------------------------------------------------+
+
+Contoh:
+
+    12 dalam biner = 00001100
+    10 dalam biner = 00001010
+
+    12 & 10 = 00001000 = 8   (AND: kedua bit harus 1)
+    12 | 10 = 00001110 = 14  (OR: salah satu bit 1 cukup)
+    12 ^ 10 = 00000110 = 6   (XOR: bit harus berbeda)
+
+    12 << 2 = 00110000 = 48  (geser kiri 2 = kali 4)
+    12 >> 2 = 00000011 = 3   (geser kanan 2 = bagi 4)
+
+Kegunaan bitwise di text editor:
+- Mengubah huruf kecil ke besar:  huruf & 0xDF  (reset bit 5)
+- Mengubah huruf besar ke kecil:  huruf | 0x20  (set bit 5)
+- Mengecek bit tertentu:         nilai & 0x01   (cek bit 0)
+
+
+-----------------------------------------------------------------------
+7.5 OPERATOR ASSIGNMENT (=, +=, -=, DLL)
+-----------------------------------------------------------------------
+
+Operator assignment digunakan untuk MEMBERI NILAI ke variabel.
+
+    Operator  Contoh      Sama dengan
+    --------  ----------  ------------
+    =         a = 5       a = 5
+    +=        a += 3      a = a + 3
+    -=        a -= 3      a = a - 3
+    *=        a *= 3      a = a * 3
+    /=        a /= 3      a = a / 3
+    %=        a %= 3      a = a % 3
+    &=        a &= 3      a = a & 3
+    |=        a |= 3      a = a | 3
+    ^=        a ^= 3      a = a ^ 3
+    <<=       a <<= 2     a = a << 2
+    >>=       a >>= 2     a = a >> 2
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Jika kamu punya celengan berisi Rp 5000, lalu kamu menabung  |
+| Rp 3000 lagi, itu seperti: celengan += 3000. Hasilnya        |
+| celengan sekarang berisi Rp 8000. Lebih singkat daripada     |
+| menulis: celengan = celengan + 3000                          |
++---------------------------------------------------------------+
+
+Contoh:
+
+    int posisi = 0;     /* posisi = 0 */
+    posisi += 1;        /* posisi = 1 */
+    posisi += 5;        /* posisi = 6 */
+    posisi -= 2;        /* posisi = 4 */
+    posisi *= 3;        /* posisi = 12 */
+    posisi /= 4;        /* posisi = 3 */
+    posisi %= 2;        /* posisi = 1 */
+
+
+-----------------------------------------------------------------------
+7.6 OPERATOR INCREMENT DAN DECREMENT (++, --)
+-----------------------------------------------------------------------
+
+Increment (++) menambah 1. Decrement (--) mengurangi 1.
+Ini adalah versi singkat dari += 1 dan -= 1.
+
+    Operator  Contoh   Sama dengan
+    --------  -------  -----------
+    ++        a++      a = a + 1
+    --        a--      a = a - 1
+
+Ada dua bentuk: PREFIX dan POSTFIX:
+
+    PREFIX:    ++a   (tambah dulu, baru pakai nilainya)
+    POSTFIX:   a++   (pakai nilainya dulu, baru tambah)
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| PREFIX (++a): Seperti bilang "saya tambah DULU, baru jawab".  |
+| Kamu naik tangga, lalu orang bertanya di posisi berapa.       |
+| Kamu naik dulu, baru jawab.                                   |
+|                                                               |
+| POSTFIX (a++): Seperti bilang "saya jawab DULU, baru tambah". |
+| Kamu di tangga, orang bertahu posisi. Kamu jawab dulu,        |
+| baru naik.                                                    |
++---------------------------------------------------------------+
+
+Contoh perbedaan:
+
+    int a = 5;
+    int b;
+
+    b = ++a;  /* a ditambah jadi 6, lalu b = 6 */
+    /* sekarang a = 6, b = 6 */
+
+    a = 5;    /* reset */
+    b = a++;  /* b = 5 dulu (nilai a sebelum ditambah), lalu a = 6 */
+    /* sekarang a = 6, b = 5 */
+
+Penggunaan di text editor:
+
+    posisi_kursor++;  /* geser kursor ke kanan */
+    posisi_kursor--;  /* geser kursor ke kiri */
+    nomor_baris++;    /* pindah ke baris berikutnya */
+    jumlah_karakter--;/* hapus karakter, kurangi jumlah */
+
+
+-----------------------------------------------------------------------
+7.7 OPERATOR KONDISIONAL/TERNARY (?:)
+-----------------------------------------------------------------------
+
+Operator ternary adalah satu-satunya operator di C yang membutuhkan
+TIGA operand. Bentuknya:
+
+    kondisi ? nilai_jika_benar : nilai_jika_salah
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| "Jika hujan, bawa payung; jika tidak, bawa topi."            |
+| Dalam C: cuaca == hujan ? payung : topi                      |
+|                                                               |
+| Jadi operator ?: itu seperti pertanyaan singkat:              |
+| "Apakah A? Jika ya, pilih B. Jika tidak, pilih C."           |
++---------------------------------------------------------------+
+
+Contoh:
+
+    int posisi = 5;
+    int max_posisi = 10;
+    char status;
+
+    /* Versi if-else (akan dipelajari di Bab 9) */
+    /* if (posisi < max_posisi) { */
+    /*     status = 'A'; */           /* A = aman */
+    /* } else { */
+    /*     status = 'P'; */           /* P = penuh */
+    /* } */
+
+    /* Versi ternary -- lebih singkat */
+    status = (posisi < max_posisi) ? 'A' : 'P';
+
+    printf("Status: %c\n", status);  /* Output: Status: A */
+
+Operator ternary berguna untuk memberi nilai berdasarkan kondisi
+dengan cara singkat. Tapi jangan terlalu sering menumpuknya,
+karena bisa membuat kode susah dibaca!
+
+
+-----------------------------------------------------------------------
+7.8 OPERATOR sizeof DAN COMMA
+-----------------------------------------------------------------------
+
+A) sizeof
+   Mengembalikan UKURAN (dalam byte) dari tipe data atau variabel.
+
+       printf("%d\n", sizeof(int));    /* output: 4 (biasanya) */
+       printf("%d\n", sizeof(char));   /* output: 1 (selalu) */
+       printf("%d\n", sizeof(double)); /* output: 8 (biasanya) */
+
+   sizeof sangat berguna untuk memastikan ukuran data di
+   komputer yang berbeda.
+
+B) Comma (,)
+   Memisahkan beberapa ekspresi yang dievaluasi dari kiri ke
+   kanan. Nilai hasilnya adalah nilai ekspresi paling kanan.
+
+       int a, b;
+       a = (b = 3, b + 2);  /* b = 3, lalu a = 5 */
+
+   Comma operator jarang dipakai sendiri, tapi sering muncul
+   di pernyataan for (akan dipelajari di Bab 9).
+
+
+-----------------------------------------------------------------------
+7.9 TABEL PRECEDENCE DAN ASOSIATIVITAS
+-----------------------------------------------------------------------
+
+Jika satu perintah mengandung beberapa operator, mana yang
+dikerjakan duluan? Aturannya disebut PRECEDENCE (prioritas).
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Di kelas, kalau bel berbunyi, murid tidak langsung pulang.   |
+| Ada urutannya: kumpulkan buku dulu, berdoa, baru pulang.     |
+| Begitu juga operator -- ada yang harus dikerjakan duluan.    |
+|                                                               |
+| Seperti matematika: 2 + 3 * 4 = 14 (bukan 20), karena       |
+| perkalian dikerjakan duluan daripada penjumlahan.             |
++---------------------------------------------------------------+
+
+Tabel precedence (dari prioritas TERTINGGI ke TERENDAH):
+
+    Prioritas  Operator                        Asosiativitas
+    ---------  -----------------------------   -------------
+    1 (tinggi) () [] -> .                       kiri ke kanan
+    2          ! ~ ++ -- + - * (type) sizeof    kanan ke kiri
+    3          * / %                            kiri ke kanan
+    4          + -                              kiri ke kanan
+    5          << >>                            kiri ke kanan
+    6          < <= > >=                        kiri ke kanan
+    7          == !=                            kiri ke kanan
+    8          &                                kiri ke kanan
+    9          ^                                kiri ke kanan
+    10         |                                kiri ke kanan
+    11         &&                               kiri ke kanan
+    12         ||                               kiri ke kanan
+    13         ?:                               kanan ke kiri
+    14         = += -= *= /= %= dll             kanan ke kiri
+    15 (rendah), (comma)                         kiri ke kanan
+
+Jika ragu, GUNAKAN KURUNG! Kurung membuat kode lebih jelas
+dan menghindari kesalahan:
+
+    /* Ragu: apakah ini benar? */
+    hasil = a + b * c && d || e;
+
+    /* Lebih jelas dengan kurung: */
+    hasil = (a + (b * c)) && d || e;
+
+
+-----------------------------------------------------------------------
+7.10 TYPE CASTING
+-----------------------------------------------------------------------
+
+Type casting adalah mengubah tipe data sementara untuk satu
+operasi. Caranya dengan menulis tipe data tujuan di dalam
+kurung sebelum nilai.
+
+    (tipe_data) nilai
+
+Contoh:
+
+    int a = 7;
+    int b = 2;
+    float hasil;
+
+    /* Tanpa casting: pembagian bulat */
+    hasil = a / b;          /* hasil = 3.0 */
+
+    /* Dengan casting: pembagian desimal */
+    hasil = (float)a / b;   /* hasil = 3.5 */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Type casting seperti mengenakan kostum. Kamu tetap kamu,      |
+| tapi untuk sementara "tampil" sebagai karakter lain.          |
+| Bilangan 7 bertipe int, tapi dengan casting (float)7, dia    |
+| untuk sementara "tampil" sebagai 7.0 bertipe float.          |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+7.11 PROYEK TEXT EDITOR: OPERATOR UNTUK EDITOR
+-----------------------------------------------------------------------
+
+Sekarang kita akan menggunakan operator untuk menghitung dan
+memanipulasi data editor. Berikut contoh-contoh penggunaan
+operator di dalam text editor:
+
+A) Menghitung posisi kursor
+   posisi_kursor + 1       (karena posisi dimulai dari 0)
+
+B) Mengecek batas buffer
+   posisi_kursor < MAX_KARAKTER - 1   (apakah masih ada ruang?)
+
+C) Increment/decrement kursor
+   posisi_kursor++       (geser kursor ke kanan)
+   posisi_kursor--       (geser kursor ke kiri)
+
+D) Operator modulus untuk baris baru
+   posisi_kursor % PANJANG_BARIS   (kolom dalam baris)
+   posisi_kursor / PANJANG_BARIS   (nomor baris)
+
+E) Operator relasional untuk pengecekan
+   jumlah_karakter == 0             (apakah buffer kosong?)
+   posisi_kursor >= MAX_KARAKTER-1  (apakah buffer penuh?)
+   mode_edit != 'q'                 (apakah bukan mode keluar?)
+
+F) Operator logika untuk kondisi gabungan
+   posisi_kursor > 0 && posisi_kursor < MAX_KARAKTER
+
+Berikut kode lengkap editor versi 0.3:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 7                 */
+    /*  Program: Editor Versi 0.3                  */
+    /*  Fitur: Operator untuk menghitung posisi    */
+    /*=============================================*/
+
+    #include <stdio.h>
+
+    #define MAX_KARAKTER 1000
+    #define PANJANG_BARIS 80
+
+    int main(void)
+    {
+        char buffer[MAX_KARAKTER];
+        int posisi_kursor = 0;
+        int jumlah_karakter = 0;
+        int nomor_baris = 1;
+        int kolom_kursor = 1;
+        int sisa_kapasitas = 0;
+        int persen_terpakai = 0;
+
+        /* Simulasi: user sudah mengetik 45 karakter */
+        jumlah_karakter = 45;
+        posisi_kursor = 45;
+
+        /* Hitung posisi menggunakan operator */
+        nomor_baris = posisi_kursor / PANJANG_BARIS + 1;
+        kolom_kursor = posisi_kursor % PANJANG_BARIS + 1;
+
+        /* Hitung kapasitas menggunakan operator */
+        sisa_kapasitas = MAX_KARAKTER - jumlah_karakter;
+        persen_terpakai = jumlah_karakter * 100 / MAX_KARAKTER;
+
+        /* Tampilkan info editor */
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi 0.3                  \n");
+        printf("=============================\n");
+        printf("\n");
+        printf("--- Status Kursor ---\n");
+        printf("  Posisi kursor  : %d\n", posisi_kursor);
+        printf("  Nomor baris    : %d\n", nomor_baris);
+        printf("  Kolom kursor   : %d\n", kolom_kursor);
+        printf("\n");
+        printf("--- Status Buffer ---\n");
+        printf("  Karakter terpakai : %d\n", jumlah_karakter);
+        printf("  Sisa kapasitas   : %d\n", sisa_kapasitas);
+        printf("  Terpakai         : %d%%\n", persen_terpakai);
+        printf("\n");
+        printf("--- Pengecekan Operator ---\n");
+
+        /* Operator relasional */
+        printf("  Buffer penuh?        : %d\n",
+            posisi_kursor >= MAX_KARAKTER - 1);
+        printf("  Buffer kosong?       : %d\n",
+            jumlah_karakter == 0);
+        printf("  Masih ada ruang?     : %d\n",
+            posisi_kursor < MAX_KARAKTER - 1);
+
+        /* Operator logika */
+        printf("  Kursor di tengah?    : %d\n",
+            posisi_kursor > 0 && posisi_kursor < jumlah_karakter);
+
+        /* Operator ternary */
+        printf("  Status buffer        : %s\n",
+            jumlah_karakter == 0 ? "Kosong" :
+            (persen_terpakai < 50 ? "Tersedia" : "Hampir penuh"));
+
+        printf("\n");
+        printf("--- Simulasi Navigasi Kursor ---\n");
+
+        /* Simulasi increment/decrement */
+        printf("  Kursor di posisi    : %d\n", posisi_kursor);
+        posisi_kursor++;
+        printf("  Setelah maju 1      : %d\n", posisi_kursor);
+        posisi_kursor += 5;
+        printf("  Setelah maju 5      : %d\n", posisi_kursor);
+        posisi_kursor--;
+        printf("  Setelah mundur 1    : %d\n", posisi_kursor);
+        posisi_kursor -= 3;
+        printf("  Setelah mundur 3    : %d\n", posisi_kursor);
+
+        printf("\n");
+        printf("--- Perhitungan Baris/Kolom ---\n");
+        printf("  Posisi 85 -> Baris %d, Kolom %d\n",
+            85 / PANJANG_BARIS + 1,
+            85 % PANJANG_BARIS + 1);
+        printf("  Posisi 0  -> Baris %d, Kolom %d\n",
+            0 / PANJANG_BARIS + 1,
+            0 % PANJANG_BARIS + 1);
+        printf("  Posisi 79 -> Baris %d, Kolom %d\n",
+            79 / PANJANG_BARIS + 1,
+            79 % PANJANG_BARIS + 1);
+        printf("  Posisi 80 -> Baris %d, Kolom %d\n",
+            80 / PANJANG_BARIS + 1,
+            80 % PANJANG_BARIS + 1);
+
+        return 0;
+    }
+
+Simpan dengan nama "editor03.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor03 editor03.c
+    ./editor03
+
+Output:
+
+    =============================
+      PENYUNTING TEKS SEDERHANA
+      Versi 0.3
+    =============================
+
+    --- Status Kursor ---
+      Posisi kursor  : 45
+      Nomor baris    : 1
+      Kolom kursor   : 46
+
+    --- Status Buffer ---
+      Karakter terpakai : 45
+      Sisa kapasitas   : 955
+      Terpakai         : 4%
+
+    --- Pengecekan Operator ---
+      Buffer penuh?        : 0
+      Buffer kosong?       : 0
+      Masih ada ruang?     : 1
+      Kursor di tengah?    : 0
+      Status buffer        : Tersedia
+
+    --- Simulasi Navigasi Kursor ---
+      Kursor di posisi    : 45
+      Setelah maju 1      : 46
+      Setelah maju 5      : 51
+      Setelah mundur 1    : 50
+      Setelah mundur 3    : 47
+
+    --- Perhitungan Baris/Kolom ---
+      Posisi 85 -> Baris 2, Kolom 6
+      Posisi 0  -> Baris 1, Kolom 1
+      Posisi 79 -> Baris 1, Kolom 80
+      Posisi 80 -> Baris 2, Kolom 1
+
+Perhatikan bagaimana operator membantu kita:
+- / dan % menghitung baris dan kolom dari posisi kursor
+- ++ dan -- mensimulasikan navigasi kursor
+- <, >, == mengecek kondisi buffer
+- && menggabungkan kondisi
+- ?: memilih status berdasarkan persentase
+
+Editor kita semakin pintar! Tapi dia masih belum bisa menerima
+input dari keyboard. Itu akan kita pelajari di Bab 8!
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 7
+-----------------------------------------------------------------------
+
+1. Hitung hasil operasi berikut:
+   a) 15 % 4       b) 20 / 7         c) 17 / 5 * 5
+   d) 10 + 3 * 2   e) (10 + 3) * 2   f) 5 + 8 % 3
+
+2. Apa perbedaan antara a++ dan ++a? Berikan contoh dengan
+   angka!
+
+3. Apa hasil dari ekspresi berikut?
+   a) (5 > 3) && (2 < 1)
+   b) (5 > 3) || (2 < 1)
+   c) !(5 > 3)
+   d) (10 == 10) && (7 != 8)
+
+4. Konversi kode berikut menggunakan operator ternary:
+   if (posisi < max) {
+       status = 'A';
+   } else {
+       status = 'P';
+   }
+
+5. Tulis program yang meminta dua bilangan bulat (gunakan nilai
+   tetap dulu, karena input belum dipelajari) lalu menampilkan:
+   hasil penjumlahan, pengurangan, perkalian, pembagian bulat,
+   dan sisa pembagian.
+
+6. Jika PANJANG_BARIS = 80 dan posisi_kursor = 165, berapa
+   nomor baris dan kolom kursor? Tunjukkan perhitungannya!
+
+7. Apa perbedaan antara operator & (bitwise AND) dan operator
+   && (logika AND)?
+
+8. Tulis ekspresi C yang menghasilkan 1 jika posisi_kursor
+   berada di akhir baris (kolom ke-80), dan 0 jika tidak.
+   Gunakan operator modulus.
+
+9. Dalam ANSI C89, mengapa kita harus berhati-hati dengan
+   pembagian bilangan bulat? Berikan contoh masalah yang bisa
+   terjadi dan cara mengatasinya dengan type casting.
+
+10. Modifikasi program editor03.c:
+    - Tambahkan variabel int baris_yang_tersedia = MAX_KARAKTER
+      / PANJANG_BARIS
+    - Hitung berapa persen baris yang sudah terpakai
+    - Tampilkan pesan "PERINGATAN: Buffer hampir penuh!" jika
+      persentase terpakai lebih dari 90% (gunakan operator
+      ternary untuk memilih pesan)
+
+
+=======================================================================
+              AKHIR BAB 7 - SAMPAI JUMPA DI BAB 8!
+=======================================================================

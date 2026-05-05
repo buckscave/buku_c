@@ -1,0 +1,1187 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 14
+              ALOKASI MEMORI DINAMIS
+
+=======================================================================
+
+Di bab-bab sebelumnya, semua array dan buffer kita memiliki
+ukuran TETAP yang ditentukan saat kompilasi. Editor kita
+dibatasi MAX_BARIS=100 dan MAX_PANJANG=256. Apa terjadi jika
+user ingin menulis lebih dari 100 baris? Atau menulis baris
+yang sangat panjang? Program kita TIDAK BISA menanganinya!
+
+Di bab ini, kamu akan belajar cara meminta memori dari komputer
+SECARA DINAMIS -- artinya saat program SUDAH BERJALAN, bukan
+saat kompilasi. Ini membuka kemungkinan SANGAT BESAR!
+
+Di bab ini, kamu akan:
+- Memahami perbedaan memori stack dan heap
+- Menggunakan malloc(), calloc(), realloc(), dan free()
+- Mencegah memory leak
+- Membuat editor dengan buffer yang BISA MEMBESAR!
+
+
+-----------------------------------------------------------------------
+14.1 MENGAPA PERLU ALOKASI MEMORI DINAMIS?
+-----------------------------------------------------------------------
+
+Perhatikan masalah ini:
+
+    /* Cara lama: ukuran tetap */
+    char teks[256];    /* selalu 256 byte, mau dipakai atau tidak */
+    int data[1000];    /* selalu 4000 byte, bahkan kalau cuma butuh 10 */
+
+Masalah ukuran tetap:
+- Terlalu kecil: program crash jika data melebihi batas
+- Terlalu besar: memori terbuang sia-sia
+- Tidak fleksibel: tidak bisa menyesuaikan dengan kebutuhan
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Ukuran tetap seperti TAS RANSEL yang ukurannya sudah ditentukan|
+| dari pabrik. Tas bisa terlalu kecil (barang tidak muat) atau   |
+| terlalu besar (banyak ruang kosong).                           |
+|                                                               |
+| Alokasi dinamis seperti TAS AJAIB yang BISA MEMBESAR sesuai   |
+| kebutuhan. Kalau barangmu bertambah, tasnya membesar sendiri.  |
+| Kalau barangmu berkurang, tasnya mengecil. Praktis, kan?       |
+|                                                               |
+| Dengan alokasi dinamis, program meminta memori SECUKUPNYA     |
+| dari komputer, dan bisa meminta lebih jika dibutuhkan.         |
++---------------------------------------------------------------+
+
+Dengan alokasi dinamis, kita bisa:
+- Meminta memori sesuai kebutuhan saat program berjalan
+- Memperbesar memori jika data bertambah
+- Membebaskan memori jika sudah tidak dibutuhkan
+- Membuat program yang bisa menangani data dalam jumlah
+  TAK TERBATAS (sebatas memori komputer tentunya)!
+
+
+-----------------------------------------------------------------------
+14.2 MEMORI STACK VS MEMORI HEAP
+-----------------------------------------------------------------------
+
+Komputer membagi memori menjadi dua area utama:
+
+A) STACK (Tumpukan)
+   - Untuk variabel lokal dan parameter fungsi
+   - Ukuran TETAP dan terbatas (biasanya 1-8 MB)
+   - Otomatis dialokasikan saat fungsi dipanggil
+   - Otomatis dibebaskan saat fungsi selesai
+   - CEPAT tapi KECIL
+
+B) HEAP (Timbunan)
+   - Untuk memori yang dialokasikan secara dinamis
+   - Ukuran BESAR (terbatas RAM komputer)
+   - Dialokasikan manual dengan malloc/calloc
+   - Harus dibebaskan MANUAL dengan free()
+   - LEBIH LAMBAT tapi BESAR
+
+Diagram:
+
+    Memori Komputer
+    +-------------------+
+    |                   |
+    |   HEAP (besar)    |  <-- malloc(), calloc(), realloc()
+    |   Bebas digunakan |      Harus free() setelah selesai
+    |                   |
+    |   ............... |
+    |                   |
+    |   STACK (kecil)   |  <-- Variabel lokal, parameter
+    |   Otomatis        |      Otomatis dibebaskan
+    +-------------------+
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| STACK itu seperti MEJA KERJA kecil di kamarmu. Meja itu      |
+| otomatis tersedia, tapi luasnya terbatas. Kalau meja penuh,   |
+| kamu tidak bisa meletakkan barang lagi. Tapi barang di meja   |
+| otomatis rapi saat kamu selesai bekerja.                       |
+|                                                               |
+| HEAP itu seperti GUDANG BESAR di belakang rumah. Gudang itu   |
+| sangat luas, tapi kamu harus AMBIL sendiri kardus kosong      |
+| (malloc), dan harus KEMBALIKAN kardus itu setelah selesai     |
+| (free). Kalau kamu lupa mengembalikan, gudang akan penuh      |
+| sampah (memory leak)!                                          |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+14.3 malloc() -- MENGALOKASIKAN MEMORI
+-----------------------------------------------------------------------
+
+malloc() singkatan dari "memory allocation". Fungsi ini
+meminta sejumlah byte dari heap.
+
+Sintaks:
+
+    void *malloc(size_t ukuran);
+
+    ukuran : jumlah byte yang diminta
+    return : pointer ke memori yang dialokasikan, atau NULL
+             jika gagal
+
+Cara pakai:
+
+    int *p;
+    p = (int *)malloc(sizeof(int));    /* alokasi 1 int */
+
+    if (p == NULL)
+    {
+        printf("Gagal mengalokasikan memori!\n");
+        return 1;    /* keluar dengan error */
+    }
+
+    *p = 42;    /* gunakan memori */
+    printf("Nilai: %d\n", *p);
+    free(p);    /* bebaskan memori */
+
+PENTING:
+1. Selalu CEK apakah malloc mengembalikan NULL (gagal)!
+2. Gunakan sizeof() untuk menghitung ukuran tipe data
+3. Gunakan (int *) untuk typecast (meskipun di C opsional,
+   ini praktik yang baik)
+4. Selalu free() setelah selesai!
+
+Alokasi array dinamis:
+
+    int *arr;
+    int n = 10;
+    int i;
+
+    arr = (int *)malloc(n * sizeof(int));
+    if (arr == NULL)
+    {
+        printf("Gagal!\n");
+        return 1;
+    }
+
+    for (i = 0; i < n; i++)
+    {
+        arr[i] = i * 2;    /* gunakan seperti array biasa */
+    }
+
+    free(arr);    /* bebaskan */
+
+Perhatikan: arr[i] bisa digunakan pada memori malloc!
+Karena malloc mengembalikan pointer, dan pointer bisa
+diakses seperti array (ingat Bab 12).
+
+
+-----------------------------------------------------------------------
+14.4 calloc() -- MENGALOKASIKAN DAN MENGOSONGKAN MEMORI
+-----------------------------------------------------------------------
+
+calloc() seperti malloc, tapi dengan dua perbedaan:
+1. Menerima jumlah elemen DAN ukuran per elemen
+2. Semua byte diinisialisasi ke NOL
+
+Sintaks:
+
+    void *calloc(size_t jumlah, size_t ukuran_per_elemen);
+
+Perbandingan:
+
+    malloc:                             calloc:
+    int *p = (int *)malloc(            int *p = (int *)calloc(
+        10 * sizeof(int));                 10, sizeof(int));
+
+    malloc: isi awal = SAMPAH           calloc: isi awal = NOL
+
+    malloc lebih cepat, tapi kita harus
+    menginisialisasi sendiri.           calloc lebih lambat, tapi
+                                        semua elemen sudah 0.
+
+Kapan pakai calloc?
+- Saat kita ingin semua elemen bernilai nol di awal
+- Saat kita mengalokasikan array dan ingin memastikan
+  tidak ada "sampah" di memori
+
+Contoh:
+
+    /* Contoh calloc */
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    int main(void)
+    {
+        int *arr;
+        int n = 5;
+        int i;
+
+        arr = (int *)calloc(n, sizeof(int));
+        if (arr == NULL)
+        {
+            printf("Gagal mengalokasikan memori!\n");
+            return 1;
+        }
+
+        /* Semua elemen sudah 0, tidak perlu inisialisasi */
+        printf("Isi awal (semua nol):\n");
+        for (i = 0; i < n; i++)
+        {
+            printf("arr[%d] = %d\n", i, arr[i]);
+        }
+
+        free(arr);
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+14.5 realloc() -- MENGUBAH UKURAN MEMORI
+-----------------------------------------------------------------------
+
+realloc() mengubah ukuran memori yang sudah dialokasikan.
+Ini seperti pindah ke rumah yang lebih besar (atau lebih kecil).
+
+Sintaks:
+
+    void *realloc(void *ptr, size_t ukuran_baru);
+
+    ptr         : pointer ke memori yang sudah dialokasikan
+    ukuran_baru : ukuran baru yang diinginkan
+    return      : pointer ke memori baru (mungkin berbeda!)
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| realloc() seperti PINDAH RUMAH. Kalau rumahmu sekarang terlalu|
+| kecil, kamu pindah ke rumah yang lebih besar. Barang-barangmu |
+| otomatis dipindahkan ke rumah baru. Tapi alamat rumahmu bisa  |
+| berubah!                                                      |
+|                                                               |
+| Kalau rumahmu terlalu besar, kamu bisa pindah ke yang lebih   |
+| kecil untuk menghemat.                                        |
+|                                                               |
+| PENTING: simpan hasil realloc ke variabel sementara dulu,     |
+| karena bisa gagal (return NULL) dan kamu kehilangan pointer   |
+| lama kalau langsung ditimpa!                                  |
++---------------------------------------------------------------+
+
+Contoh:
+
+    /* Contoh realloc */
+    #include <stdio.h>
+    #include <stdlib.h>
+
+    int main(void)
+    {
+        int *arr;
+        int *temp;
+        int i;
+
+        /* Alokasi awal: 5 elemen */
+        arr = (int *)malloc(5 * sizeof(int));
+        if (arr == NULL)
+        {
+            printf("Gagal!\n");
+            return 1;
+        }
+
+        for (i = 0; i < 5; i++)
+        {
+            arr[i] = i + 1;
+        }
+
+        printf("Awal (5 elemen): ");
+        for (i = 0; i < 5; i++)
+        {
+            printf("%d ", arr[i]);
+        }
+        printf("\n");
+
+        /* Perbesar menjadi 10 elemen */
+        temp = (int *)realloc(arr, 10 * sizeof(int));
+        if (temp == NULL)
+        {
+            printf("Gagal memperbesar!\n");
+            free(arr);
+            return 1;
+        }
+        arr = temp;    /* gunakan pointer baru */
+
+        /* Elemen 0-4 masih ada, elemen 5-9 belum diinisialisasi */
+        for (i = 5; i < 10; i++)
+        {
+            arr[i] = (i + 1) * 10;
+        }
+
+        printf("Setelah realloc (10 elemen): ");
+        for (i = 0; i < 10; i++)
+        {
+            printf("%d ", arr[i]);
+        }
+        printf("\n");
+
+        free(arr);
+        return 0;
+    }
+
+PERINGATAN: Selalu simpan hasil realloc ke variabel SEMENTARA!
+
+    /* SALAH -- berbahaya! */
+    arr = (int *)realloc(arr, ukuran_baru);
+    /* Kalau gagal, arr = NULL dan pointer lama HILANG! */
+
+    /* BENAR -- aman */
+    temp = (int *)realloc(arr, ukuran_baru);
+    if (temp != NULL)
+    {
+        arr = temp;    /* hanya update jika berhasil */
+    }
+
+
+-----------------------------------------------------------------------
+14.6 free() -- MEMBEBASKAN MEMORI
+-----------------------------------------------------------------------
+
+Setiap byte yang diminta dengan malloc/calloc/realloc HARUS
+dikembalikan ke komputer dengan free(). Jika tidak, memori
+itu "hilang" sampai program selesai.
+
+Sintaks:
+
+    free(ptr);
+
+Aturan penting:
+1. Hanya free() memori yang dialokasikan dengan malloc/calloc/realloc
+2. Jangan free() dua kali (double free -- sangat berbahaya!)
+3. Setelah free(), setel pointer ke NULL
+4. Jangan akses memori yang sudah di-free (dangling pointer)
+
+    int *p = (int *)malloc(sizeof(int));
+    *p = 42;
+
+    free(p);      /* bebaskan memori */
+    p = NULL;     /* cegah dangling pointer */
+
+    /* JANGAN lakukan ini: */
+    /* *p = 10;    -- dangling pointer! */
+    /* free(p);    -- double free!     */
+
+
+-----------------------------------------------------------------------
+14.7 MEMORY LEAK DAN CARA MENCEGAHNYA
+-----------------------------------------------------------------------
+
+Memory leak (kebocoran memori) terjadi saat kita meminta
+memori dengan malloc tapi LUPA mengembalikannya dengan free.
+Memori itu tetap "dipinjam" dan tidak bisa dipakai lagi.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Memory leak seperti KERAN AIR yang tidak ditutup. Air terus    |
+| mengalir meskipun tidak digunakan. Lambat laun, bak air       |
+| (memori komputer) akan habis dan rumah kebanjiran (program    |
+| crash karena kehabisan memori)!                               |
+|                                                               |
+| Cara mencegah: selalu TUTUP KERAN (free()) setelah selesai    |
+| menggunakan memori!                                           |
++---------------------------------------------------------------+
+
+Contoh memory leak:
+
+    void contohLeak(void)
+    {
+        int *p = (int *)malloc(sizeof(int));
+        *p = 42;
+        /* LUPA free(p)! Memori bocor! */
+    }    /* p hilang, tapi memori masih dipinjam */
+
+Contoh memory leak yang lebih berbahaya (di dalam loop):
+
+    int main(void)
+    {
+        int *p;
+        int i;
+
+        for (i = 0; i < 1000000; i++)
+        {
+            p = (int *)malloc(sizeof(int));
+            /* free(p) tidak dipanggil! */
+            /* Setiap iterasi "bocor" 4 byte */
+            /* Total: 4.000.000 byte bocor! */
+        }
+
+        return 0;
+    }
+
+Tips mencegah memory leak:
+1. Setiap malloc harus punya pasangan free
+2. Free segera setelah tidak dibutuhkan
+3. Setel pointer ke NULL setelah free
+4. Gunakan fungsi pembersih (cleanup) sebelum keluar program
+5. Perhatikan especially di loop dan fungsi yang sering dipanggil
+
+
+-----------------------------------------------------------------------
+14.8 ALOKASI DINAMIS UNTUK ARRAY DAN STRING
+-----------------------------------------------------------------------
+
+Salah satu penggunaan paling umum alokasi dinamis adalah
+membuat array dan string yang ukurannya ditentukan saat
+program berjalan.
+
+A) Array dinamis 2D
+
+    int **matriks;
+    int baris = 3;
+    int kolom = 4;
+    int i, j;
+
+    /* Alokasi array of pointer (baris) */
+    matriks = (int **)malloc(baris * sizeof(int *));
+    if (matriks == NULL) return 1;
+
+    /* Alokasi setiap baris (kolom) */
+    for (i = 0; i < baris; i++)
+    {
+        matriks[i] = (int *)malloc(kolom * sizeof(int));
+        if (matriks[i] == NULL) return 1;
+    }
+
+    /* Gunakan seperti array 2D biasa */
+    for (i = 0; i < baris; i++)
+    {
+        for (j = 0; j < kolom; j++)
+        {
+            matriks[i][j] = i * kolom + j;
+        }
+    }
+
+    /* Bebaskan: kolom dulu, lalu baris */
+    for (i = 0; i < baris; i++)
+    {
+        free(matriks[i]);
+    }
+    free(matriks);
+
+B) String dinamis
+
+    char *salinString(const char *sumber)
+    {
+        char *salinan;
+        int panjang;
+
+        panjang = (int)strlen(sumber) + 1;    /* +1 untuk '\0' */
+        salinan = (char *)malloc(panjang * sizeof(char));
+        if (salinan == NULL) return NULL;
+
+        strcpy(salinan, sumber);
+        return salinan;
+    }
+
+    /* Pemakaian */
+    char *nama = salinString("Budi Santoso");
+    if (nama != NULL)
+    {
+        printf("Nama: %s\n", nama);
+        free(nama);
+        nama = NULL;
+    }
+
+CATATAN: Jangan lupa +1 untuk karakter '\0' saat mengalokasikan
+string! Ini kesalahan yang sangat umum.
+
+
+-----------------------------------------------------------------------
+14.9 PROYEK TEXT EDITOR: BUFFER DINAMIS
+-----------------------------------------------------------------------
+
+Ini adalah transformasi TERBESAR sejauh ini! Editor kita akan
+menggunakan alokasi dinamis sehingga:
+
+- Panjang baris TIDAK TERBATAS (bisa membesar sesuai kebutuhan)
+- Jumlah baris TIDAK TERBATAS (bisa ditambah terus)
+- Memori digunakan secara EFISIENEN (tidak ada yang terbuang)
+
+Perubahan utama:
+1. struct Baris: teks menggunakan char * (malloc) bukan array tetap
+2. buatBaris(): mengalokasikan baris baru dengan malloc
+3. hapusBaris(): membebaskan memori baris dengan free
+4. tambahBaris(): menambah baris dengan realloc jika perlu
+5. bebaskanEditor(): membebaskan SEMUA memori sebelum keluar
+
+Berikut kode lengkap Editor versi 0.10:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 14                */
+    /*  Program: Editor Versi 0.10                 */
+    /*  Fitur: Buffer dinamis                      */
+    /*    - char *teks (malloc, bukan array tetap) */
+    /*    - Jumlah baris tak terbatas (realloc)    */
+    /*    - Panjang baris bisa membesar            */
+    /*    - Fungsi pembersih memori                */
+    /*=============================================*/
+
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    #define UKURAN_AWAL 64      /* ukuran awal alokasi teks */
+    #define BARIS_AWAL 16       /* jumlah baris awal */
+    #define NAMA_FILE_MAX 256
+    #define VERSI "0.10"
+
+    /* Enum untuk mode editor */
+    enum Mode
+    {
+        MODE_EDIT,
+        MODE_MENU,
+        MODE_PERINTAH
+    };
+
+    /* Struct untuk satu baris teks (DINAMIS!) */
+    struct Baris
+    {
+        char *teks;       /* pointer ke memori dinamis */
+        int panjang;      /* panjang teks saat ini */
+        int kapasitas;    /* ukuran memori yang dialokasikan */
+    };
+
+    /* Struct untuk seluruh state editor (DINAMIS!) */
+    struct EditorState
+    {
+        struct Baris *baris;    /* array dinamis baris */
+        int jumlah_baris;       /* jumlah baris terpakai */
+        int kapasitas_baris;    /* kapasitas array baris */
+        int baris_kursor;
+        int kolom_kursor;
+        char nama_file[NAMA_FILE_MAX];
+        int tersimpan;
+        enum Mode mode;
+    };
+
+    /* ----- Buat baris baru ----- */
+    struct Baris buatBaris(const char *teks_awal)
+    {
+        struct Baris b;
+        int len;
+
+        len = (int)strlen(teks_awal);
+        b.kapasitas = UKURAN_AWAL;
+        while (b.kapasitas <= len)
+        {
+            b.kapasitas *= 2;    /* gandakan sampai cukup */
+        }
+
+        b.teks = (char *)malloc(b.kapasitas * sizeof(char));
+        if (b.teks == NULL)
+        {
+            printf("FATAL: Gagal mengalokasikan memori!\n");
+            exit(1);
+        }
+
+        strcpy(b.teks, teks_awal);
+        b.panjang = len;
+
+        return b;
+    }
+
+    /* ----- Buat baris kosong ----- */
+    struct Baris buatBarisKosong(void)
+    {
+        return buatBaris("");
+    }
+
+    /* ----- Perbesar kapasitas teks baris jika perlu ----- */
+    void perbesarBaris(struct Baris *b, int ukuran_butuh)
+    {
+        char *temp;
+
+        if (ukuran_butuh <= b->kapasitas)
+        {
+            return;    /* sudah cukup */
+        }
+
+        while (b->kapasitas <= ukuran_butuh)
+        {
+            b->kapasitas *= 2;
+        }
+
+        temp = (char *)realloc(b->teks,
+            b->kapasitas * sizeof(char));
+        if (temp == NULL)
+        {
+            printf("FATAL: Gagal memperbesar baris!\n");
+            exit(1);
+        }
+        b->teks = temp;
+    }
+
+    /* ----- Hapus (bebasakan) satu baris ----- */
+    void hapusBaris(struct Baris *b)
+    {
+        if (b->teks != NULL)
+        {
+            free(b->teks);
+            b->teks = NULL;
+        }
+        b->panjang = 0;
+        b->kapasitas = 0;
+    }
+
+    /* ----- Inisialisasi editor ----- */
+    void initEditor(struct EditorState *editor)
+    {
+        int i;
+
+        editor->kapasitas_baris = BARIS_AWAL;
+        editor->baris = (struct Baris *)malloc(
+            editor->kapasitas_baris * sizeof(struct Baris));
+        if (editor->baris == NULL)
+        {
+            printf("FATAL: Gagal mengalokasikan editor!\n");
+            exit(1);
+        }
+
+        /* Buat baris pertama (kosong) */
+        editor->baris[0] = buatBarisKosong();
+
+        for (i = 1; i < editor->kapasitas_baris; i++)
+        {
+            editor->baris[i].teks = NULL;
+            editor->baris[i].panjang = 0;
+            editor->baris[i].kapasitas = 0;
+        }
+
+        editor->jumlah_baris = 1;
+        editor->baris_kursor = 0;
+        editor->kolom_kursor = 0;
+        strcpy(editor->nama_file, "tanpa_nama.txt");
+        editor->tersimpan = 0;
+        editor->mode = MODE_MENU;
+    }
+
+    /* ----- Bebaskan semua memori editor ----- */
+    void bebaskanEditor(struct EditorState *editor)
+    {
+        int i;
+
+        if (editor->baris != NULL)
+        {
+            for (i = 0; i < editor->jumlah_baris; i++)
+            {
+                hapusBaris(&(editor->baris[i]));
+            }
+            free(editor->baris);
+            editor->baris = NULL;
+        }
+        editor->jumlah_baris = 0;
+        editor->kapasitas_baris = 0;
+    }
+
+    /* ----- Tambah baris baru di akhir ----- */
+    void tambahBaris(struct EditorState *editor, const char *teks)
+    {
+        struct Baris *temp;
+
+        /* Cek apakah perlu memperbesar array baris */
+        if (editor->jumlah_baris >= editor->kapasitas_baris)
+        {
+            editor->kapasitas_baris *= 2;
+            temp = (struct Baris *)realloc(editor->baris,
+                editor->kapasitas_baris * sizeof(struct Baris));
+            if (temp == NULL)
+            {
+                printf("FATAL: Gagal memperbesar editor!\n");
+                exit(1);
+            }
+            editor->baris = temp;
+        }
+
+        editor->baris[editor->jumlah_baris] = buatBaris(teks);
+        editor->jumlah_baris++;
+    }
+
+    /* ----- Tampilkan buffer ----- */
+    void tampilBuffer(struct EditorState *editor)
+    {
+        int i;
+
+        printf("\n=== ISI BUFFER ===\n");
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            printf("%3d | %s\n", i + 1, editor->baris[i].teks);
+        }
+        printf("=== %d baris ===\n", editor->jumlah_baris);
+    }
+
+    /* ----- Tampilkan status bar ----- */
+    void tampilStatus(struct EditorState *editor)
+    {
+        int total_memori;
+        int i;
+
+        total_memori = 0;
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            total_memori += editor->baris[i].kapasitas;
+        }
+
+        printf("\n");
+        printf("+--------------------------------------------------+\n");
+        printf("| File: %-20s Baris: %3d (kap: %3d) |\n",
+            editor->nama_file,
+            editor->jumlah_baris,
+            editor->kapasitas_baris);
+        printf("| Kursor: Baris %d, Kolom %d  |  Memori: %d byte |\n",
+            editor->baris_kursor + 1,
+            editor->kolom_kursor + 1,
+            total_memori);
+        printf("| Mode: %s  |  %s                 |\n",
+            editor->mode == MODE_EDIT ? "EDIT " :
+            editor->mode == MODE_MENU ? "MENU " : "PERINTAH",
+            editor->tersimpan ? "Tersimpan" : "Belum Simpan");
+        printf("+--------------------------------------------------+\n");
+    }
+
+    /* ----- Tambahkan teks ke baris saat ini ----- */
+    void tambahTeks(struct EditorState *editor, const char *teks)
+    {
+        int idx;
+        int len;
+        int pos;
+        int i;
+
+        idx = editor->baris_kursor;
+        if (idx >= editor->jumlah_baris)
+        {
+            idx = editor->jumlah_baris - 1;
+        }
+
+        len = (int)strlen(teks);
+        pos = editor->kolom_kursor;
+
+        /* Perbesar kapasitas jika perlu */
+        perbesarBaris(&(editor->baris[idx]),
+            editor->baris[idx].panjang + len + 1);
+
+        /* Geser karakter ke kanan */
+        for (i = editor->baris[idx].panjang; i >= pos; i--)
+        {
+            editor->baris[idx].teks[i + len] =
+                editor->baris[idx].teks[i];
+        }
+
+        /* Sisipkan teks baru */
+        for (i = 0; i < len; i++)
+        {
+            editor->baris[idx].teks[pos + i] = teks[i];
+        }
+
+        editor->baris[idx].panjang += len;
+        editor->kolom_kursor += len;
+        editor->tersimpan = 0;
+    }
+
+    /* ----- Buat baris baru (Enter) ----- */
+    void barisBaru(struct EditorState *editor)
+    {
+        int idx;
+        int pos;
+        int sisa_len;
+        int i;
+        struct Baris *temp;
+        struct Baris baris_baru;
+
+        idx = editor->baris_kursor;
+        pos = editor->kolom_kursor;
+
+        /* Perbesar array baris jika perlu */
+        if (editor->jumlah_baris >= editor->kapasitas_baris)
+        {
+            editor->kapasitas_baris *= 2;
+            temp = (struct Baris *)realloc(editor->baris,
+                editor->kapasitas_baris * sizeof(struct Baris));
+            if (temp == NULL)
+            {
+                printf("FATAL: Gagal memperbesar!\n");
+                exit(1);
+            }
+            editor->baris = temp;
+        }
+
+        /* Geser semua baris ke bawah */
+        for (i = editor->jumlah_baris; i > idx + 1; i--)
+        {
+            editor->baris[i] = editor->baris[i - 1];
+        }
+
+        /* Pindahkan sisa teks ke baris baru */
+        sisa_len = editor->baris[idx].panjang - pos;
+        if (sisa_len > 0)
+        {
+            baris_baru = buatBaris(&(editor->baris[idx].teks[pos]));
+        }
+        else
+        {
+            baris_baru = buatBarisKosong();
+        }
+
+        /* Potong baris saat ini */
+        editor->baris[idx].teks[pos] = '\0';
+        editor->baris[idx].panjang = pos;
+
+        /* Masukkan baris baru */
+        editor->baris[idx + 1] = baris_baru;
+
+        /* Update state */
+        editor->jumlah_baris++;
+        editor->baris_kursor++;
+        editor->kolom_kursor = 0;
+        editor->tersimpan = 0;
+    }
+
+    /* ----- Hapus karakter (Backspace) ----- */
+    void hapusKarakter(struct EditorState *editor)
+    {
+        int idx;
+        int pos;
+        int i;
+
+        idx = editor->baris_kursor;
+        pos = editor->kolom_kursor;
+
+        if (pos > 0)
+        {
+            /* Hapus karakter di kiri kursor */
+            for (i = pos - 1; i < editor->baris[idx].panjang; i++)
+            {
+                editor->baris[idx].teks[i] =
+                    editor->baris[idx].teks[i + 1];
+            }
+            editor->baris[idx].panjang--;
+            editor->kolom_kursor--;
+            editor->tersimpan = 0;
+        }
+        else if (idx > 0)
+        {
+            /* Gabung dengan baris di atas */
+            int panjang_atas;
+
+            panjang_atas = editor->baris[idx - 1].panjang;
+
+            /* Perbesar baris atas jika perlu */
+            perbesarBaris(&(editor->baris[idx - 1]),
+                panjang_atas + editor->baris[idx].panjang + 1);
+
+            /* Salin isi baris ini ke akhir baris atas */
+            strcat(editor->baris[idx - 1].teks,
+                editor->baris[idx].teks);
+            editor->baris[idx - 1].panjang +=
+                editor->baris[idx].panjang;
+
+            /* Bebaskan memori baris yang digabung */
+            hapusBaris(&(editor->baris[idx]));
+
+            /* Geser baris di bawah naik */
+            for (i = idx; i < editor->jumlah_baris - 1; i++)
+            {
+                editor->baris[i] = editor->baris[i + 1];
+            }
+
+            editor->jumlah_baris--;
+            editor->baris_kursor--;
+            editor->kolom_kursor = panjang_atas;
+            editor->tersimpan = 0;
+        }
+    }
+
+    /* ----- Cari teks dalam buffer ----- */
+    void cariTeks(struct EditorState *editor, const char *cari)
+    {
+        int i;
+        char *hasil;
+        int ditemukan;
+
+        ditemukan = 0;
+        for (i = 0; i < editor->jumlah_baris; i++)
+        {
+            hasil = strstr(editor->baris[i].teks, cari);
+            if (hasil != NULL)
+            {
+                printf("Ditemukan di baris %d, kolom %d\n",
+                    i + 1,
+                    (int)(hasil - editor->baris[i].teks) + 1);
+                ditemukan = 1;
+            }
+        }
+
+        if (!ditemukan)
+        {
+            printf("Teks \"%s\" tidak ditemukan.\n", cari);
+        }
+    }
+
+    /* ----- Tampilkan menu ----- */
+    void tampilMenu(void)
+    {
+        printf("\n=== MENU EDITOR ===\n");
+        printf("1. Ketik teks pada baris\n");
+        printf("2. Baris baru (Enter)\n");
+        printf("3. Hapus karakter (Backspace)\n");
+        printf("4. Pindah baris\n");
+        printf("5. Cari teks\n");
+        printf("6. Tampilkan buffer\n");
+        printf("7. Tampilkan status\n");
+        printf("0. Keluar\n");
+        printf("Pilihan: ");
+    }
+
+    /* ----- Program utama ----- */
+    int main(void)
+    {
+        struct EditorState editor;
+        int pilihan;
+        int ch;
+        char input[1024];
+        int baris_tujuan;
+
+        /* Inisialisasi editor */
+        initEditor(&editor);
+
+        /* Tampilkan layar pembuka */
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi %s                 \n", VERSI);
+        printf("=============================\n");
+        printf("FITUR BARU: Buffer Dinamis!\n");
+        printf("- Panjang baris tak terbatas\n");
+        printf("- Jumlah baris tak terbatas\n");
+        printf("- Memori efisien (malloc/realloc/free)\n");
+        printf("- Tidak ada lagi batasan array tetap!\n");
+        printf("\n");
+
+        /* Loop utama */
+        pilihan = -1;
+        while (pilihan != 0)
+        {
+            tampilMenu();
+            scanf("%d", &pilihan);
+
+            /* Bersihkan sisa input */
+            while ((ch = getchar()) != '\n' && ch != EOF)
+            {
+                /* buang karakter sisa */
+            }
+
+            switch (pilihan)
+            {
+            case 1:  /* Ketik teks */
+                editor.mode = MODE_EDIT;
+                printf("Baris %d> ", editor.baris_kursor + 1);
+                fgets(input, sizeof(input), stdin);
+                /* Hapus newline dari fgets */
+                if ((int)strlen(input) > 0 &&
+                    input[(int)strlen(input) - 1] == '\n')
+                {
+                    input[(int)strlen(input) - 1] = '\0';
+                }
+                tambahTeks(&editor, input);
+                editor.mode = MODE_MENU;
+                break;
+
+            case 2:  /* Baris baru */
+                barisBaru(&editor);
+                printf("Baris baru dibuat. Kursor di baris %d\n",
+                    editor.baris_kursor + 1);
+                break;
+
+            case 3:  /* Hapus karakter */
+                hapusKarakter(&editor);
+                printf("Karakter dihapus. Kolom: %d\n",
+                    editor.kolom_kursor + 1);
+                break;
+
+            case 4:  /* Pindah baris */
+                printf("Pindah ke baris (1-%d): ",
+                    editor.jumlah_baris);
+                scanf("%d", &baris_tujuan);
+                while ((ch = getchar()) != '\n' && ch != EOF)
+                {
+                    /* buang sisa */
+                }
+                if (baris_tujuan >= 1 &&
+                    baris_tujuan <= editor.jumlah_baris)
+                {
+                    editor.baris_kursor = baris_tujuan - 1;
+                    editor.kolom_kursor = 0;
+                    printf("Kursor pindah ke baris %d\n",
+                        baris_tujuan);
+                }
+                else
+                {
+                    printf("Nomor baris tidak valid!\n");
+                }
+                break;
+
+            case 5:  /* Cari teks */
+                editor.mode = MODE_PERINTAH;
+                printf("Cari: ");
+                fgets(input, sizeof(input), stdin);
+                if ((int)strlen(input) > 0 &&
+                    input[(int)strlen(input) - 1] == '\n')
+                {
+                    input[(int)strlen(input) - 1] = '\0';
+                }
+                cariTeks(&editor, input);
+                editor.mode = MODE_MENU;
+                break;
+
+            case 6:  /* Tampilkan buffer */
+                tampilBuffer(&editor);
+                break;
+
+            case 7:  /* Tampilkan status */
+                tampilStatus(&editor);
+                break;
+
+            case 0:  /* Keluar */
+                if (!editor.tersimpan)
+                {
+                    printf("PERINGATAN: Perubahan belum disimpan!\n");
+                    printf("Yakin keluar? (y/t): ");
+                    ch = getchar();
+                    while (getchar() != '\n' && !feof(stdin))
+                    {
+                        /* buang sisa */
+                    }
+                    if (ch != 'y' && ch != 'Y')
+                    {
+                        pilihan = -1;
+                    }
+                }
+                break;
+
+            default:
+                printf("Pilihan tidak valid!\n");
+                break;
+            }
+        }
+
+        /* Bebaskan semua memori sebelum keluar */
+        bebaskanEditor(&editor);
+
+        printf("\nKeluar dari editor. Semua memori dibebaskan.\n");
+        printf("Sampai jumpa!\n");
+
+        return 0;
+    }
+
+Simpan dengan nama "editor10.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor10 editor10.c
+    ./editor10
+
+Yang BARU di versi 0.10:
+1. char *teks di struct Baris -- panjang baris TAK TERBATAS!
+   - perbesarBaris() menggandakan kapasitas saat penuh
+   - Strategi "gandakan" (doubling) sangat efisien
+2. Array baris dinamis -- jumlah baris TAK TERBATAS!
+   - tambahBaris() dan barisBaru() memperbesar array via realloc
+3. buatBaris() -- mengalokasikan baris baru dengan malloc
+4. hapusBaris() -- membebaskan memori baris dengan free
+5. bebaskanEditor() -- membersihkan SEMUA memori sebelum keluar
+   Ini mencegah memory leak!
+6. Status bar menampilkan penggunaan memori
+
+Sekarang editor kita BENAR-BENAR fleksibel! Tidak ada lagi
+batasan buatan. Program bisa menangani file sebesar apapun
+(sebatas memori komputer, tentunya).
+
+PERBANDINGAN VERSI EDITOR:
+
+    Versi 0.9:                          Versi 0.10:
+    char teks[256]; (tetap)             char *teks; (dinamis)
+    struct Baris baris[100]; (tetap)    struct Baris *baris; (dinamis)
+    Batas: 100 baris x 256 karakter     Batas: TAK TERBATAS!
+    Memori terbuang jika sedikit teks    Memori sesuai kebutuhan
+
+Strategi penggandaan kapasitas:
+
+    Kapasitas berubah: 64 -> 128 -> 256 -> 512 -> 1024 -> ...
+
+    Kenapa menggandakan, bukan menambah 1?
+    - Menambah 1: sering realloc = LAMBAT (banyak salin)
+    - Menggandakan: jarang realloc = CEPAT (sedikit salin)
+    - Kompleksitas: O(1) amortized per operasi
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 14
+-----------------------------------------------------------------------
+
+1. Apa perbedaan utama antara memori stack dan memori heap?
+   Kapan sebaiknya menggunakan masing-masing?
+
+2. Apa yang dilakukan malloc()? Mengapa kita harus selalu
+   memeriksa apakah malloc() mengembalikan NULL?
+
+3. Apa perbedaan antara malloc() dan calloc()? Kapan sebaiknya
+   menggunakan calloc() daripada malloc()?
+
+4. Apa itu memory leak? Mengapa memory leak berbahaya? Berikan
+   contoh kode yang menyebabkan memory leak.
+
+5. Perhatikan kode berikut. Apa yang salah?
+      int *p = (int *)malloc(5 * sizeof(int));
+      p = (int *)malloc(10 * sizeof(int));
+      free(p);
+
+6. Mengapa kita harus menyimpan hasil realloc() ke variabel
+   sementara terlebih dahulu, bukan langsung ke variabel asli?
+
+7. Tulis fungsi char *gabungString(const char *s1, const char *s2)
+   yang menggabungkan dua string dan mengembalikan hasilnya
+   sebagai string yang dialokasikan secara dinamis. Jangan lupa
+   memastikan pemanggil me-free() hasilnya!
+
+8. Tulis fungsi int *bacaArray(int n) yang membaca n bilangan
+   dari keyboard dan mengembalikannya sebagai array dinamis.
+   Pastikan fungsi mengembalikan NULL jika malloc gagal.
+
+9. Apa yang terjadi jika kita:
+   a) Mengakses memori yang sudah di-free()?
+   b) Memanggil free() dua kali pada pointer yang sama?
+   c) Menggunakan pointer yang belum diinisialisasi?
+
+10. Modifikasi editor10.c: tambahkan fungsi
+    void simpanFile(struct EditorState *editor) yang menulis
+    isi buffer ke file teks menggunakan fprintf(), dan fungsi
+    void bukaFile(struct EditorState *editor, const char *nama)
+    yang membaca file teks menggunakan fgets() dan membuat
+    baris-baris baru di editor. Jangan lupa menangani error
+    (file tidak ditemukan, dll).
+
+
+=======================================================================
+       AKHIR BAB 14 - SELAMAT! KAMU SUDAH MENYELESAIKAN BAGIAN II!
+=======================================================================
+
+Ringkasan Perjalanan Editor:
+
+    v0.1  - Pesan selamat datang
+    v0.2  - Variabel editor (buffer, kursor, dll)
+    v0.3  - Operator untuk posisi kursor
+    v0.4  - Editor interaktif (getchar/putchar)
+    v0.5  - Menu, loop utama, navigasi
+    v0.6  - Modularisasi (fungsi terpisah)
+    v0.7  - Array of string, pencarian
+    v0.8  - Pointer untuk efisiensi (Bab 12)
+    v0.9  - Struct untuk organisasi data (Bab 13)
+    v0.10 - Buffer dinamis, tanpa batasan! (Bab 14)
+
+Dari program "Hello World" sederhana sampai editor teks dengan
+buffer dinamis -- itulah perjalananmu! Teruslah belajar dan
+berlatih. Programmer hebat bukan yang lahir tahu segalanya,
+tapi yang tidak pernah berhenti belajar!

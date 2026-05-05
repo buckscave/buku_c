@@ -1,0 +1,891 @@
+=======================================================================
+         BUKU SAKU TUTORIAL BAHASA PEMROGRAMAN ANSI C89
+                          BAGIAN II
+=======================================================================
+
+                       BAB 12
+                       POINTER
+
+=======================================================================
+
+Pointer adalah salah satu konsep terpenting dan paling kuat
+dalam bahasa C. Banyak programmer pemula merasa takut dengan
+pointer, tapi sebenarnya konsepnya sangat sederhana jika kamu
+memakai analogi yang tepat!
+
+Di bab ini, kamu akan:
+- Memahami apa itu pointer dan mengapa ia sangat berguna
+- Menggunakan operator & dan *
+- Melihat hubungan pointer dan array
+- Menggunakan pointer sebagai parameter fungsi
+- Menerapkan pointer di text editor kita!
+
+Setelah mempelajari bab ini, kamu akan melihat mengapa pointer
+menjadi "senjata rahasia" programmer C.
+
+
+-----------------------------------------------------------------------
+12.1 APA ITU POINTER?
+-----------------------------------------------------------------------
+
+Bayangkan kamu punya seorang teman bernama Budi. Budi tinggal
+di rumah beralamat "Jl. Melati No. 5". Ada dua cara untuk
+merujuk ke rumah Budi:
+
+  1. Sebut langsung rumahnya: "Rumah Budi"
+  2. Sebut alamatnya: "Jl. Melati No. 5"
+
+Kedua cara itu mengarah ke RUMAH YANG SAMA. Tapi ada
+perbedaan penting:
+
+  - "Rumah Budi" = isi rumah itu sendiri (nilainya)
+  - "Jl. Melati No. 5" = ALAMAT rumah (pointernya)
+
+Dalam bahasa C:
+
+  Variabel biasa = rumah itu sendiri (menyimpan NILAI)
+  Pointer        = kertas bertulis alamat rumah (menyimpan ALAMAT)
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Variabel biasa itu seperti RUMAH. Rumah menyimpan barang.     |
+| Pointer itu seperti KERTAS yang bertulis ALAMAT RUMAH.        |
+|                                                               |
+| Kertas itu bukan rumah, tapi kertas itu MENUNJUK ke rumah.   |
+| Kalau kamu pegang kertas bertulis "Jl. Melati No. 5", kamu   |
+| BISA pergi ke rumah itu. Tapi kertasnya bukan rumah itu       |
+| sendiri!                                                      |
+|                                                               |
+| Dalam C: variabel int x = 10; itu rumah berisi angka 10.     |
+| Pointer int *p = &x; itu kertas bertulis alamat rumah x.     |
++---------------------------------------------------------------+
+
+Diagram:
+
+    Variabel x                    Pointer p
+  +----------+                  +----------+
+  |    10    |  <--- p menunjuk |  &x      |  (alamat x)
+  +----------+       ke sini    +----------+
+  Alamat: 0x1000                  Isinya: 0x1000
+
+Pointer menyimpan ALAMAT, bukan nilai biasa. Alamat ini
+menunjuk ke lokasi variabel lain di memori komputer.
+
+
+-----------------------------------------------------------------------
+12.2 OPERATOR & (ADDRESS-OF) DAN * (DEREFERENCE)
+-----------------------------------------------------------------------
+
+Untuk bekerja dengan pointer, kita perlu dua operator penting:
+
+A) Operator & (Address-of) -- Mendapatkan ALAMAT variabel
+
+    int x = 10;
+    printf("%d\n", x);     /* menampilkan NILAI: 10 */
+    printf("%p\n", &x);    /* menampilkan ALAMAT: 0x... */
+
+    Operator & seperti bertanya: "Rumah variabel ini alamatnya
+    berapa?" Ia mengembalikan alamat memori tempat variabel
+    disimpan.
+
+B) Operator * (Dereference) -- Mengakses NILAI di alamat pointer
+
+    int x = 10;
+    int *p = &x;           /* p berisi alamat x */
+    printf("%d\n", *p);    /* menampilkan 10 (nilai di alamat p) */
+
+    Operator * seperti berkata: "Pergi ke alamat yang tertulis
+    di kertas ini, lalu lihat isinya."
+
+    *p juga bisa mengubah nilai:
+    *p = 20;               /* sekarang x menjadi 20! */
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| & itu seperti bertanya "Alamat rumahmu apa?"                  |
+| * itu seperti "Pergi ke alamat ini dan lihat/ubah isinya"    |
+|                                                               |
+| &x  = "Apa alamat rumah x?"          Jawabannya: 0x1000      |
+| *p  = "Pergi ke alamat di kertas p"  Jawabannya: 10          |
+| *p = 20 = "Pergi ke alamat di kertas p, ganti isinya jadi 20"|
++---------------------------------------------------------------+
+
+Contoh program lengkap:
+
+    /* Contoh pointer dasar */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int x = 10;
+        int *p;
+
+        p = &x;    /* p sekarang berisi alamat x */
+
+        printf("Nilai x       = %d\n", x);     /* 10 */
+        printf("Alamat x (&x) = %p\n", &x);    /* alamat x */
+        printf("Nilai p       = %p\n", p);     /* sama dengan &x */
+        printf("Nilai di *p   = %d\n", *p);    /* 10, sama dengan x */
+
+        /* Mengubah x melalui pointer */
+        *p = 25;
+        printf("\nSetelah *p = 25:\n");
+        printf("Nilai x = %d\n", x);           /* 25! x berubah! */
+
+        return 0;
+    }
+
+PENTING: Saat mendeklarasikan pointer, tanda * berarti "ini
+adalah pointer". Saat digunakan di ekspresi, * berarti "akses
+nilai di alamat yang ditunjuk". Jangan bingung!
+
+    int *p;     /* deklarasi: p adalah pointer ke int */
+    *p = 10;    /* dereference: simpan 10 di alamat p */
+
+
+-----------------------------------------------------------------------
+12.3 POINTER DAN ARRAY
+-----------------------------------------------------------------------
+
+Pointer dan array punya hubungan yang SANGAT ERAT dalam bahasa C.
+Nama array sebenarnya adalah POINTER ke elemen pertamanya!
+
+    int angka[5] = {10, 20, 30, 40, 50};
+    int *p;
+
+    p = angka;     /* SAMA dengan p = &angka[0] */
+
+    printf("%d\n", *p);         /* 10 (angka[0]) */
+    printf("%d\n", *(p + 1));   /* 20 (angka[1]) */
+    printf("%d\n", *(p + 2));   /* 30 (angka[2]) */
+
+Diagram memori:
+
+    angka:    [10] [20] [30] [40] [50]
+    indeks:    0    1    2    3    4
+    p:         ^
+    p+1:            ^
+    p+2:                 ^
+
+KENAPA ini penting? Karena saat kita mengirim array ke fungsi,
+yang dikirim sebenarnya adalah POINTER ke elemen pertama.
+Tidak ada salinan array yang dibuat! Ini sangat efisien.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Bayangkan deretan 5 rumah berjajar. Nama deret itu "Angka".  |
+| Angka = alamat rumah pertama.                                 |
+|                                                               |
+| Jika kamu tahu alamat rumah pertama, kamu bisa menghitung    |
+| alamat rumah kedua, ketiga, dst. Rumah kedua = alamat        |
+| pertama + 1 rumah ke kanan.                                  |
+|                                                               |
+| Inilah hubungan array dan pointer: nama array adalah alamat   |
+| rumah pertama, dan pointer bisa "berjalan" ke rumah berikutnya|
++---------------------------------------------------------------+
+
+Contoh program:
+
+    /* Pointer dan array */
+    #include <stdio.h>
+
+    int main(void)
+    {
+        int angka[5] = {10, 20, 30, 40, 50};
+        int *p;
+        int i;
+
+        p = angka;    /* p menunjuk ke angka[0] */
+
+        printf("Mengakses array via pointer:\n");
+        for (i = 0; i < 5; i++)
+        {
+            printf("angka[%d] = %d\n", i, *(p + i));
+        }
+
+        /* Cara lain: p[i] juga bisa! */
+        printf("\nMengakses dengan p[i]:\n");
+        for (i = 0; i < 5; i++)
+        {
+            printf("p[%d] = %d\n", i, p[i]);
+        }
+
+        return 0;
+    }
+
+INGAT: *(p + i) sama dengan p[i] dan sama dengan angka[i]!
+Tiga cara ini mengakses elemen YANG SAMA.
+
+
+-----------------------------------------------------------------------
+12.4 POINTER ARITHMETIC
+-----------------------------------------------------------------------
+
+Pointer bisa dijumlahkan dan dikurangkan dengan bilangan bulat.
+Ini disebut POINTER ARITHMETIC (aritmatika pointer).
+
+    int angka[5] = {10, 20, 30, 40, 50};
+    int *p = angka;     /* p menunjuk ke angka[0] */
+
+    p = p + 1;          /* p sekarang menunjuk ke angka[1] */
+    p++;                /* p sekarang menunjuk ke angka[2] */
+    p = p - 1;          /* p sekarang menunjuk ke angka[1] */
+    p--;                /* p sekarang menunjuk ke angka[0] */
+
+PENTING: p + 1 BUKAN menambahkan 1 byte! P + 1 berarti maju
+satu ELEMEN. Karena p adalah pointer ke int (biasanya 4 byte),
+maka p + 1 sebenarnya menambahkan 4 byte ke alamat.
+
+    Jika p = 0x1000 dan int = 4 byte:
+    p + 1 = 0x1004  (bukan 0x1001!)
+    p + 2 = 0x1008
+
+Diagram:
+
+    int angka[5]:
+    Alamat:  1000  1004  1008  100C  1010
+    Isi:     [10]  [20]  [30]  [40]  [50]
+    p:        ^
+    p+1:            ^
+    p+2:                  ^
+
+Operasi yang BOLEH pada pointer:
+  - p + n   (maju n elemen)
+  - p - n   (mundur n elemen)
+  - p++     (maju 1 elemen)
+  - p--     (mundur 1 elemen)
+  - p2 - p1 (menghitung jarak antara dua pointer)
+
+Operasi yang TIDAK BOLEH:
+  - p1 + p2 (menjumlahkan dua pointer -- tidak masuk akal!)
+  - p * n   (pointer tidak bisa dikali)
+  - p / n   (pointer tidak bisa dibagi)
+
+
+-----------------------------------------------------------------------
+12.5 POINTER SEBAGAI PARAMETER FUNGSI (PASS BY REFERENCE)
+-----------------------------------------------------------------------
+
+Di bab-bab sebelumnya, kita belajar bahwa fungsi menerima
+SALINAN nilai parameter (pass by value). Artinya, perubahan
+di dalam fungsi TIDAK mengubah variabel asli.
+
+Tapi dengan pointer, kita bisa mengirim ALAMAT variabel ke
+fungsi. Fungsi bisa langsung mengubah variabel asli! Ini
+disebut PASS BY REFERENCE.
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| PASS BY VALUE = Kamu fotokopi rumahmu, lalu berikan fotokopi  |
+| itu ke temanmu. Temanmu bisa menggambar di fotokopi, tapi     |
+| rumah aslimu tidak berubah sama sekali.                       |
+|                                                               |
+| PASS BY REFERENCE = Kamu berikan ALAMAT rumahmu ke temanmu.   |
+| Temanmu bisa pergi ke rumah aslimu dan mengubah isinya!       |
+|                                                               |
+| Pointer memungkinkan "pass by reference" di bahasa C.         |
++---------------------------------------------------------------+
+
+Contoh: fungsi menukar dua bilangan
+
+    /* Pass by reference: menukar dua bilangan */
+    #include <stdio.h>
+
+    void tukar(int *a, int *b)
+    {
+        int temp;
+        temp = *a;
+        *a = *b;
+        *b = temp;
+    }
+
+    int main(void)
+    {
+        int x = 5, y = 10;
+
+        printf("Sebelum tukar: x=%d, y=%d\n", x, y);
+        tukar(&x, &y);    /* kirim ALAMAT x dan y */
+        printf("Sesudah tukar: x=%d, y=%d\n", x, y);
+
+        return 0;
+    }
+
+Output:
+    Sebelum tukar: x=5, y=10
+    Sesudah tukar: x=10, y=5
+
+Perhatikan: saat memanggil tukar(&x, &y), kita mengirim
+ALAMAT x dan y, bukan nilainya. Fungsi tukar bisa mengubah
+variabel asli karena ia tahu alamatnya!
+
+
+-----------------------------------------------------------------------
+12.6 POINTER KE POINTER (**ptr)
+-----------------------------------------------------------------------
+
+Jika pointer menyimpan alamat variabel, maka pointer ke pointer
+menyimpan alamat... pointer lain!
+
+    int x = 10;
+    int *p = &x;       /* p berisi alamat x */
+    int **pp = &p;     /* pp berisi alamat p */
+
+Diagram:
+
+    pp         p          x
+  +------+  +------+  +------+
+  |  &p  |->|  &x  |->|  10  |
+  +------+  +------+  +------+
+  Alamat    Isinya    Isinya
+  pointer   alamat    nilai
+
+  *pp  = p   (nilai di alamat pp = alamat x)
+  **pp = x   (nilai di alamat *pp = 10)
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Pointer ke pointer seperti "alamat yang berisi alamat lain".  |
+|                                                               |
+| Bayangkan: kamu punya kertas A yang bertulis "Lihat kertas B".|
+| Kertas B bertulis "Jl. Melati No. 5". Untuk sampai ke rumah, |
+| kamu harus melihat kertas A dulu, lalu kertas B, baru rumah. |
+|                                                               |
+| Kertas A = pointer ke pointer (**)                           |
+| Kertas B = pointer (*)                                       |
+| Rumah    = variabel biasa                                    |
++---------------------------------------------------------------+
+
+Pointer ke pointer berguna saat kita ingin fungsi mengubah
+pointer itu sendiri (bukan hanya nilai yang ditunjuk).
+
+Contoh:
+
+    /* Pointer ke pointer */
+    #include <stdio.h>
+
+    void ubahPointer(int **pp, int *baru)
+    {
+        *pp = baru;    /* mengubah pointer yang ditunjuk pp */
+    }
+
+    int main(void)
+    {
+        int a = 10, b = 20;
+        int *p = &a;
+
+        printf("Sebelum: *p = %d\n", *p);    /* 10 */
+        ubahPointer(&p, &b);
+        printf("Sesudah: *p = %d\n", *p);    /* 20 */
+
+        return 0;
+    }
+
+
+-----------------------------------------------------------------------
+12.7 POINTER DAN STRING
+-----------------------------------------------------------------------
+
+String dalam C sebenarnya adalah POINTER ke char! Ingat,
+string = array of char, dan nama array = pointer ke elemen
+pertama. Jadi:
+
+    char nama[] = "Budi";    /* array of char */
+    char *str = "Budi";      /* pointer ke char */
+
+Keduanya bisa dipakai dengan cara yang sama:
+
+    printf("%s\n", nama);    /* Budi */
+    printf("%s\n", str);     /* Budi */
+
+TAPI ada PERBEDAAN penting:
+
+    nama[0] = 'R';   /* BOLEH: nama adalah array yang bisa diubah */
+    str[0] = 'R';    /* BAHAYA: string literal tidak boleh diubah! */
+
+String literal (seperti "Budi") disimpan di area memori khusus
+yang bersifat READ-ONLY. Mencoba mengubahnya menyebabkan
+perilaku tidak terdefinisi (program bisa crash!).
+
+Contoh aman menggunakan pointer dan string:
+
+    /* Pointer dan string */
+    #include <stdio.h>
+
+    void cetakString(const char *s)
+    {
+        while (*s != '\0')
+        {
+            putchar(*s);
+            s++;    /* maju ke karakter berikutnya */
+        }
+        putchar('\n');
+    }
+
+    int main(void)
+    {
+        char nama[] = "Budi Santoso";
+        char *p;
+
+        /* Cetak menggunakan pointer */
+        p = nama;
+        while (*p != '\0')
+        {
+            putchar(*p);
+            p++;
+        }
+        putchar('\n');
+
+        /* Cetak menggunakan fungsi */
+        cetakString("Halo dari fungsi!");
+        cetakString(nama);
+
+        return 0;
+    }
+
+Perhatikan: const char *s berarti pointer ke char yang TIDAK
+BOLEH diubah nilainya. Ini cara kita melindungi string dari
+perubahan yang tidak disengaja.
+
+
+-----------------------------------------------------------------------
+12.8 COMMON PITFALLS DENGAN POINTER
+-----------------------------------------------------------------------
+
+Pointer itu seperti pisau tajam -- sangat berguna, tapi bisa
+melukai jika tidak hati-hati. Berikut kesalahan umum:
+
+A) UNINITIALIZED POINTER (Pointer yang belum diinisialisasi)
+
+    int *p;          /* p berisi sampah (alamat acak) */
+    *p = 10;         /* BAHAYA! Menulis ke alamat acak! */
+
+    Selalu inisialisasi pointer:
+    int *p = NULL;   /* aman: p tidak menunjuk ke mana-mana */
+
+B) NULL POINTER DEREFERENCE
+
+    int *p = NULL;
+    *p = 10;         /* CRASH! Mengakses alamat 0 */
+
+    Selalu cek sebelum mengakses:
+    if (p != NULL)
+    {
+        *p = 10;     /* aman */
+    }
+
+C) DANGLING POINTER (Pointer ke memori yang sudah dibebaskan)
+
+    int *p = malloc(sizeof(int));
+    free(p);
+    *p = 10;         /* BAHAYA! Memori sudah dibebaskan! */
+
+    Setelah free, setel pointer ke NULL:
+    free(p);
+    p = NULL;
+
+D) MEMORY LEAK (Kebocoran memori)
+
+    int *p = malloc(sizeof(int));
+    p = malloc(sizeof(int));  /* alamat pertama hilang! */
+
+    Alokasi pertama tidak bisa di-free karena alamatnya
+    sudah hilang. Ini kebocoran memori!
+
++---------------------------------------------------------------+
+| ANALOGI UNTUK ANAK SD                                         |
+|                                                               |
+| Uninitialized pointer seperti kertas kosong yang dikira       |
+| alamat rumah. Kalau kamu pergi ke alamat yang tertulis di     |
+| kertas kosong, kamu bisa sampai di tempat yang tidak jelas!   |
+|                                                               |
+| Null pointer seperti kertas bertulis "TIDAK ADA ALAMAT".     |
+| Kalau kamu coba pergi ke alamat yang tidak ada, kamu pasti    |
+| tersesat (crash)!                                             |
+|                                                               |
+| Selalu tulis sesuatu di kertas sebelum menggunakannya.        |
+| Kalau belum tahu alamatnya, tulis "NULL" (belum ada alamat).  |
++---------------------------------------------------------------+
+
+
+-----------------------------------------------------------------------
+12.9 PROYEK TEXT EDITOR: POINTER UNTUK EDITOR YANG EFISIEN
+-----------------------------------------------------------------------
+
+Sekarang saatnya menggunakan pointer di text editor kita!
+Di versi sebelumnya, kita mengirim array ke fungsi. Sekarang
+kita akan menggunakan pointer untuk:
+
+1. Fungsi cariKarakter() -- mencari karakter menggunakan pointer
+2. Fungsi sisipKarakter() -- menyisipkan karakter dengan
+   pass by reference
+3. Fungsi hapusKarakter() -- menghapus karakter dengan
+   pass by reference
+
+Mengapa pointer membuat editor lebih efisien?
+- Pass by reference: fungsi bisa mengubah variabel asli
+  (posisi_kursor, jumlah_karakter) tanpa perlu return
+- Pointer arithmetic: navigasi buffer lebih cepat dan elegan
+- Fungsi lebih bersih: satu fungsi bisa mengubah banyak variabel
+
+Berikut kode lengkap Editor versi 0.8:
+
+    /*=============================================*/
+    /*  PROYEK TEXT EDITOR - Bab 12                */
+    /*  Program: Editor Versi 0.8                  */
+    /*  Fitur: Pointer untuk efisiensi             */
+    /*    - cariKarakter menggunakan pointer       */
+    /*    - sisipKarakter dengan pass by reference */
+    /*    - hapusKarakter dengan pass by reference */
+    /*=============================================*/
+
+    #include <stdio.h>
+    #include <string.h>
+
+    #define MAX_KARAKTER 2000
+    #define MAX_BARIS 100
+    #define PANJANG_BARIS 80
+    #define VERSI "0.8"
+
+    /* ----- Fungsi pencarian menggunakan pointer ----- */
+    char *cariKarakter(char *buffer, char ch)
+    {
+        /* Mencari karakter ch dalam buffer */
+        /* Mengembalikan pointer ke posisi ditemukan, */
+        /* atau NULL jika tidak ditemukan */
+        while (*buffer != '\0')
+        {
+            if (*buffer == ch)
+            {
+                return buffer;    /* ditemukan! */
+            }
+            buffer++;    /* maju ke karakter berikutnya */
+        }
+        return NULL;    /* tidak ditemukan */
+    }
+
+    /* ----- Fungsi sisip karakter (pass by reference) ----- */
+    void sisipKarakter(char *buffer, int *posisi, int *jumlah,
+                       char ch, int max)
+    {
+        int i;
+
+        /* Cek apakah buffer masih ada ruang */
+        if (*jumlah >= max - 1)
+        {
+            printf("\a[Buffer penuh!]\n");
+            return;
+        }
+
+        /* Geser karakter ke kanan mulai dari posisi sisip */
+        for (i = *jumlah; i > *posisi; i--)
+        {
+            buffer[i] = buffer[i - 1];
+        }
+
+        /* Sisipkan karakter baru */
+        buffer[*posisi] = ch;
+
+        /* Update posisi dan jumlah via pointer */
+        (*posisi)++;
+        (*jumlah)++;
+        buffer[*jumlah] = '\0';
+    }
+
+    /* ----- Fungsi hapus karakter (pass by reference) ----- */
+    void hapusKarakter(char *buffer, int *posisi, int *jumlah)
+    {
+        int i;
+
+        /* Cek apakah ada karakter yang bisa dihapus */
+        if (*posisi <= 0 || *jumlah <= 0)
+        {
+            return;    /* tidak bisa hapus */
+        }
+
+        /* Mundurkan posisi kursor */
+        (*posisi)--;
+
+        /* Geser karakter ke kiri menimpa karakter yang dihapus */
+        for (i = *posisi; i < *jumlah - 1; i++)
+        {
+            buffer[i] = buffer[i + 1];
+        }
+
+        /* Update jumlah via pointer */
+        (*jumlah)--;
+        buffer[*jumlah] = '\0';
+    }
+
+    /* ----- Fungsi tampilkan buffer ----- */
+    void tampilBuffer(char *buffer, int jumlah)
+    {
+        int i;
+
+        printf("\n--- ISI BUFFER ---\n");
+        for (i = 0; i < jumlah; i++)
+        {
+            putchar(buffer[i]);
+        }
+        printf("\n--- AKHIR BUFFER ---\n");
+    }
+
+    /* ----- Fungsi tampilkan status bar ----- */
+    void tampilStatus(int posisi, int jumlah, int baris,
+                      int kolom)
+    {
+        printf("\n[Baris:%d Kolom:%d Posisi:%d Jumlah:%d Kapasitas:%d]\n",
+            baris, kolom, posisi, jumlah, MAX_KARAKTER - jumlah);
+    }
+
+    /* ----- Fungsi cari dan tampilkan ----- */
+    void cariDanTampil(char *buffer, char ch)
+    {
+        char *hasil;
+        int indeks;
+
+        hasil = cariKarakter(buffer, ch);
+        if (hasil != NULL)
+        {
+            indeks = (int)(hasil - buffer);
+            printf("Karakter '%c' ditemukan di posisi %d\n",
+                ch, indeks);
+        }
+        else
+        {
+            printf("Karakter '%c' tidak ditemukan.\n", ch);
+        }
+    }
+
+    /* ----- Fungsi tampilkan menu ----- */
+    void tampilMenu(void)
+    {
+        printf("\n=== MENU EDITOR ===\n");
+        printf("1. Ketik teks\n");
+        printf("2. Sisipkan karakter\n");
+        printf("3. Hapus karakter\n");
+        printf("4. Cari karakter\n");
+        printf("5. Tampilkan buffer\n");
+        printf("6. Tampilkan status\n");
+        printf("0. Keluar\n");
+        printf("Pilihan: ");
+    }
+
+    /* ----- Program utama ----- */
+    int main(void)
+    {
+        char buffer[MAX_KARAKTER];
+        int posisi_kursor = 0;
+        int jumlah_karakter = 0;
+        int nomor_baris = 1;
+        int kolom_kursor = 1;
+        int pilihan;
+        int ch;
+        char kar;
+
+        /* Inisialisasi buffer */
+        buffer[0] = '\0';
+
+        /* Tampilkan layar pembuka */
+        printf("=============================\n");
+        printf("  PENYUNTING TEKS SEDERHANA  \n");
+        printf("  Versi %s                  \n", VERSI);
+        printf("=============================\n");
+        printf("Fitur baru: Pointer!\n");
+        printf("- Sisip dan hapus karakter\n");
+        printf("- Pencarian menggunakan pointer\n");
+        printf("- Pass by reference\n");
+        printf("\n");
+
+        /* Loop utama */
+        pilihan = -1;
+        while (pilihan != 0)
+        {
+            tampilMenu();
+            scanf("%d", &pilihan);
+
+            /* Bersihkan sisa input */
+            while ((ch = getchar()) != '\n' && ch != EOF)
+            {
+                /* buang karakter sisa */
+            }
+
+            switch (pilihan)
+            {
+            case 1:  /* Ketik teks */
+                printf("Ketik teks (Enter dua kali = selesai):\n");
+                ch = getchar();
+                while (ch != EOF)
+                {
+                    if (ch == '\n')
+                    {
+                        /* Cek Enter dua kali */
+                        if (posisi_kursor > 0 &&
+                            buffer[posisi_kursor - 1] == '\n')
+                        {
+                            break;
+                        }
+                    }
+                    sisipKarakter(buffer, &posisi_kursor,
+                        &jumlah_karakter, (char)ch, MAX_KARAKTER);
+                    if (ch == '\n')
+                    {
+                        nomor_baris++;
+                        kolom_kursor = 1;
+                    }
+                    else
+                    {
+                        kolom_kursor++;
+                    }
+                    ch = getchar();
+                }
+                break;
+
+            case 2:  /* Sisipkan karakter */
+                printf("Posisi sisip (0-%d): ", jumlah_karakter);
+                scanf("%d", &posisi_kursor);
+                while ((ch = getchar()) != '\n' && ch != EOF)
+                {
+                    /* buang sisa */
+                }
+                printf("Karakter yang disisip: ");
+                kar = (char)getchar();
+                while ((ch = getchar()) != '\n' && ch != EOF)
+                {
+                    /* buang sisa */
+                }
+                sisipKarakter(buffer, &posisi_kursor,
+                    &jumlah_karakter, kar, MAX_KARAKTER);
+                printf("Karakter '%c' disisip di posisi %d\n",
+                    kar, posisi_kursor - 1);
+                break;
+
+            case 3:  /* Hapus karakter */
+                printf("Posisi hapus (1-%d): ", jumlah_karakter);
+                scanf("%d", &posisi_kursor);
+                while ((ch = getchar()) != '\n' && ch != EOF)
+                {
+                    /* buang sisa */
+                }
+                if (posisi_kursor > 0 && posisi_kursor <= jumlah_karakter)
+                {
+                    hapusKarakter(buffer, &posisi_kursor,
+                        &jumlah_karakter);
+                    printf("Karakter dihapus. Posisi sekarang: %d\n",
+                        posisi_kursor);
+                }
+                else
+                {
+                    printf("Posisi tidak valid!\n");
+                }
+                break;
+
+            case 4:  /* Cari karakter */
+                printf("Karakter yang dicari: ");
+                kar = (char)getchar();
+                while ((ch = getchar()) != '\n' && ch != EOF)
+                {
+                    /* buang sisa */
+                }
+                cariDanTampil(buffer, kar);
+                break;
+
+            case 5:  /* Tampilkan buffer */
+                tampilBuffer(buffer, jumlah_karakter);
+                break;
+
+            case 6:  /* Tampilkan status */
+                tampilStatus(posisi_kursor, jumlah_karakter,
+                    nomor_baris, kolom_kursor);
+                break;
+
+            case 0:  /* Keluar */
+                printf("Keluar dari editor...\n");
+                break;
+
+            default:
+                printf("Pilihan tidak valid!\n");
+                break;
+            }
+        }
+
+        /* Tampilkan ringkasan */
+        printf("\n=============================\n");
+        printf("  RINGKASAN EDITING\n");
+        printf("=============================\n");
+        printf("Total karakter : %d\n", jumlah_karakter);
+        printf("Isi buffer:\n");
+        tampilBuffer(buffer, jumlah_karakter);
+
+        return 0;
+    }
+
+Simpan dengan nama "editor08.c", lalu kompilasi dan jalankan:
+
+    gcc -o editor08 editor08.c
+    ./editor08
+
+Yang BARU di versi 0.8:
+1. cariKarakter() menggunakan pointer arithmetic untuk
+   menelusuri buffer -- tidak perlu indeks array!
+2. sisipKarakter() menggunakan pass by reference -- fungsi
+   langsung mengubah posisi_kursor dan jumlah_karakter
+3. hapusKarakter() menggunakan pass by reference -- satu
+   fungsi mengubah dua variabel sekaligus
+4. tampilBuffer() menerima pointer char* alih-alih array
+
+Ini adalah contoh NYATA bagaimana pointer membuat kode lebih
+efisien dan elegan!
+
+
+-----------------------------------------------------------------------
+LATIHAN SOAL BAB 12
+-----------------------------------------------------------------------
+
+1. Jelaskan dengan kata-kataamu sendiri: apa itu pointer?
+   Mengapa kita tidak bisa hanya menggunakan variabel biasa?
+
+2. Apa perbedaan antara operator & dan operator *? Berikan
+   contoh penggunaan masing-masing.
+
+3. Perhatikan kode berikut:
+      int x = 5;
+      int *p = &x;
+      *p = 10;
+   Berapakah nilai x sekarang? Mengapa?
+
+4. Apa hubungan antara array dan pointer? Mengapa nama array
+   bisa langsung ditugaskan ke pointer?
+
+5. Jika p adalah pointer ke int dan p menunjuk ke alamat 1000,
+   berapakah alamat p + 3? (Asumsi sizeof(int) = 4)
+
+6. Apa yang salah dengan kode berikut?
+      int *p;
+      *p = 42;
+
+7. Tulis fungsi void kalikanDua(int *n) yang menggandakan
+   nilai variabel yang ditunjuk oleh pointer n.
+
+8. Tulis fungsi char *cariString(char *str, char ch) yang
+   mengembalikan pointer ke kemunculan PERTAMA karakter ch
+   dalam string str, atau NULL jika tidak ditemukan.
+
+9. Apa perbedaan antara:
+      char str[] = "Halo";
+      char *ptr = "Halo";
+   Mana yang bisa diubah isinya? Mengapa?
+
+10. Modifikasi editor08.c: tambahkan fungsi
+    char *cariTerakhir(char *buffer, char ch) yang mencari
+    kemunculan TERAKHIR karakter ch dalam buffer (mulai dari
+    belakang). Tambahkan opsi menu "Cari dari belakang".
+
+
+=======================================================================
+            AKHIR BAB 12 - SAMPAI JUMPA DI BAB 13!
+=======================================================================
